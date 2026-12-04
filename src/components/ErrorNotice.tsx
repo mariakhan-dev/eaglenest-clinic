@@ -11,15 +11,15 @@ export function ErrorNotice({ error, locale, onRetry }: Props) {
   return (
     <section className="error-notice" role="alert" aria-live="assertive">
       <div className="error-notice__body">
-        <h2>{translate(locale, 'dashboard.error')}</h2>
+        <h2>{translate(locale, 'error.title')}</h2>
         <p>{error.message}</p>
         <dl className="error-notice__meta">
           <div>
-            <dt>{translate(locale, 'dashboard.errorCode')}</dt>
+            <dt>{translate(locale, 'error.code')}</dt>
             <dd>{error.code}</dd>
           </div>
           <div>
-            <dt>{translate(locale, 'dashboard.correlation')}</dt>
+            <dt>{translate(locale, 'error.correlation')}</dt>
             <dd>
               <code>{error.correlationId}</code>
             </dd>

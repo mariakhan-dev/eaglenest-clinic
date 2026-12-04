@@ -1,0 +1,801 @@
+{
+  "invokeAvailable": true,
+  "lang": "en",
+  "dir": "ltr",
+  "setupStatus": {
+    "ok": true,
+    "value": {
+      "schemaVersion": 1,
+      "needsSetup": false,
+      "completedAt": "2026-12-04T20:15:34.461Z",
+      "clinicName": "EagleNest Clinic",
+      "userCount": 1
+    }
+  },
+  "secondSetup": {
+    "ok": false,
+    "error": {
+      "code": "SETUP_ALREADY_COMPLETE",
+      "correlationId": "cor-01a242b2-c7c1-72f3-a11c-97043612de62",
+      "message": "Setup has already been completed. Sign in instead.",
+      "retryable": false,
+      "schemaVersion": 1
+    }
+  },
+  "summary": {
+    "ok": true,
+    "value": {
+      "schemaVersion": 1,
+      "clinicName": "EagleNest Clinic",
+      "appVersion": "0.1.0",
+      "dbSchema": 2,
+      "userCount": 1,
+      "activeUserCount": 1,
+      "ownerCount": 1,
+      "auditTotal": 1,
+      "auditLast24h": 1,
+      "setupCompletedAt": "2026-12-04T20:15:34.461Z",
+      "user": {
+        "id": "01a242b2-a83d-761e-b44b-9378511fe8f4",
+        "username": "owner",
+        "displayName": "Dr Ayesha Khan",
+        "roleKey": "owner",
+        "roleName": "Owner",
+        "isOwner": true,
+        "permissions": [
+          "appointments.manage",
+          "audit.view",
+          "backup.restore",
+          "billing.post",
+          "dashboard.view",
+          "discount.override",
+          "encounters.create",
+          "encounters.finalize",
+          "expenses.post",
+          "inventory.adjust",
+          "license.manage",
+          "messages.broadcast.approve",
+          "patients.create",
+          "patients.export",
+          "patients.view",
+          "payments.receive",
+          "prescriptions.finalize",
+          "queue.manage",
+          "reports.finance",
+          "settings.manage",
+          "updates.install",
+          "users.manage"
+        ]
+      },
+      "recentAudit": [
+        {
+          "id": "01a242b2-ad80-7515-b969-04be5eebada0",
+          "occurredAt": "2026-12-04T20:15:34.461Z",
+          "actorUserId": "01a242b2-a83d-761e-b44b-9378511fe8f4",
+          "actorName": "Dr Ayesha Khan",
+          "action": "setup.complete",
+          "targetType": "clinic",
+          "targetId": "01a242b2-a83d-761e-b44b-9378511fe8f4",
+          "outcome": "success",
+          "summary": "Clinic profile and owner account created.",
+          "correlationId": "cor-01a242b2-a83b-75cb-9a7a-f59eea0bff11"
+        }
+      ]
+    }
+  },
+  "users": {
+    "ok": true,
+    "value": [
+      {
+        "id": "01a242b2-a83d-761e-b44b-9378511fe8f4",
+        "username": "owner",
+        "displayName": "Dr Ayesha Khan",
+        "roleKey": "owner",
+        "roleName": "Owner",
+        "isOwner": true,
+        "isActive": true,
+        "mustChangePassword": false,
+        "lastLoginAt": null,
+        "createdAt": "2026-12-04T20:15:34.461Z"
+      }
+    ]
+  },
+  "roles": {
+    "ok": true,
+    "value": [
+      {
+        "id": "role-accountant",
+        "key": "accountant",
+        "name": "Accountant",
+        "description": "Billing, payments, expenses and finance reports",
+        "isSystem": true,
+        "permissions": [
+          {
+            "code": "dashboard.view",
+            "scope": "clinic"
+          },
+          {
+            "code": "patients.view",
+            "scope": "clinic"
+          },
+          {
+            "code": "billing.post",
+            "scope": "clinic"
+          },
+          {
+            "code": "payments.receive",
+            "scope": "clinic"
+          },
+          {
+            "code": "expenses.post",
+            "scope": "clinic"
+          },
+          {
+            "code": "reports.finance",
+            "scope": "clinic"
+          }
+        ]
+      },
+      {
+        "id": "role-administrator",
+        "key": "administrator",
+        "name": "Administrator",
+        "description": "Daily administration short of license ownership",
+        "isSystem": true,
+        "permissions": [
+          {
+            "code": "appointments.manage",
+            "scope": "clinic"
+          },
+          {
+            "code": "audit.view",
+            "scope": "clinic"
+          },
+          {
+            "code": "backup.restore",
+            "scope": "all"
+          },
+          {
+            "code": "billing.post",
+            "scope": "clinic"
+          },
+          {
+            "code": "dashboard.view",
+            "scope": "clinic"
+          },
+          {
+            "code": "discount.override",
+            "scope": "clinic"
+          },
+          {
+            "code": "encounters.create",
+            "scope": "clinic"
+          },
+          {
+            "code": "encounters.finalize",
+            "scope": "clinic"
+          },
+          {
+            "code": "expenses.post",
+            "scope": "clinic"
+          },
+          {
+            "code": "inventory.adjust",
+            "scope": "clinic"
+          },
+          {
+            "code": "messages.broadcast.approve",
+            "scope": "clinic"
+          },
+          {
+            "code": "patients.create",
+            "scope": "clinic"
+          },
+          {
+            "code": "patients.export",
+            "scope": "all"
+          },
+          {
+            "code": "patients.view",
+            "scope": "clinic"
+          },
+          {
+            "code": "payments.receive",
+            "scope": "clinic"
+          },
+          {
+            "code": "prescriptions.finalize",
+            "scope": "clinic"
+          },
+          {
+            "code": "queue.manage",
+            "scope": "clinic"
+          },
+          {
+            "code": "reports.finance",
+            "scope": "clinic"
+          },
+          {
+            "code": "settings.manage",
+            "scope": "clinic"
+          },
+          {
+            "code": "updates.install",
+            "scope": "all"
+          },
+          {
+            "code": "users.manage",
+            "scope": "clinic"
+          }
+        ]
+      },
+      {
+        "id": "role-doctor",
+        "key": "doctor",
+        "name": "Doctor",
+        "description": "Clinical care for own patients",
+        "isSystem": true,
+        "permissions": [
+          {
+            "code": "dashboard.view",
+            "scope": "clinic"
+          },
+          {
+            "code": "patients.view",
+            "scope": "clinic"
+          },
+          {
+            "code": "patients.create",
+            "scope": "clinic"
+          },
+          {
+            "code": "appointments.manage",
+            "scope": "own"
+          },
+          {
+            "code": "queue.manage",
+            "scope": "own"
+          },
+          {
+            "code": "encounters.create",
+            "scope": "own"
+          },
+          {
+            "code": "encounters.finalize",
+            "scope": "own"
+          },
+          {
+            "code": "prescriptions.finalize",
+            "scope": "own"
+          },
+          {
+            "code": "patients.export",
+            "scope": "own"
+          }
+        ]
+      },
+      {
+        "id": "role-nurse",
+        "key": "nurse",
+        "name": "Nurse / Assistant",
+        "description": "Assist visits and record vitals",
+        "isSystem": true,
+        "permissions": [
+          {
+            "code": "dashboard.view",
+            "scope": "clinic"
+          },
+          {
+            "code": "patients.view",
+            "scope": "clinic"
+          },
+          {
+            "code": "queue.manage",
+            "scope": "clinic"
+          },
+          {
+            "code": "encounters.create",
+            "scope": "own"
+          }
+        ]
+      },
+      {
+        "id": "role-owner",
+        "key": "owner",
+        "name": "Owner",
+        "description": "Clinic owner with protected safeguards",
+        "isSystem": true,
+        "permissions": [
+          {
+            "code": "appointments.manage",
+            "scope": "all"
+          },
+          {
+            "code": "audit.view",
+            "scope": "all"
+          },
+          {
+            "code": "backup.restore",
+            "scope": "all"
+          },
+          {
+            "code": "billing.post",
+            "scope": "all"
+          },
+          {
+            "code": "dashboard.view",
+            "scope": "all"
+          },
+          {
+            "code": "discount.override",
+            "scope": "all"
+          },
+          {
+            "code": "encounters.create",
+            "scope": "all"
+          },
+          {
+            "code": "encounters.finalize",
+            "scope": "all"
+          },
+          {
+            "code": "expenses.post",
+            "scope": "all"
+          },
+          {
+            "code": "inventory.adjust",
+            "scope": "all"
+          },
+          {
+            "code": "license.manage",
+            "scope": "all"
+          },
+          {
+            "code": "messages.broadcast.approve",
+            "scope": "all"
+          },
+          {
+            "code": "patients.create",
+            "scope": "all"
+          },
+          {
+            "code": "patients.export",
+            "scope": "all"
+          },
+          {
+            "code": "patients.view",
+            "scope": "all"
+          },
+          {
+            "code": "payments.receive",
+            "scope": "all"
+          },
+          {
+            "code": "prescriptions.finalize",
+            "scope": "all"
+          },
+          {
+            "code": "queue.manage",
+            "scope": "all"
+          },
+          {
+            "code": "reports.finance",
+            "scope": "all"
+          },
+          {
+            "code": "settings.manage",
+            "scope": "all"
+          },
+          {
+            "code": "updates.install",
+            "scope": "all"
+          },
+          {
+            "code": "users.manage",
+            "scope": "all"
+          }
+        ]
+      },
+      {
+        "id": "role-pharmacist",
+        "key": "pharmacist",
+        "name": "Pharmacist / Storekeeper",
+        "description": "Stock and dispensing support",
+        "isSystem": true,
+        "permissions": [
+          {
+            "code": "dashboard.view",
+            "scope": "clinic"
+          },
+          {
+            "code": "patients.view",
+            "scope": "clinic"
+          },
+          {
+            "code": "inventory.adjust",
+            "scope": "clinic"
+          }
+        ]
+      },
+      {
+        "id": "role-receptionist",
+        "key": "receptionist",
+        "name": "Receptionist",
+        "description": "Registration, appointments, queue and payments",
+        "isSystem": true,
+        "permissions": [
+          {
+            "code": "dashboard.view",
+            "scope": "clinic"
+          },
+          {
+            "code": "patients.view",
+            "scope": "clinic"
+          },
+          {
+            "code": "patients.create",
+            "scope": "clinic"
+          },
+          {
+            "code": "appointments.manage",
+            "scope": "clinic"
+          },
+          {
+            "code": "queue.manage",
+            "scope": "clinic"
+          },
+          {
+            "code": "billing.post",
+            "scope": "clinic"
+          },
+          {
+            "code": "payments.receive",
+            "scope": "clinic"
+          }
+        ]
+      },
+      {
+        "id": "role-viewer",
+        "key": "viewer",
+        "name": "Viewer / Auditor",
+        "description": "Read-only oversight",
+        "isSystem": true,
+        "permissions": [
+          {
+            "code": "dashboard.view",
+            "scope": "clinic"
+          },
+          {
+            "code": "patients.view",
+            "scope": "clinic"
+          },
+          {
+            "code": "audit.view",
+            "scope": "clinic"
+          }
+        ]
+      }
+    ]
+  },
+  "audit": {
+    "ok": true,
+    "value": [
+      {
+        "id": "01a242b2-ad80-7515-b969-04be5eebada0",
+        "occurredAt": "2026-12-04T20:15:34.461Z",
+        "actorUserId": "01a242b2-a83d-761e-b44b-9378511fe8f4",
+        "actorName": "Dr Ayesha Khan",
+        "action": "setup.complete",
+        "targetType": "clinic",
+        "targetId": "01a242b2-a83d-761e-b44b-9378511fe8f4",
+        "outcome": "success",
+        "summary": "Clinic profile and owner account created.",
+        "correlationId": "cor-01a242b2-a83b-75cb-9a7a-f59eea0bff11"
+      }
+    ]
+  },
+  "profile": {
+    "ok": true,
+    "value": {
+      "name": "EagleNest Clinic",
+      "phone": "+92 300 1234567",
+      "address": "12 Mall Road, Lahore",
+      "registrationText": "PMDC-12345"
+    }
+  },
+  "security": {
+    "ok": true,
+    "value": {
+      "inactivityMinutes": 15
+    }
+  },
+  "badLogin": {
+    "ok": false,
+    "error": {
+      "code": "AUTH_INVALID_CREDENTIALS",
+      "correlationId": "cor-01a242b2-c7f2-7098-9450-691131b7c520",
+      "message": "Incorrect username or password.",
+      "retryable": false,
+      "schemaVersion": 1
+    }
+  },
+  "lock": {
+    "ok": true,
+    "value": null
+  },
+  "lockedStatus": {
+    "ok": true,
+    "value": {
+      "schemaVersion": 1,
+      "authenticated": true,
+      "locked": true,
+      "user": {
+        "id": "01a242b2-a83d-761e-b44b-9378511fe8f4",
+        "username": "owner",
+        "displayName": "Dr Ayesha Khan",
+        "roleKey": "owner",
+        "roleName": "Owner",
+        "isOwner": true,
+        "permissions": [
+          "appointments.manage",
+          "audit.view",
+          "backup.restore",
+          "billing.post",
+          "dashboard.view",
+          "discount.override",
+          "encounters.create",
+          "encounters.finalize",
+          "expenses.post",
+          "inventory.adjust",
+          "license.manage",
+          "messages.broadcast.approve",
+          "patients.create",
+          "patients.export",
+          "patients.view",
+          "payments.receive",
+          "prescriptions.finalize",
+          "queue.manage",
+          "reports.finance",
+          "settings.manage",
+          "updates.install",
+          "users.manage"
+        ]
+      },
+      "inactivityMinutes": 15
+    }
+  },
+  "badUnlock": {
+    "ok": false,
+    "error": {
+      "code": "AUTH_INVALID_CREDENTIALS",
+      "correlationId": "cor-01a242b2-cc0c-7703-8788-11bd636a3291",
+      "message": "Incorrect password.",
+      "retryable": false,
+      "schemaVersion": 1
+    }
+  },
+  "goodUnlock": {
+    "ok": true,
+    "value": {
+      "schemaVersion": 1,
+      "session": {
+        "id": "01a242b2-a83d-761e-b44b-9378511fe8f4",
+        "username": "owner",
+        "displayName": "Dr Ayesha Khan",
+        "roleKey": "owner",
+        "roleName": "Owner",
+        "isOwner": true,
+        "permissions": [
+          "appointments.manage",
+          "audit.view",
+          "backup.restore",
+          "billing.post",
+          "dashboard.view",
+          "discount.override",
+          "encounters.create",
+          "encounters.finalize",
+          "expenses.post",
+          "inventory.adjust",
+          "license.manage",
+          "messages.broadcast.approve",
+          "patients.create",
+          "patients.export",
+          "patients.view",
+          "payments.receive",
+          "prescriptions.finalize",
+          "queue.manage",
+          "reports.finance",
+          "settings.manage",
+          "updates.install",
+          "users.manage"
+        ]
+      },
+      "inactivityMinutes": 15
+    }
+  },
+  "auditAfter": {
+    "ok": true,
+    "value": [
+      {
+        "id": "01a242b2-d62a-7336-9f30-f5613fe84348",
+        "occurredAt": "2026-12-04T20:15:44.847Z",
+        "actorUserId": "01a242b2-a83d-761e-b44b-9378511fe8f4",
+        "actorName": "Dr Ayesha Khan",
+        "action": "auth.unlock",
+        "targetType": "user",
+        "targetId": "01a242b2-a83d-761e-b44b-9378511fe8f4",
+        "outcome": "success",
+        "summary": "Screen unlocked.",
+        "correlationId": "cor-01a242b2-d0ce-7170-853f-98e6e346f6f0"
+      },
+      {
+        "id": "01a242b2-d0c7-748d-9463-d976e218c5eb",
+        "occurredAt": "2026-12-04T20:15:43.630Z",
+        "actorUserId": "01a242b2-a83d-761e-b44b-9378511fe8f4",
+        "actorName": "Dr Ayesha Khan",
+        "action": "auth.unlock",
+        "targetType": "user",
+        "targetId": "01a242b2-a83d-761e-b44b-9378511fe8f4",
+        "outcome": "failure",
+        "summary": "Invalid password on unlock.",
+        "correlationId": "cor-01a242b2-cc0c-7703-8788-11bd636a3291"
+      },
+      {
+        "id": "01a242b2-cbf8-7713-8016-8858688a0549",
+        "occurredAt": "2026-12-04T20:15:43.608Z",
+        "actorUserId": "01a242b2-a83d-761e-b44b-9378511fe8f4",
+        "actorName": "Dr Ayesha Khan",
+        "action": "auth.lock",
+        "targetType": "user",
+        "targetId": "01a242b2-a83d-761e-b44b-9378511fe8f4",
+        "outcome": "success",
+        "summary": "Locked manually.",
+        "correlationId": "cor-01a242b2-cbf8-7713-8016-885752c552c4"
+      },
+      {
+        "id": "01a242b2-cbe8-7430-b929-61976d7ade14",
+        "occurredAt": "2026-12-04T20:15:42.579Z",
+        "actorUserId": "01a242b2-a83d-761e-b44b-9378511fe8f4",
+        "actorName": "Dr Ayesha Khan",
+        "action": "auth.login",
+        "targetType": "user",
+        "targetId": "01a242b2-a83d-761e-b44b-9378511fe8f4",
+        "outcome": "failure",
+        "summary": "Invalid password (attempt 1).",
+        "correlationId": "cor-01a242b2-c7f2-7098-9450-691131b7c520"
+      },
+      {
+        "id": "01a242b2-ad80-7515-b969-04be5eebada0",
+        "occurredAt": "2026-12-04T20:15:34.461Z",
+        "actorUserId": "01a242b2-a83d-761e-b44b-9378511fe8f4",
+        "actorName": "Dr Ayesha Khan",
+        "action": "setup.complete",
+        "targetType": "clinic",
+        "targetId": "01a242b2-a83d-761e-b44b-9378511fe8f4",
+        "outcome": "success",
+        "summary": "Clinic profile and owner account created.",
+        "correlationId": "cor-01a242b2-a83b-75cb-9a7a-f59eea0bff11"
+      }
+    ]
+  },
+  "logout": {
+    "ok": true,
+    "value": null
+  },
+  "signedOutStatus": {
+    "ok": true,
+    "value": {
+      "schemaVersion": 1,
+      "authenticated": false,
+      "locked": false,
+      "user": null,
+      "inactivityMinutes": 15
+    }
+  },
+  "goodLogin": {
+    "ok": true,
+    "value": {
+      "schemaVersion": 1,
+      "session": {
+        "id": "01a242b2-a83d-761e-b44b-9378511fe8f4",
+        "username": "owner",
+        "displayName": "Dr Ayesha Khan",
+        "roleKey": "owner",
+        "roleName": "Owner",
+        "isOwner": true,
+        "permissions": [
+          "appointments.manage",
+          "audit.view",
+          "backup.restore",
+          "billing.post",
+          "dashboard.view",
+          "discount.override",
+          "encounters.create",
+          "encounters.finalize",
+          "expenses.post",
+          "inventory.adjust",
+          "license.manage",
+          "messages.broadcast.approve",
+          "patients.create",
+          "patients.export",
+          "patients.view",
+          "payments.receive",
+          "prescriptions.finalize",
+          "queue.manage",
+          "reports.finance",
+          "settings.manage",
+          "updates.install",
+          "users.manage"
+        ]
+      },
+      "inactivityMinutes": 15
+    }
+  },
+  "finalStatus": {
+    "ok": true,
+    "value": {
+      "schemaVersion": 1,
+      "authenticated": true,
+      "locked": false,
+      "user": {
+        "id": "01a242b2-a83d-761e-b44b-9378511fe8f4",
+        "username": "owner",
+        "displayName": "Dr Ayesha Khan",
+        "roleKey": "owner",
+        "roleName": "Owner",
+        "isOwner": true,
+        "permissions": [
+          "appointments.manage",
+          "audit.view",
+          "backup.restore",
+          "billing.post",
+          "dashboard.view",
+          "discount.override",
+          "encounters.create",
+          "encounters.finalize",
+          "expenses.post",
+          "inventory.adjust",
+          "license.manage",
+          "messages.broadcast.approve",
+          "patients.create",
+          "patients.export",
+          "patients.view",
+          "payments.receive",
+          "prescriptions.finalize",
+          "queue.manage",
+          "reports.finance",
+          "settings.manage",
+          "updates.install",
+          "users.manage"
+        ]
+      },
+      "inactivityMinutes": 15
+    }
+  },
+  "fonts": {
+    "nastaliqLoaded": true,
+    "naskhLoaded": true
+  },
+  "languageProbe": {
+    "urduClicked": true,
+    "urduVisible": true,
+    "urduLang": "ur",
+    "urduDir": "rtl",
+    "englishClicked": true,
+    "englishVisible": true
+  },
+  "pageVisits": {
+    "usersPage": {
+      "clicked": true,
+      "visible": true
+    },
+    "auditPage": {
+      "clicked": true,
+      "visible": true
+    },
+    "settingsPage": {
+      "clicked": true,
+      "visible": true
+    }
+  }
+}

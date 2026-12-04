@@ -9,18 +9,22 @@ mod commands;
 mod domain;
 mod infrastructure;
 mod repositories;
+mod security;
 
+use application::auth::SessionState;
 use domain::clock::{to_storage_timestamp, Clock, SystemClock};
 use domain::ids::new_id;
 use infrastructure::db::{self, DbError};
 use infrastructure::logging::Logger;
 use sqlx::SqlitePool;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, MutexGuard};
 use tauri::Manager;
 
 pub struct AppState {
     pool: Option<SqlitePool>,
     db_error: Option<String>,
+    session: Mutex<Option<SessionState>>,
     session_id: String,
     started_at: String,
     app_version: String,
@@ -29,9 +33,11 @@ pub struct AppState {
 }
 
 impl AppState {
+    #[allow(clippy::too_many_arguments)]
     fn new(
         pool: Option<SqlitePool>,
         db_error: Option<String>,
+        session: Mutex<Option<SessionState>>,
         session_id: String,
         started_at: String,
         app_version: String,
@@ -41,6 +47,7 @@ impl AppState {
         Self {
             pool,
             db_error,
+            session,
             session_id,
             started_at,
             app_version,
@@ -49,8 +56,28 @@ impl AppState {
         }
     }
 
+    #[cfg(test)]
+    pub fn new_for_tests(session: Mutex<Option<SessionState>>, logger: Logger) -> Self {
+        Self {
+            pool: None,
+            db_error: None,
+            session,
+            session_id: "session-test".to_string(),
+            started_at: "2026-01-01T00:00:00.000Z".to_string(),
+            app_version: "0.1.0".to_string(),
+            identifier: "com.eaglenest.clinic".to_string(),
+            logger,
+        }
+    }
+
     pub fn pool(&self) -> Option<&SqlitePool> {
         self.pool.as_ref()
+    }
+
+    pub fn session(&self) -> MutexGuard<'_, Option<SessionState>> {
+        self.session
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
     pub fn db_problem_detail(&self) -> &str {
@@ -153,6 +180,7 @@ pub fn run() {
             app.manage(AppState::new(
                 pool,
                 db_error,
+                Mutex::new(None),
                 session_id,
                 started_at,
                 app_version,
@@ -164,7 +192,26 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::system::app_health,
-            commands::system::app_info
+            commands::system::app_info,
+            commands::auth::setup_status,
+            commands::auth::complete_setup,
+            commands::auth::login,
+            commands::auth::logout,
+            commands::auth::lock_session,
+            commands::auth::unlock_session,
+            commands::auth::session_status,
+            commands::auth::change_password,
+            commands::users::list_users,
+            commands::users::list_roles,
+            commands::users::create_user,
+            commands::users::set_user_active,
+            commands::users::reset_user_password,
+            commands::audit::list_audit,
+            commands::settings::get_clinic_profile,
+            commands::settings::update_clinic_profile,
+            commands::settings::get_security_settings,
+            commands::settings::update_security_settings,
+            commands::dashboard::dashboard_summary
         ])
         .run(tauri::generate_context!())
         .expect("error while running EagleNest Clinic");

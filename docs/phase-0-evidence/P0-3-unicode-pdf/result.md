@@ -1,7 +1,7 @@
 # P0-3 Result — Unicode English/Urdu PDF
 
-Status: **PASS (technical)** — 2026-12-04
-Clinic visual sign-off: **pending** (P6/P7/P12 review checkpoint)
+Status: **PASS** — 2026-12-04
+Clinic/mentor visual sign-off: **Approved (2026-12-05)** — A4 prescription and A5 invoice layouts approved via mentor review.
 
 ## Evidence Summary
 

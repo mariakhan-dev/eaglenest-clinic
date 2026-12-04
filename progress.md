@@ -107,3 +107,16 @@ pm test PASS 20/20, oxlint PASS.
 - Capability manifest: only core:default granted; no fs/shell/http/opener plugins.
 - Evidence + exit gate: docs/phase-1-evidence/result.md.
 - Next: Phase 2 vertical slice - setup, auth/RBAC, audit, settings, with real UI pages.
+
+### Phase 2 CLOSED (host technical gate)
+
+- Migration `0002_auth_admin.sql`: roles, permissions, role_permissions, users, append-only audit_log, settings, settings_history; 8 roles / 22 permissions seeded; app schema bumped to 2.
+- Rust: Argon2id hashing, 5-failure/5-minute lockout, single-role RBAC with owner-implies-all, last-active-owner safeguard, settings history + audit in one transaction, in-memory session with manual/inactivity lock and 15-minute default.
+- Commands registered and guarded: setup/login/logout/lock/unlock/session/change-password, users/roles CRUD-lite, audit list, clinic/security settings, dashboard summary.
+- React pages wired to real commands: first-run setup, login, lock screen, dashboard, Users & roles, Audit log, Clinic settings; EN/UR with RTL, permission-gated nav, 30-second session poll.
+- Frontend PASS: typecheck, oxlint, build, 31/31 Vitest tests across 8 files (App flows + Users/Audit/Settings pages).
+- Rust PASS: 28/28 tests, cargo fmt --check, clippy -D warnings.
+- Native runtime evidence (fresh DB through the real Tauri window): one-time setup, schema 2, 8 roles, login/lock/unlock/logout, wrong-password audit rows, Urdu RTL, both fonts, all six screens captured; no CDP exceptions.
+- Evidence + exit gate: `docs/44-phase-2-auth-and-admin.md`, `docs/phase-2-evidence/runtime/`.
+- Remaining Phase 0 items unchanged: P0-8 clean-VM matrix and D-010 named key custodian.
+- Next: Phase 3 patient registry (registration, search/dedup, profile shell) and Phase 4 appointment/queue slice.

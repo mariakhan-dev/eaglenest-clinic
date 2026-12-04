@@ -1,4 +1,7 @@
+use crate::application::error::AppError;
+use crate::infrastructure::logging::Logger;
 use serde::Serialize;
+use std::collections::BTreeMap;
 
 pub const DTO_SCHEMA_VERSION: u32 = 1;
 
@@ -12,6 +15,8 @@ pub struct CommandError {
     pub message: String,
     pub retryable: bool,
     pub correlation_id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub field_errors: Option<BTreeMap<String, String>>,
 }
 
 impl CommandError {
@@ -27,6 +32,22 @@ impl CommandError {
             message: message.into(),
             retryable,
             correlation_id: correlation_id.into(),
+            field_errors: None,
+        }
+    }
+
+    /// Convert a use-case error, logging only the internal detail.
+    pub fn from_app(error: AppError, correlation_id: String, logger: &Logger) -> Self {
+        if let Some(detail) = error.detail.as_deref() {
+            logger.error("command_failed", Some(&correlation_id), detail);
+        }
+        Self {
+            schema_version: DTO_SCHEMA_VERSION,
+            code: error.code,
+            message: error.message,
+            retryable: error.retryable,
+            correlation_id,
+            field_errors: error.fields,
         }
     }
 }

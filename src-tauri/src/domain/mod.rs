@@ -4,5 +4,6 @@
 //! these through the domain layer keeps tests deterministic and makes audit
 //! timestamps explicit.
 
+pub mod auth;
 pub mod clock;
 pub mod ids;

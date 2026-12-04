@@ -1,4 +1,4 @@
-﻿# Phase 0 Tracker
+# Phase 0 Tracker
 
 Execution tracker for Step 1/Phase 0. Source plan: `41-build-readiness-and-phase-0-plan.md`.
 
@@ -36,7 +36,7 @@ Execution tracker for Step 1/Phase 0. Source plan: `41-build-readiness-and-phase
 | --- | --- | --- | --- |
 | P0-1 Tauri typed command/DTO | Done (PASS 2026-12-04) | None | `proofs/p0-1-tauri-command`, `docs/phase-0-evidence/P0-1-tauri-command/result.md` |
 | P0-2 SQLite migration + WAL | Done (PASS 2026-12-04) | None | `proofs/p0-2-sqlite-wal`, `docs/phase-0-evidence/P0-2-sqlite-wal/result.md` |
-| P0-3 Unicode English/Urdu PDF | Done (technical PASS 2026-12-04; clinic visual review pending) | None | `proofs/p0-3-unicode-pdf`, `docs/phase-0-evidence/P0-3-unicode-pdf/result.md` |
+| P0-3 Unicode English/Urdu PDF | Done (PASS 2026-12-04; mentor visual review approved 2026-12-05) | None | `proofs/p0-3-unicode-pdf`, `docs/phase-0-evidence/P0-3-unicode-pdf/result.md` |
 | P0-4 WhatsApp opener allowlist | Done (PASS 2026-12-04, VM pending) | None | `proofs/p0-4-whatsapp-opener`, `docs/phase-0-evidence/P0-4-whatsapp-opener/result.md` |
 | P0-5 Verified live backup | Done (PASS 2026-12-04) | None | `proofs/p0-5-verified-backup`, `docs/phase-0-evidence/P0-5-verified-backup/result.md` |
 | P0-6 Signed license verification | Done (PASS 2026-12-04) | D-010 named custodian (policy locked) | `proofs/p0-6-signed-license`, `docs/phase-0-evidence/P0-6-signed-license/result.md` |
@@ -56,7 +56,7 @@ Execution tracker for Step 1/Phase 0. Source plan: `41-build-readiness-and-phase
 | Item | Status | Evidence |
 | --- | --- | --- |
 | Repository/platform foundation | PASS (host technical gate, 2026-12-05) | docs/phase-1-evidence/result.md |
-| Phase 2 setup/auth/RBAC/audit slice | IN PROGRESS | docs/44-phase-2-auth-and-admin.md |
+| Phase 2 setup/auth/RBAC/audit slice | PASS (host technical gate, 2026-12-05) | docs/44-phase-2-auth-and-admin.md |
 
 P0-8 clean-VM execution and the D-010 named custodian remain the only Phase 0
 items open.

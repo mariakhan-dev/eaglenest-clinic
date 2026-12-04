@@ -8,9 +8,12 @@ typed commands. The app must remain fully usable without internet.
 
 - **Phase 0:** P0-1..P0-7 technical PASS. P0-8 host proof PASS with a real signed
   v1.0.0 -> v1.1.0 pair; the final clean-VM execution is pending.
-- **Phase 1:** repository/platform foundation in progress (see
-  `docs/43-phase-1-foundation.md`).
-- Business modules are intentionally not implemented yet.
+- **Phase 1:** repository/platform foundation PASS (host technical gate); see
+  `docs/43-phase-1-foundation.md`.
+- **Phase 2:** first-run setup, login/lock, users & roles, audit log, clinic
+  settings, and a live dashboard PASS (host technical gate); see
+  `docs/44-phase-2-auth-and-admin.md`.
+- Patient registration, appointments, and queue are the next vertical slices.
 
 Start with `docs/00-README.md` and `progress.md`.
 

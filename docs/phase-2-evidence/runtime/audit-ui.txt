@@ -1,0 +1,55 @@
+EN
+
+EagleNest Clinic
+
+Offline-first clinic management
+
+Dashboard
+Patients
+PHASE 3+
+Appointments
+PHASE 3+
+Queue
+PHASE 3+
+Encounters
+PHASE 3+
+Prescriptions
+PHASE 3+
+Billing
+PHASE 3+
+Reports
+PHASE 3+
+Users & roles
+Audit log
+Clinic settings
+Backup
+PHASE 3+
+Help
+PHASE 3+
+Works without internet
+D
+Dr Ayesha Khan
+Owner
+Lock now
+Sign out
+English
+اردو
+
+EAGLENEST CLINIC
+
+Audit log
+
+Append-only record of security and administration events.
+
+Search
+All outcomes
+Success
+Failure
+Denied
+Filter
+Clear
+Audit log
+1
+WHEN	ACTOR	ACTION	OUTCOME	SUMMARY
+05/12/2026 01:15 AM	Dr Ayesha Khan	setup.complete	Success	Clinic profile and owner account created.
+cor-01a242b2-a83b-75cb-9a7a-f59eea0bff11

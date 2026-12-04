@@ -1,23 +1,65 @@
 import { useEffect, useState } from 'react';
 import { AppErrorBoundary } from '../components/AppErrorBoundary';
+import { ErrorNotice } from '../components/ErrorNotice';
+import { AuditPage } from '../features/audit/AuditPage';
+import { LockScreen } from '../features/auth/LockScreen';
+import { LoginPage } from '../features/auth/LoginPage';
+import { SetupWizard } from '../features/auth/SetupWizard';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
-import { DEFAULT_LOCALE, isRtl, translate, type Locale } from '../lib/i18n';
+import { SettingsPage } from '../features/settings/SettingsPage';
+import { UsersPage } from '../features/users/UsersPage';
+import {
+  hasPermission,
+  PERMISSIONS,
+  type SessionResult,
+  type SessionStatus,
+  type SessionUser,
+  type SetupStatus,
+} from '../lib/contracts';
+import { AppCommandError } from '../lib/errors';
+import { invokeCommand } from '../lib/invoke';
+import { DEFAULT_LOCALE, isRtl, translate, type Locale, type TranslationKey } from '../lib/i18n';
 
 const LOCALE_STORAGE_KEY = 'eaglenest.locale';
 
-const NAV_ITEMS = [
-  { key: 'nav.dashboard', ready: true },
-  { key: 'nav.patients', ready: false },
-  { key: 'nav.appointments', ready: false },
-  { key: 'nav.queue', ready: false },
-  { key: 'nav.encounters', ready: false },
-  { key: 'nav.prescriptions', ready: false },
-  { key: 'nav.billing', ready: false },
-  { key: 'nav.reports', ready: false },
-  { key: 'nav.settings', ready: false },
-  { key: 'nav.backup', ready: false },
-  { key: 'nav.help', ready: false },
-] as const;
+const ROUTES = ['dashboard', 'users', 'audit', 'settings'] as const;
+type Route = (typeof ROUTES)[number];
+
+const ROUTE_PERMISSION: Record<Route, string> = {
+  dashboard: PERMISSIONS.dashboardView,
+  users: PERMISSIONS.usersManage,
+  audit: PERMISSIONS.auditView,
+  settings: PERMISSIONS.settingsManage,
+};
+
+interface NavItem {
+  key: TranslationKey;
+  route?: Route;
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { key: 'nav.dashboard', route: 'dashboard' },
+  { key: 'nav.patients' },
+  { key: 'nav.appointments' },
+  { key: 'nav.queue' },
+  { key: 'nav.encounters' },
+  { key: 'nav.prescriptions' },
+  { key: 'nav.billing' },
+  { key: 'nav.reports' },
+  { key: 'nav.users', route: 'users' },
+  { key: 'nav.audit', route: 'audit' },
+  { key: 'nav.settings', route: 'settings' },
+  { key: 'nav.backup' },
+  { key: 'nav.help' },
+];
+
+type Gate =
+  | { kind: 'loading' }
+  | { kind: 'setup'; clinicName: string | null }
+  | { kind: 'login'; clinicName: string | null }
+  | { kind: 'locked'; user: SessionUser; inactivityMinutes: number }
+  | { kind: 'ready'; user: SessionUser; inactivityMinutes: number }
+  | { kind: 'error'; error: AppCommandError };
 
 function readStoredLocale(): Locale {
   try {
@@ -28,8 +70,34 @@ function readStoredLocale(): Locale {
   }
 }
 
+function isRoute(value: string): value is Route {
+  return (ROUTES as readonly string[]).includes(value);
+}
+
+function readRoute(): Route {
+  const hash = window.location.hash.replace(/^#\/?/, '');
+  return isRoute(hash) ? hash : 'dashboard';
+}
+
+async function resolveGate(): Promise<Gate> {
+  const status = await invokeCommand<SessionStatus>('session_status');
+  if (status.authenticated && status.user) {
+    return status.locked
+      ? { kind: 'locked', user: status.user, inactivityMinutes: status.inactivityMinutes }
+      : { kind: 'ready', user: status.user, inactivityMinutes: status.inactivityMinutes };
+  }
+
+  const setup = await invokeCommand<SetupStatus>('setup_status');
+  return setup.needsSetup
+    ? { kind: 'setup', clinicName: setup.clinicName }
+    : { kind: 'login', clinicName: setup.clinicName };
+}
+
 export function App() {
   const [locale, setLocale] = useState<Locale>(readStoredLocale);
+  const [gate, setGate] = useState<Gate>({ kind: 'loading' });
+  const [route, setRoute] = useState<Route>(readRoute);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -41,66 +109,292 @@ export function App() {
     }
   }, [locale]);
 
+  useEffect(() => {
+    let active = true;
+    setGate({ kind: 'loading' });
+
+    resolveGate()
+      .then((next) => {
+        if (active) setGate(next);
+      })
+      .catch((error: unknown) => {
+        if (active) setGate({ kind: 'error', error: AppCommandError.from(error) });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [reloadKey]);
+
+  useEffect(() => {
+    function onHashChange() {
+      setRoute(readRoute());
+    }
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    if (gate.kind !== 'ready') return;
+    const minutes = Math.max(1, gate.inactivityMinutes);
+
+    let timer = 0;
+    const reset = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        void invokeCommand('lock_session', { reason: 'inactivity' }).catch(() => undefined);
+        setGate((current) =>
+          current.kind === 'ready'
+            ? {
+                kind: 'locked',
+                user: current.user,
+                inactivityMinutes: current.inactivityMinutes,
+              }
+            : current,
+        );
+      }, minutes * 60_000);
+    };
+
+    const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
+    for (const event of events) {
+      window.addEventListener(event, reset, { passive: true });
+    }
+    reset();
+
+    return () => {
+      window.clearTimeout(timer);
+      for (const event of events) {
+        window.removeEventListener(event, reset);
+      }
+    };
+  }, [gate]);
+
+  useEffect(() => {
+    if (gate.kind !== 'ready') return;
+    let active = true;
+
+    const check = async () => {
+      try {
+        const status = await invokeCommand<SessionStatus>('session_status');
+        if (!active) return;
+        if (!status.authenticated || !status.user) {
+          setReloadKey((value) => value + 1);
+          return;
+        }
+        if (status.locked) {
+          setGate({
+            kind: 'locked',
+            user: status.user,
+            inactivityMinutes: status.inactivityMinutes,
+          });
+        }
+      } catch {
+        // Keep the shell; the next business command will surface a safe error.
+      }
+    };
+
+    const timer = window.setInterval(() => void check(), 30_000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [gate.kind]);
+
+  function applySession(result: SessionResult) {
+    setGate({
+      kind: 'ready',
+      user: result.session,
+      inactivityMinutes: result.inactivityMinutes,
+    });
+    if (!hasPermission(result.session, ROUTE_PERMISSION[readRoute()])) {
+      navigate('dashboard');
+    }
+  }
+
+  function navigate(next: Route) {
+    if (window.location.hash === `#/${next}`) {
+      setRoute(next);
+    } else {
+      window.location.hash = `#/${next}`;
+    }
+  }
+
+  async function lock(reason: 'manual' | 'inactivity') {
+    try {
+      await invokeCommand('lock_session', { reason });
+    } catch {
+      // A lock request must never leave the UI unlocked just because the
+      // audit write failed; the Rust session is locked independently.
+    }
+    setGate((current) =>
+      current.kind === 'ready'
+        ? { kind: 'locked', user: current.user, inactivityMinutes: current.inactivityMinutes }
+        : current,
+    );
+  }
+
+  async function signOut() {
+    try {
+      await invokeCommand('logout');
+    } finally {
+      setReloadKey((value) => value + 1);
+    }
+  }
+
   return (
     <AppErrorBoundary locale={locale}>
-      <div className="app-shell">
-        <aside className="sidebar">
-          <div className="brand">
-            <span className="brand__mark" aria-hidden="true">
-              EN
-            </span>
-            <div>
-              <p className="brand__name">{translate(locale, 'app.name')}</p>
-              <p className="brand__tagline">{translate(locale, 'app.subtitle')}</p>
-            </div>
+      {gate.kind === 'loading' && (
+        <main className="auth-screen">
+          <p className="muted" role="status">
+            {translate(locale, 'common.loading')}
+          </p>
+        </main>
+      )}
+
+      {gate.kind === 'error' && (
+        <main className="auth-screen">
+          <div className="auth-card">
+            <ErrorNotice
+              error={gate.error}
+              locale={locale}
+              onRetry={() => setReloadKey((value) => value + 1)}
+            />
           </div>
+        </main>
+      )}
 
-          <nav className="nav" aria-label={translate(locale, 'app.name')}>
-            {NAV_ITEMS.map((item) => (
-              <span
-                key={item.key}
-                className={`nav__item ${item.ready ? 'nav__item--active' : 'nav__item--planned'}`}
-                aria-current={item.ready ? 'page' : undefined}
-                title={item.ready ? undefined : translate(locale, 'nav.phase2')}
-              >
-                {translate(locale, item.key)}
-                {!item.ready && <span className="nav__soon">{translate(locale, 'nav.phase2')}</span>}
+      {gate.kind === 'setup' && (
+        <SetupWizard locale={locale} onComplete={applySession} />
+      )}
+
+      {gate.kind === 'login' && (
+        <LoginPage locale={locale} clinicName={gate.clinicName} onSignedIn={applySession} />
+      )}
+
+      {gate.kind === 'locked' && (
+        <LockScreen
+          locale={locale}
+          user={gate.user}
+          onUnlocked={applySession}
+          onSignedOut={() => setReloadKey((value) => value + 1)}
+        />
+      )}
+
+      {gate.kind === 'ready' && (
+        <div className="app-shell">
+          <aside className="sidebar">
+            <div className="brand">
+              <span className="brand__mark" aria-hidden="true">
+                EN
               </span>
-            ))}
-          </nav>
-        </aside>
-
-        <div className="workspace">
-          <header className="topbar">
-            <span className="topbar__status">
-              {translate(locale, 'common.offlineCapable')}
-            </span>
-
-            <div className="locale-switch" role="group" aria-label="Language">
-              <button
-                type="button"
-                className={`locale-switch__button ${locale === 'en' ? 'is-active' : ''}`}
-                aria-pressed={locale === 'en'}
-                onClick={() => setLocale('en')}
-              >
-                {translate(locale, 'common.english')}
-              </button>
-              <button
-                type="button"
-                className={`locale-switch__button ${locale === 'ur' ? 'is-active' : ''}`}
-                aria-pressed={locale === 'ur'}
-                onClick={() => setLocale('ur')}
-              >
-                {translate(locale, 'common.urdu')}
-              </button>
+              <div>
+                <p className="brand__name">{translate(locale, 'app.name')}</p>
+                <p className="brand__tagline">{translate(locale, 'app.subtitle')}</p>
+              </div>
             </div>
-          </header>
 
-          <main className="content">
-            <DashboardPage locale={locale} />
-          </main>
+            <nav className="nav" aria-label={translate(locale, 'app.name')}>
+              {NAV_ITEMS.map((item) => {
+                const allowed =
+                  item.route !== undefined &&
+                  hasPermission(gate.user, ROUTE_PERMISSION[item.route]);
+                if (!allowed) {
+                  return (
+                    <span key={item.key} className="nav__item nav__item--planned">
+                      {translate(locale, item.key)}
+                      <span className="nav__soon">{translate(locale, 'nav.phase2')}</span>
+                    </span>
+                  );
+                }
+
+                const routeKey = item.route as Route;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    className={`nav__item nav__item--button ${
+                      route === routeKey ? 'nav__item--active' : ''
+                    }`}
+                    aria-current={route === routeKey ? 'page' : undefined}
+                    onClick={() => navigate(routeKey)}
+                  >
+                    {translate(locale, item.key)}
+                  </button>
+                );
+              })}
+            </nav>
+          </aside>
+
+          <div className="workspace">
+            <header className="topbar">
+              <span className="topbar__status">{translate(locale, 'common.offlineCapable')}</span>
+
+              <div className="topbar__right">
+                <div className="user-chip">
+                  <span className="avatar" aria-hidden="true">
+                    {gate.user.displayName.slice(0, 1).toUpperCase()}
+                  </span>
+                  <div className="user-chip__text">
+                    <strong>{gate.user.displayName}</strong>
+                    <span className="muted">{gate.user.roleName}</span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  className="button button--small button--secondary"
+                  onClick={() => void lock('manual')}
+                >
+                  {translate(locale, 'auth.lockNow')}
+                </button>
+                <button
+                  type="button"
+                  className="button button--small button--secondary"
+                  onClick={() => void signOut()}
+                >
+                  {translate(locale, 'common.signOut')}
+                </button>
+
+                <div className="locale-switch" role="group" aria-label="Language">
+                  <button
+                    type="button"
+                    className={`locale-switch__button ${locale === 'en' ? 'is-active' : ''}`}
+                    aria-pressed={locale === 'en'}
+                    onClick={() => setLocale('en')}
+                  >
+                    {translate(locale, 'common.english')}
+                  </button>
+                  <button
+                    type="button"
+                    className={`locale-switch__button ${locale === 'ur' ? 'is-active' : ''}`}
+                    aria-pressed={locale === 'ur'}
+                    onClick={() => setLocale('ur')}
+                  >
+                    {translate(locale, 'common.urdu')}
+                  </button>
+                </div>
+              </div>
+            </header>
+
+            <main className="content">
+              {!hasPermission(gate.user, ROUTE_PERMISSION[route]) ? (
+                <section className="card">
+                  <h1>{translate(locale, 'error.permissionTitle')}</h1>
+                  <p className="muted">{translate(locale, 'error.permissionBody')}</p>
+                </section>
+              ) : route === 'dashboard' ? (
+                <DashboardPage locale={locale} />
+              ) : route === 'users' ? (
+                <UsersPage locale={locale} />
+              ) : route === 'audit' ? (
+                <AuditPage locale={locale} />
+              ) : (
+                <SettingsPage locale={locale} />
+              )}
+            </main>
+          </div>
         </div>
-      </div>
+      )}
     </AppErrorBoundary>
   );
 }

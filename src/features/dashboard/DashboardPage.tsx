@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import type { HealthSnapshot } from '../../lib/contracts';
+import { ErrorNotice } from '../../components/ErrorNotice';
+import type { AuditDto, DashboardSummary } from '../../lib/contracts';
 import { AppCommandError } from '../../lib/errors';
+import { formatDate, formatTime } from '../../lib/format';
 import { invokeCommand } from '../../lib/invoke';
 import { translate, type Locale } from '../../lib/i18n';
-import { ErrorNotice } from '../../components/ErrorNotice';
 
 interface Props {
   locale: Locale;
@@ -11,8 +12,14 @@ interface Props {
 
 type LoadState =
   | { kind: 'loading' }
-  | { kind: 'ready'; health: HealthSnapshot }
+  | { kind: 'ready'; summary: DashboardSummary }
   | { kind: 'error'; error: AppCommandError };
+
+function outcomeLabel(locale: Locale, outcome: AuditDto['outcome']): string {
+  if (outcome === 'success') return translate(locale, 'audit.success');
+  if (outcome === 'failure') return translate(locale, 'audit.failure');
+  return translate(locale, 'audit.denied');
+}
 
 export function DashboardPage({ locale }: Props) {
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
@@ -22,9 +29,9 @@ export function DashboardPage({ locale }: Props) {
     let active = true;
     setState({ kind: 'loading' });
 
-    invokeCommand<HealthSnapshot>('app_health')
-      .then((health) => {
-        if (active) setState({ kind: 'ready', health });
+    invokeCommand<DashboardSummary>('dashboard_summary')
+      .then((summary) => {
+        if (active) setState({ kind: 'ready', summary });
       })
       .catch((error: unknown) => {
         if (active) setState({ kind: 'error', error: AppCommandError.from(error) });
@@ -39,7 +46,7 @@ export function DashboardPage({ locale }: Props) {
     <div className="page">
       <header className="page__header">
         <div>
-          <p className="eyebrow">{translate(locale, 'common.phaseScaffold')}</p>
+          <p className="eyebrow">{translate(locale, 'app.name')}</p>
           <h1>{translate(locale, 'dashboard.title')}</h1>
           <p className="page__lede">{translate(locale, 'dashboard.subtitle')}</p>
         </div>
@@ -59,71 +66,84 @@ export function DashboardPage({ locale }: Props) {
         />
       )}
 
-      {state.kind === 'ready' && <HealthPanel health={state.health} locale={locale} />}
+      {state.kind === 'ready' && (
+        <>
+          <section className="stat-grid" aria-label={translate(locale, 'dashboard.title')}>
+            <article className="stat">
+              <span className="stat__label">{translate(locale, 'dashboard.stat.users')}</span>
+              <strong className="stat__value">{state.summary.userCount}</strong>
+            </article>
+            <article className="stat">
+              <span className="stat__label">{translate(locale, 'dashboard.stat.activeUsers')}</span>
+              <strong className="stat__value">{state.summary.activeUserCount}</strong>
+            </article>
+            <article className="stat">
+              <span className="stat__label">{translate(locale, 'dashboard.stat.owners')}</span>
+              <strong className="stat__value">{state.summary.ownerCount}</strong>
+            </article>
+            <article className="stat">
+              <span className="stat__label">
+                {translate(locale, 'dashboard.stat.audit24h')}
+              </span>
+              <strong className="stat__value">{state.summary.auditLast24h}</strong>
+            </article>
+          </section>
 
-      <Checklist locale={locale} />
+          <section className="card" aria-labelledby="recent-heading">
+            <div className="card__header">
+              <h2 id="recent-heading">{translate(locale, 'dashboard.recentActivity')}</h2>
+              <span className="muted">{state.summary.clinicName}</span>
+            </div>
+
+            {state.summary.recentAudit.length === 0 ? (
+              <p className="muted">{translate(locale, 'dashboard.noActivity')}</p>
+            ) : (
+              <ul className="activity-list">
+                {state.summary.recentAudit.map((entry) => (
+                  <li key={entry.id} className="activity">
+                    <span
+                      className={`badge badge--${entry.outcome === 'success' ? 'ok' : 'warn'}`}
+                    >
+                      {outcomeLabel(locale, entry.outcome)}
+                    </span>
+                    <div className="activity__body">
+                      <strong>{entry.summary}</strong>
+                      <span className="muted">
+                        {entry.actorName} · {entry.action}
+                      </span>
+                    </div>
+                    <span className="muted mono activity__time">
+                      {formatDate(entry.occurredAt)} {formatTime(entry.occurredAt)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="card" aria-labelledby="meta-heading">
+            <h2 id="meta-heading">{translate(locale, 'dashboard.appVersion')}</h2>
+            <dl className="health-grid">
+              <div>
+                <dt>{translate(locale, 'dashboard.appVersion')}</dt>
+                <dd>{state.summary.appVersion}</dd>
+              </div>
+              <div>
+                <dt>{translate(locale, 'dashboard.dbSchema')}</dt>
+                <dd>{state.summary.dbSchema}</dd>
+              </div>
+              <div>
+                <dt>{translate(locale, 'dashboard.setupComplete')}</dt>
+                <dd>
+                  {state.summary.setupCompletedAt
+                    ? formatDate(state.summary.setupCompletedAt)
+                    : translate(locale, 'common.none')}
+                </dd>
+              </div>
+            </dl>
+          </section>
+        </>
+      )}
     </div>
-  );
-}
-
-function HealthPanel({ health, locale }: { health: HealthSnapshot; locale: Locale }) {
-  const rows: Array<[string, string]> = [
-    [translate(locale, 'health.status'), health.status],
-    [translate(locale, 'health.version'), health.appVersion],
-    [translate(locale, 'health.database'), health.database.ready ? 'ready' : 'unavailable'],
-    [translate(locale, 'health.schema'), String(health.database.schema)],
-    [translate(locale, 'health.migrations'), String(health.database.migrationsApplied)],
-    [translate(locale, 'health.integrity'), health.database.integrity],
-    [translate(locale, 'health.journal'), health.database.journalMode],
-    [translate(locale, 'health.foreignKeys'), health.database.foreignKeys ? 'on' : 'off'],
-    [translate(locale, 'health.busyTimeout'), `${health.database.busyTimeoutMs} ms`],
-  ];
-
-  return (
-    <section className="card" aria-labelledby="health-heading">
-      <div className="card__header">
-        <h2 id="health-heading">{translate(locale, 'dashboard.health')}</h2>
-        <span className={`badge ${health.status === 'ok' ? 'badge--ok' : 'badge--warn'}`}>
-          {health.status.toUpperCase()}
-        </span>
-      </div>
-      <dl className="health-grid">
-        {rows.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="muted mono">
-        {translate(locale, 'dashboard.correlation')}: {health.correlationId}
-      </p>
-    </section>
-  );
-}
-
-function Checklist({ locale }: { locale: Locale }) {
-  const items = [
-    translate(locale, 'dashboard.check.typedIpc'),
-    translate(locale, 'dashboard.check.database'),
-    translate(locale, 'dashboard.check.locale'),
-    translate(locale, 'dashboard.check.capabilities'),
-    translate(locale, 'dashboard.check.logging'),
-  ];
-
-  return (
-    <section className="card" aria-labelledby="checklist-heading">
-      <h2 id="checklist-heading">{translate(locale, 'dashboard.checklist')}</h2>
-      <ul className="checklist">
-        {items.map((item) => (
-          <li key={item}>
-            <span className="checklist__mark" aria-hidden="true">
-              ✓
-            </span>
-            {item}
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

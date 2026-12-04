@@ -1,0 +1,23 @@
+[
+  {
+    "method": "Log.entryAdded",
+    "params": {
+      "entry": {
+        "source": "recommendation",
+        "level": "verbose",
+        "text": "[DOM] Password forms should have (optionally hidden) username fields for accessibility: (More info: https://www.chromium.org/developers/design-documents/create-amazing-password-forms) %o",
+        "timestamp": 1796415341107.554,
+        "url": "http://tauri.localhost/#/settings",
+        "args": [
+          {
+            "type": "object",
+            "subtype": "node",
+            "className": "HTMLFormElement",
+            "description": "form.card",
+            "objectId": "-1651365237096241526.2.1"
+          }
+        ]
+      }
+    }
+  }
+]

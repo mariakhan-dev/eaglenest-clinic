@@ -1,0 +1,64 @@
+EN
+
+EagleNest Clinic
+
+Offline-first clinic management
+
+Dashboard
+Patients
+PHASE 3+
+Appointments
+PHASE 3+
+Queue
+PHASE 3+
+Encounters
+PHASE 3+
+Prescriptions
+PHASE 3+
+Billing
+PHASE 3+
+Reports
+PHASE 3+
+Users & roles
+Audit log
+Clinic settings
+Backup
+PHASE 3+
+Help
+PHASE 3+
+Works without internet
+D
+Dr Ayesha Khan
+Owner
+Lock now
+Sign out
+English
+اردو
+
+EAGLENEST CLINIC
+
+Clinic overview
+
+Live totals from your local database.
+
+USER ACCOUNTS
+1
+ACTIVE ACCOUNTS
+1
+ACTIVE OWNERS
+1
+AUDIT EVENTS (24H)
+1
+Recent activity
+EagleNest Clinic
+Success
+Clinic profile and owner account created.
+Dr Ayesha Khan · setup.complete
+05/12/2026 01:15 AM
+App version
+APP VERSION
+0.1.0
+DB SCHEMA
+2
+SET UP ON
+05/12/2026

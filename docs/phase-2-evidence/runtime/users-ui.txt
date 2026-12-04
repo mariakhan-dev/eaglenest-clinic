@@ -1,0 +1,105 @@
+EN
+
+EagleNest Clinic
+
+Offline-first clinic management
+
+Dashboard
+Patients
+PHASE 3+
+Appointments
+PHASE 3+
+Queue
+PHASE 3+
+Encounters
+PHASE 3+
+Prescriptions
+PHASE 3+
+Billing
+PHASE 3+
+Reports
+PHASE 3+
+Users & roles
+Audit log
+Clinic settings
+Backup
+PHASE 3+
+Help
+PHASE 3+
+Works without internet
+D
+Dr Ayesha Khan
+Owner
+Lock now
+Sign out
+English
+اردو
+
+EAGLENEST CLINIC
+
+Users & roles
+
+Create accounts and control who can sign in. Roles are fixed in this release.
+
+Add user
+Accounts
+1
+FULL NAME	ROLE	STATUS	LAST SIGN-IN	ACTIONS
+Dr Ayesha Khan
+owner
+	Owner
+owner
+	Active	Never	
+Reset password
+Disable
+Roles
+Accountant
+accountant
+
+Billing, payments, expenses and finance reports
+
+6 permissions
+Administrator
+administrator
+
+Daily administration short of license ownership
+
+21 permissions
+Doctor
+doctor
+
+Clinical care for own patients
+
+9 permissions
+Nurse / Assistant
+nurse
+
+Assist visits and record vitals
+
+4 permissions
+Owner
+owner
+
+Clinic owner with protected safeguards
+
+22 permissions
+Pharmacist / Storekeeper
+pharmacist
+
+Stock and dispensing support
+
+3 permissions
+Receptionist
+receptionist
+
+Registration, appointments, queue and payments
+
+7 permissions
+Viewer / Auditor
+viewer
+
+Read-only oversight
+
+3 permissions
+
+Only the owner can create another owner account.
