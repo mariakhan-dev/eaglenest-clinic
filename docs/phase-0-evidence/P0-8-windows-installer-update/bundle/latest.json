@@ -1,0 +1,11 @@
+{
+    "version":  "1.1.0",
+    "notes":  "Signed EagleNest update.",
+    "pub_date":  "2026-12-04T04:55:29Z",
+    "platforms":  {
+                      "windows-x86_64":  {
+                                             "signature":  "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUDd6eW5vRGdVVGxIN1lHYmlTM2lEalIybmtYclJIOXE1Sk9qTDVQakRVYS9raFVuY3JaaHd2UVRLS0RSYTRIU3VnWTZKVzR2RFBDV05vRjJYMWpiSnZGb0JnNjQ4Q0FZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzU5MTUxCWZpbGU6RWFnbGVOZXN0IFAwLTggUHJvb2ZfMS4xLjBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMS4wCkgxY3R0aHc2VTh5NitOV1k4bFZ1cDVBYzBoYkdaa1loNktVRjlnZTRVdCtlNVNBUVkvOGJoZ2tuZUpuUVJOeDZjTVlJTG05YVdwWFA2RFNqb1FTZ0RnPT0K",
+                                             "url":  "https://updates.eaglenest.example/stable/EagleNest%20P0-8%20Proof_1.1.0_x64-setup.exe"
+                                         }
+                  }
+}

@@ -1,0 +1,72 @@
+﻿EagleNest P0-4 Proof
+EagleNest P0-4 Proof - Web content
+PHASE 0 — P0-4
+WhatsApp opener allowlist proof
+Phone normalization, strict
+wa.me
+URL building, URL re-validation before opening, and a Tauri opener capability scoped to WhatsApp only. Opening is not sending; the outcome DTO always reports
+markedSent: false
+.
+Runtime: Tauri (native window)
+Run all cases
+Open approved WhatsApp URL (manual)
+Prepare valid local/international number + Urdu message
+PASS
+{
+  "phone": "923001234567",
+  "url": "https://wa.me/923001234567?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%DB%8C%DA%A9%D9%85%D8%8C%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%84%DB%8C%D8%8C%0A%D8%A2%D9%BE%20%DA%A9%DB%8C%20%D8%A7%D9%BE%D8%A7%D8%A6%D9%86%D9%B9%D9%85%D9%86%D9%B9%2004%2F12%2F2026%20%DA%A9%D9%88%20%D8%B5%D8%A8%D8%AD%2010%3A30%20%D8%A8%D8%AC%DB%92%20%DB%81%DB%92%DB%94%0A%DA%A9%D9%84%DB%8C%D9%86%DA%A9%3A%20EagleNest%20Family%20Clinic",
+  "messageChars": 102
+}
+Reject invalid phone number
+{
+  "code": "INVALID_PHONE",
+  "message": "The phone number could not be normalized: expected a Pakistani mobile number, e.g. 0300-1234567",
+  "retryable": false
+}
+Reject javascript: URL
+{
+  "blockedUrl": "javascript:alert(1)",
+  "error": {
+    "code": "URL_NOT_ALLOWED",
+    "message": "The link was blocked by the WhatsApp allowlist: scheme must be https",
+    "retryable": false
+  }
+}
+Reject file: URL
+{
+  "blockedUrl": "file:///C:/Windows/System32/calc.exe",
+  "error": {
+    "code": "URL_NOT_ALLOWED",
+    "message": "The link was blocked by the WhatsApp allowlist: scheme must be https",
+    "retryable": false
+  }
+}
+Reject arbitrary HTTPS host
+{
+  "blockedUrl": "https://evil.example/923001234567?text=hi",
+  "error": {
+    "code": "URL_NOT_ALLOWED",
+    "message": "The link was blocked by the WhatsApp allowlist: host must be exactly wa.me",
+    "retryable": false
+  }
+}
+Reject lookalike wa.me host
+{
+  "blockedUrl": "https://wa.me.evil.example/923001234567?text=hi",
+  "error": {
+    "code": "URL_NOT_ALLOWED",
+    "message": "The link was blocked by the WhatsApp allowlist: host must be exactly wa.me",
+    "retryable": false
+  }
+}
+Opener capability rejects non-WhatsApp host
+Not allowed to open url https://example.com/
+Open approved WhatsApp URL
+INFO
+{
+  "outcome": {
+    "opened": true,
+    "markedSent": false
+  },
+  "note": "Browser/WhatsApp opened; send is still manual."
+}

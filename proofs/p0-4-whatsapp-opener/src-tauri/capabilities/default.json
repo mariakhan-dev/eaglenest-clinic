@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "P0-4: only approved WhatsApp HTTPS URLs may be opened via the opener command.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        { "url": "https://wa.me/*" },
+        { "url": "https://wa.me/**" }
+      ]
+    }
+  ]
+}

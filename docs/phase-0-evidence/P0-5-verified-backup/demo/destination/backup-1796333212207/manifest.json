@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "0.1.0-proof",
+  "createdAtUnixMs": 1796333212207,
+  "clinicId": "clinic-proof",
+  "database": {
+    "path": "clinic.db",
+    "bytes": 32768,
+    "sha256": "7192c800fd5b73dbb63c1630b22000b0b91f835bff098fd15d4902b2f6e07cce"
+  },
+  "counts": {
+    "patients": 2,
+    "visits": 3
+  },
+  "attachments": [
+    {
+      "path": "attachments/reports/report-0001.pdf",
+      "bytes": 39,
+      "sha256": "efe018b5f7652ee5e23fee7a55169d0afa25dd69813ed2859d4253d1ea0182bb"
+    },
+    {
+      "path": "attachments/clinic-logo.png",
+      "bytes": 19,
+      "sha256": "f400723e3d805619bb9b26e1816671340be0f852fc28f29ba2ffc90a39dfcfa3"
+    }
+  ]
+}

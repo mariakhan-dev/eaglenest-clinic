@@ -1,0 +1,16 @@
+{
+  "payload": {
+    "schemaVersion": 1,
+    "licenseId": "LIC-PROOF-2026-0001",
+    "productId": "eaglenest-clinic",
+    "customerName": "EagleNest Proof Clinic",
+    "installationId": "install-proof-001",
+    "deviceFingerprint": "sha256:device-proof-001",
+    "issuedAtUnix": 1764547200,
+    "validFromUnix": 1764547200,
+    "expiresAtUnix": 1796083200,
+    "issuerId": "issuer-proof",
+    "note": "Proof-only license. Not a commercial license."
+  },
+  "signature": "40d031dbb6a51084e4a2172a47e806309999433d7cf3ff20c71fc5fe0e73dd3b50e5e9b79f7bd52bd28b4ace0550578fbc8655992ce1a305ffd2ff21e7cf3306"
+}

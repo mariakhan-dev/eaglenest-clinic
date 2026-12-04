@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>EagleNest P0-3 — A4 Prescription</title>
+<style>
+  @font-face {
+    font-family: "Noto Nastaliq Urdu";
+    src: url("../fonts/NotoNastaliqUrdu.ttf") format("truetype");
+    font-weight: 400 700;
+  }
+  @font-face {
+    font-family: "Noto Naskh Arabic";
+    src: url("../fonts/NotoNaskhArabic.ttf") format("truetype");
+    font-weight: 400 700;
+  }
+
+  @page {
+    size: A4;
+    margin: 16mm 14mm 18mm 14mm;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    color: #14212b;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+
+  .urdu {
+    font-family: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
+    direction: rtl;
+    unicode-bidi: isolate;
+    line-height: 2.1;
+    font-size: 12pt;
+  }
+
+  .urdu-inline {
+    font-family: "Noto Naskh Arabic", serif;
+    direction: rtl;
+    unicode-bidi: isolate;
+    font-size: 11pt;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #0f766e;
+    padding-bottom: 10px;
+  }
+
+  .clinic-name { font-size: 17pt; font-weight: 700; color: #0f766e; }
+  .clinic-meta { font-size: 9pt; color: #475569; }
+  .rx-symbol { font-size: 28pt; font-weight: 700; color: #0f766e; }
+
+  .patient-bar {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 18px;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+  }
+
+  .label { color: #64748b; font-size: 9pt; }
+  .value { font-weight: 600; }
+
+  table.meds {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+  }
+
+  table.meds th {
+    text-align: left;
+    font-size: 9pt;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #475569;
+    border-bottom: 1px solid #94a3b8;
+    padding: 6px 6px;
+  }
+
+  table.meds td {
+    padding: 7px 6px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+
+  .advice {
+    margin-top: 14px;
+    padding: 9px 11px;
+    border-left: 3px solid #0f766e;
+    background: #f0fdfa;
+  }
+
+  .footer {
+    margin-top: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-size: 9pt;
+    color: #475569;
+  }
+
+  .signature {
+    border-top: 1px solid #94a3b8;
+    padding-top: 4px;
+    width: 62mm;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="clinic-name">EagleNest Family Clinic</div>
+      <div class="clinic-meta">
+        Dr. Ayesha Khan, MBBS, FCPS<br />
+        12-B Model Town, Lahore · +92 300 1234567<br />
+        Reg. No. PMC-12345
+      </div>
+    </div>
+    <div style="text-align:right">
+      <div class="rx-symbol">℞</div>
+      <div class="clinic-meta">Prescription No. RX-000042<br />Date: 04/12/2026</div>
+    </div>
+  </header>
+
+  <section class="patient-bar">
+    <div><span class="label">Patient</span><br /><span class="value">Muhammad Ali</span></div>
+    <div><span class="label urdu-inline">مریض</span><br /><span class="urdu-inline">محمد علی</span></div>
+    <div><span class="label">Age / Sex</span><br /><span class="value">34 / Male</span></div>
+    <div><span class="label">Patient ID</span><br /><span class="value">PAT-0042</span></div>
+  </section>
+
+  <table class="meds">
+    <thead>
+      <tr>
+        <th style="width:6%">#</th>
+        <th style="width:38%">Medicine / دوا</th>
+        <th style="width:20%">Dose</th>
+        <th style="width:18%">Frequency</th>
+        <th style="width:18%">Duration</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>
+          Paracetamol 500 mg<br />
+          <span class="urdu-inline">پیراسیٹامول ۵۰۰ ملی گرام</span>
+        </td>
+        <td>1 tablet</td>
+        <td>Three times a day<br /><span class="urdu-inline">دن میں تین بار</span></td>
+        <td>5 days<br /><span class="urdu-inline">پانچ دن</span></td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>
+          Omeprazole 20 mg<br />
+          <span class="urdu-inline">اومپرازول ۲۰ ملی گرام</span>
+        </td>
+        <td>1 capsule</td>
+        <td>Once daily before breakfast<br /><span class="urdu-inline">ناشتے سے پہلے روزانہ ایک بار</span></td>
+        <td>14 days<br /><span class="urdu-inline">چودہ دن</span></td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>
+          Oral Rehydration Salts<br />
+          <span class="urdu-inline">اورل ری ہائیڈریشن سالٹس</span>
+        </td>
+        <td>1 sachet</td>
+        <td>As needed<br /><span class="urdu-inline">ضرورت کے مطابق</span></td>
+        <td>3 days<br /><span class="urdu-inline">تین دن</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <section class="advice">
+    <p style="margin:0 0 6px 0">
+      <strong>Advice:</strong> Take rest, drink plenty of clean water, and avoid oily food.
+      Return immediately if fever exceeds 102°F or breathing becomes difficult.
+    </p>
+    <p class="urdu" style="margin:0; text-align:right">
+      آرام کریں، صاف پانی زیادہ پییں اور چکنائی والی خوراک سے پرہیز کریں۔
+      اگر بخار ۱۰۲ ڈگری سے زیادہ ہو یا سانس لینے میں دشواری ہو تو فوراً واپس آئیں۔
+    </p>
+  </section>
+
+  <section class="advice">
+    <p style="margin:0">
+      <strong>Follow-up:</strong> 11/12/2026 · <span class="urdu-inline">اگلی ملاقات: ۱۱/۱۲/۲۰۲۶</span>
+    </p>
+  </section>
+
+  <div class="footer">
+    <div>Printed: 04/12/2026 02:15 · EagleNest v0.1.0-proof</div>
+    <div class="signature">Doctor's Signature / دستخط</div>
+  </div>
+</body>
+</html>

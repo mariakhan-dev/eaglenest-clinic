@@ -1,0 +1,43 @@
+:root {
+  color-scheme: light;
+
+  --color-bg: #f4f7f6;
+  --color-surface: #ffffff;
+  --color-surface-muted: #eef3f1;
+  --color-border: #d6e0dc;
+  --color-sidebar: #123b36;
+  --color-sidebar-muted: #9fbfb7;
+  --color-sidebar-active: #d8efe7;
+  --color-accent: #147d68;
+  --color-accent-strong: #0f6554;
+  --color-text: #16241f;
+  --color-text-muted: #5a6f68;
+  --color-ok: #1d7a45;
+  --color-ok-bg: #e4f4ea;
+  --color-warn: #8a5a00;
+  --color-warn-bg: #fdf0d5;
+  --color-danger: #a02a2a;
+  --color-danger-bg: #fbe7e7;
+
+  --font-sans: "Segoe UI", "Noto Naskh Arabic", "Noto Nastaliq Urdu", system-ui, sans-serif;
+  --font-urdu: "Noto Nastaliq Urdu", "Noto Naskh Arabic", "Segoe UI", serif;
+  --font-mono: "Cascadia Mono", "Consolas", monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --shadow-sm: 0 1px 2px rgb(16 42 35 / 8%);
+  --shadow-md: 0 8px 24px rgb(16 42 35 / 10%);
+}
+
+html[lang="ur"] {
+  --font-sans: var(--font-urdu);
+}

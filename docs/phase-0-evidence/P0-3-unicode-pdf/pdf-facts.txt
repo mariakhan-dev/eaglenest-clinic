@@ -1,0 +1,26 @@
+﻿[prescription-a4]
+  Bytes = 172017
+  Pages = 1
+  FontFiles = 4
+  Type0Fonts = 4
+  IdentityH = 4
+  ToUnicode = 14
+  Nastaliq = 1
+  Naskh = 2
+  HasTofuChar = False
+  NormalizedHash = 8E197C28C0FA0AA7D24C81C5D681E2A4FAC1FECB27329CD1FBC40A8B745CD8C1
+  Reproducible = True
+
+[invoice-a5]
+  Bytes = 120745
+  Pages = 1
+  FontFiles = 2
+  Type0Fonts = 2
+  IdentityH = 2
+  ToUnicode = 17
+  Nastaliq = 0
+  Naskh = 8
+  HasTofuChar = False
+  NormalizedHash = FA410DCEE664CA16A212EBE75D4651345716C5CE62186D897BCC4852048AF2A4
+  Reproducible = True
+

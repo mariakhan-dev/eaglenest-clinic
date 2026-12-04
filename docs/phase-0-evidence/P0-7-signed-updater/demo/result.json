@@ -1,0 +1,180 @@
+{
+  "artifact": "EagleNest_1.1.0_x64-setup.exe",
+  "artifactBytes": 80,
+  "artifactSha256": "ae1854864f3da567216d52064a63ae7b2a17c522f1683ccede11663fc1fe16cd",
+  "cases": [
+    {
+      "case": "valid_static_metadata_detects_update",
+      "detail": {
+        "download_url": "https://updates.eaglenest.example/stable/EagleNest_1.1.0_x64-setup.exe",
+        "kind": "updateAvailable",
+        "notes": "P0-7 proof release notes: signed update verification.",
+        "pub_date": "2026-12-04T00:00:00Z",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTMGYrTFZZZlU2RVc4QWNpeVMrM3dVYmE5WnJSNmhRL0NtNktFdlRmZDdWdVRHL2YrQVBRQ2JZZW8vVGNyeE5qM3lNc1RxQlBIa0c5ZG44ZWRkNyswaWhSeHhnbVhVS3dvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzMzODM2CWZpbGU6RWFnbGVOZXN0XzEuMS4wX3g2NC1zZXR1cC5leGUJdmVyc2lvbjoxLjEuMApLbS9CV1dTeWNxZnRLK2xwOTFGeHpGeWxYeExRUEdWK2p3Qk5Sc3dRRFRxRk5QWGtFdDRoc0hDTEgzdmMwTEtWZms4SkZPYzBwTE44TElKYU9zZWpCQT09Cg==",
+        "target": "windows-x86_64-nsis",
+        "version": "1.1.0"
+      },
+      "pass": true
+    },
+    {
+      "case": "same_version_is_not_an_update",
+      "detail": {
+        "current_version": "1.1.0",
+        "kind": "noUpdate"
+      },
+      "pass": true
+    },
+    {
+      "case": "no_automatic_downgrade",
+      "detail": {
+        "current_version": "1.2.0",
+        "kind": "noUpdate"
+      },
+      "pass": true
+    },
+    {
+      "case": "valid_artifact_signature_and_signed_version",
+      "detail": {
+        "Ok": {
+          "announcedVersion": "1.1.0",
+          "signedVersion": "1.1.0",
+          "trustedComment": "timestamp:1796333836\tfile:EagleNest_1.1.0_x64-setup.exe\tversion:1.1.0"
+        }
+      },
+      "pass": true
+    },
+    {
+      "case": "tampered_artifact_rejected",
+      "detail": {
+        "Err": "signatureInvalid"
+      },
+      "pass": true
+    },
+    {
+      "case": "tampered_metadata_version_rejected",
+      "detail": {
+        "Err": {
+          "signedVersionMismatch": {
+            "announced": "1.2.0",
+            "signed": "1.1.0"
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "case": "wrong_public_key_rejected",
+      "detail": {
+        "Err": "signatureInvalid"
+      },
+      "pass": true
+    },
+    {
+      "case": "malformed_signature_rejected",
+      "detail": {
+        "Err": "signatureEncodingInvalid"
+      },
+      "pass": true
+    },
+    {
+      "case": "missing_signed_version_rejected_by_policy",
+      "detail": {
+        "Err": "missingSignedVersion"
+      },
+      "pass": true
+    },
+    {
+      "case": "signed_version_optional_for_legacy_release",
+      "detail": {
+        "Ok": {
+          "announcedVersion": "1.1.0",
+          "signedVersion": null,
+          "trustedComment": "timestamp:1796333837\tfile:EagleNest_1.1.0_x64-setup.exe"
+        }
+      },
+      "pass": true
+    },
+    {
+      "case": "http_endpoint_rejected",
+      "detail": {
+        "Err": "insecureEndpoint"
+      },
+      "pass": true
+    },
+    {
+      "case": "untrusted_host_rejected",
+      "detail": {
+        "Err": {
+          "hostNotAllowed": {
+            "actual": "evil.example",
+            "allowed": "updates.eaglenest.example"
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "case": "lookalike_host_rejected",
+      "detail": {
+        "Err": {
+          "hostNotAllowed": {
+            "actual": "updates.eaglenest.example.evil.example",
+            "allowed": "updates.eaglenest.example"
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "case": "offline_check_is_non_blocking",
+      "detail": {
+        "code": "UPDATE_OFFLINE",
+        "kind": "offline",
+        "message": "The update check could not reach the server (connection timed out). Local work continues.",
+        "non_blocking": true
+      },
+      "pass": true
+    },
+    {
+      "case": "install_allowed_when_idle_and_backed_up",
+      "detail": "allowed",
+      "pass": true
+    },
+    {
+      "case": "install_blocked_during_unsafe_workflow",
+      "detail": [
+        "INSTALL_BLOCKED_ACTIVE_CONSULTATION",
+        "INSTALL_BLOCKED_UNSAVED_CHANGES",
+        "INSTALL_BLOCKED_FINALIZING",
+        "INSTALL_BLOCKED_BACKUP",
+        "INSTALL_BLOCKED_RESTORE",
+        "INSTALL_BLOCKED_PRINT"
+      ],
+      "pass": true
+    },
+    {
+      "case": "install_blocked_without_pre_update_backup",
+      "detail": {
+        "blocked": {
+          "code": "INSTALL_BLOCKED_NO_BACKUP",
+          "message": "A verified pre-update backup is required before installing."
+        }
+      },
+      "pass": true
+    },
+    {
+      "case": "stable_default_beta_optional_https_and_signed",
+      "detail": {
+        "betaEndpoint": "https://updates.eaglenest.example/beta/latest.json",
+        "defaultChannel": "stable",
+        "requireSignedVersion": true,
+        "signatureRequired": true,
+        "stableEndpoint": "https://updates.eaglenest.example/stable/latest.json"
+      },
+      "pass": true
+    }
+  ],
+  "failed": 0,
+  "manifest": "M:\\clinical management system\\docs\\phase-0-evidence\\P0-7-signed-updater\\demo\\latest.json",
+  "passed": 18
+}

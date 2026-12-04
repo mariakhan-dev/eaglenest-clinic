@@ -1,0 +1,4 @@
+﻿image=M:\clinical management system\docs\phase-0-evidence\P0-3-unicode-pdf\prescription-a4.png width=794 height=1123
+ink_coverage_pct=2.638 left_ink=3571 right_ink=2315
+--- ocr ---
+EagleNest Family Clinic Dr. Ayesha Khan, M8BS, FCPS 12-8 Model Town, Lahore 300 1234567 Reg. No. WC-12345 Patient Muhammad Ali Age / Sex 34 / Male MEDICINE / Paracetamol 500 mg Omeprazole 20 mg Oral Rehydration Salts Patient ID PAT-0042 DOSE 1 tablet 1 capsule 1 sachet FREQUENCY Three times a day Once daily before brea kfast CQ-2 As needed Prescription No. RX-000042 Date: 04/12/2026 DURATION 5 days 14 days 3 days Advice: Take rest, drink plenty of clean water, and avoid oily food. Return immediately if fever exceeds 1020F or breathing becomes difficult. 1/12/2026  Follow-up: 1 Printed: 04/12/2026 02:15 EagleNest vO.I.O-proof -up-Tod', Doctor's Signature /

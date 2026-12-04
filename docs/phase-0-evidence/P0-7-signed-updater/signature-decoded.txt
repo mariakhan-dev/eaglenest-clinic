@@ -1,0 +1,5 @@
+﻿untrusted comment: signature from tauri secret key
+RUS0f+LVYfU6EW8AciyS+3wUba9ZrR6hQ/Cm6KEvTfd7VuTG/f+APQCbYeo/TcrxNj3yMsTqBPHkG9dn8edd7+0ihRxxgmXUKwo=
+trusted comment: timestamp:1796333836	file:EagleNest_1.1.0_x64-setup.exe	version:1.1.0
+Km/BWWSycqftK+lp91FxzFylXxLQPGV+jwBNRswQDTqFNPXkEt4hsHCLH3vc0LKVfk8JFOc0pLN8LIJaOsejBA==
+

@@ -1,0 +1,33 @@
+[package]
+name = "eaglenest-clinic"
+version = "0.1.0"
+description = "EagleNest offline-first clinic management system"
+authors = ["EagleNest"]
+edition = "2021"
+rust-version = "1.77"
+publish = false
+
+[lib]
+name = "eaglenest_clinic_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sqlx = { version = "0.9.1", default-features = false, features = [
+  "runtime-tokio",
+  "sqlite",
+  "migrate",
+  "macros",
+] }
+tauri = { version = "2", features = [] }
+thiserror = "2"
+uuid = { version = "1", features = ["v7"] }
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

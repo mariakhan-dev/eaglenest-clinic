@@ -1,0 +1,4 @@
+﻿image=M:\clinical management system\docs\phase-0-evidence\P0-3-unicode-pdf\invoice-a5.png width=559 height=794
+ink_coverage_pct=2.627 left_ink=1800 right_ink=1120
+--- ocr ---
+EagleNest Family Clinic 12-3 Model +92 300 1234567 NTN - Muhammad Ali 321 7654321 SERVICE Consultation / CsC Lab Test / S hundred rupees only O: PAT-0042 Cash / RATE (PKR' 2,000.00 1,500.00 600.00 Dressing / In Subtotal Discount Total / JS Invoice / 04,' '2/2026 AMOUNT (PKR' 2,000.00 1,500.00 1,200.00 4,700.00 PKR4.700.OO Thankß

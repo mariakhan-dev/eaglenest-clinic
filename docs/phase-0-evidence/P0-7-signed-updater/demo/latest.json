@@ -1,0 +1,11 @@
+{
+  "notes": "P0-7 proof release notes: signed update verification.",
+  "platforms": {
+    "windows-x86_64-nsis": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTMGYrTFZZZlU2RVc4QWNpeVMrM3dVYmE5WnJSNmhRL0NtNktFdlRmZDdWdVRHL2YrQVBRQ2JZZW8vVGNyeE5qM3lNc1RxQlBIa0c5ZG44ZWRkNyswaWhSeHhnbVhVS3dvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzMzODM2CWZpbGU6RWFnbGVOZXN0XzEuMS4wX3g2NC1zZXR1cC5leGUJdmVyc2lvbjoxLjEuMApLbS9CV1dTeWNxZnRLK2xwOTFGeHpGeWxYeExRUEdWK2p3Qk5Sc3dRRFRxRk5QWGtFdDRoc0hDTEgzdmMwTEtWZms4SkZPYzBwTE44TElKYU9zZWpCQT09Cg==",
+      "url": "https://updates.eaglenest.example/stable/EagleNest_1.1.0_x64-setup.exe"
+    }
+  },
+  "pub_date": "2026-12-04T00:00:00Z",
+  "version": "1.1.0"
+}

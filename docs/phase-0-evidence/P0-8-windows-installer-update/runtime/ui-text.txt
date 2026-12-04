@@ -1,0 +1,68 @@
+PHASE 0 — P0-8
+
+Clean install & signed update proof
+
+Real NSIS installer + official Tauri updater. Installation is allowed only while clinical work is idle and a verified pre-update backup exists.
+
+App state
+Version
+1.0.0
+Schema
+1
+Records
+1
+Integrity
+ok
+Database
+C:\Users\Windows\AppData\Roaming\com.eaglenest.proof.p08\clinic.db
+Channel
+stable
+Endpoint
+https://updates.eaglenest.example/stable/latest.json
+Install guard
+
+INSTALL_ALLOWED: Workflow is idle and the pre-update backup is verified.
+
+{
+  "allowed": true,
+  "code": "INSTALL_ALLOWED",
+  "message": "Workflow is idle and the pre-update backup is verified.",
+  "backup": {
+    "path": "C:\\Users\\Windows\\AppData\\Roaming\\com.eaglenest.proof.p08\\backups\\pre-update-1796357269",
+    "createdAtUnix": 1796357269,
+    "verified": true,
+    "integrity": "ok",
+    "recordCount": 1,
+    "dbSha256": "b6dfb0ba2aa926403b67f2d2db9eabd87197e2354c0b2e7bf9f2c76458265a1a"
+  }
+}
+Workflow state
+Active consultation
+Unsaved changes
+Finalizing record
+Backup running
+Restore running
+Print job running
+
+These simulate clinical/data/print work. Install must be blocked while any is on.
+
+Pre-update backup
+Create verified backup
+Run health check
+Refresh
+{
+  "path": "C:\\Users\\Windows\\AppData\\Roaming\\com.eaglenest.proof.p08\\backups\\pre-update-1796357269",
+  "createdAtUnix": 1796357269,
+  "verified": true,
+  "integrity": "ok",
+  "recordCount": 1,
+  "dbSha256": "b6dfb0ba2aa926403b67f2d2db9eabd87197e2354c0b2e7bf9f2c76458265a1a"
+}
+Signed update
+Check configured update endpoint
+Install update (guarded)
+No update check yet.
+Log
+[9:07:50 AM] State refreshed.
+[9:07:43 AM] Proof app ready.
+Ready.

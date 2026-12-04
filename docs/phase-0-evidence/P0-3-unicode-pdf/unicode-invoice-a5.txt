@@ -1,0 +1,13 @@
+﻿pdf=M:\clinical management system\docs\phase-0-evidence\P0-3-unicode-pdf\invoice-a5.pdf
+flate_decoded_bytes=174552
+0627 (alef) = 6
+0645 (meem) = 6
+0644 (lam) = 3
+067E (peh) = 2
+0679 (tteh) = 4
+06CC (yeh) = 7
+062D (hah) = 0
+06A9 (keheh) = 4
+06AF (gaf) = 0
+Urdu digits = 0
+replacement U+FFFD = 0

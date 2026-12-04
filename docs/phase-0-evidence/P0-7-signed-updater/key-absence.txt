@@ -1,0 +1,5 @@
+﻿app_binary=M:\clinical management system\proofs\p0-7-signed-updater\target\debug\p0_7_inspect.exe
+app_binary_contains_private_key_marker=ABSENT (expected ABSENT)
+positive_control_private_key_file=PRESENT (expected PRESENT)
+signature_decoded=M:\clinical management system\docs\phase-0-evidence\P0-7-signed-updater\signature-decoded.txt
+note=throwaway key destroyed after this run; production keys are CI/release-secret only (D-010)

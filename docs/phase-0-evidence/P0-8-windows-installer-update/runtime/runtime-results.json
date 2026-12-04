@@ -1,0 +1,189 @@
+{
+  "initial": {
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "recordCount": 1,
+    "integrity": "ok",
+    "dbPath": "C:\\Users\\Windows\\AppData\\Roaming\\com.eaglenest.proof.p08\\clinic.db",
+    "dbSha256": "89a2318c76452be80e1d743f163f3dd96623b2b05604aa06985c6b5501238362",
+    "workflow": {
+      "activeConsultation": false,
+      "unsavedChanges": false,
+      "finalizingRecord": false,
+      "backupRunning": false,
+      "restoreRunning": false,
+      "printJobRunning": false
+    },
+    "backup": null,
+    "install": {
+      "allowed": false,
+      "code": "INSTALL_BLOCKED_NO_BACKUP",
+      "message": "A verified pre-update backup is required before installing.",
+      "backup": null
+    },
+    "updateChannel": "stable",
+    "updateEndpoint": "https://updates.eaglenest.example/stable/latest.json"
+  },
+  "activeState": {
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "recordCount": 1,
+    "integrity": "ok",
+    "dbPath": "C:\\Users\\Windows\\AppData\\Roaming\\com.eaglenest.proof.p08\\clinic.db",
+    "dbSha256": "89a2318c76452be80e1d743f163f3dd96623b2b05604aa06985c6b5501238362",
+    "workflow": {
+      "activeConsultation": true,
+      "unsavedChanges": false,
+      "finalizingRecord": false,
+      "backupRunning": false,
+      "restoreRunning": false,
+      "printJobRunning": false
+    },
+    "backup": null,
+    "install": {
+      "allowed": false,
+      "code": "INSTALL_BLOCKED_ACTIVE_CONSULTATION",
+      "message": "Finish or explicitly close the active consultation first.",
+      "backup": null
+    },
+    "updateChannel": "stable",
+    "updateEndpoint": "https://updates.eaglenest.example/stable/latest.json"
+  },
+  "blockedByActive": {
+    "allowed": false,
+    "code": "INSTALL_BLOCKED_ACTIVE_CONSULTATION",
+    "message": "Finish or explicitly close the active consultation first.",
+    "backup": null
+  },
+  "backup": {
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "recordCount": 1,
+    "integrity": "ok",
+    "dbPath": "C:\\Users\\Windows\\AppData\\Roaming\\com.eaglenest.proof.p08\\clinic.db",
+    "dbSha256": "89a2318c76452be80e1d743f163f3dd96623b2b05604aa06985c6b5501238362",
+    "workflow": {
+      "activeConsultation": true,
+      "unsavedChanges": false,
+      "finalizingRecord": false,
+      "backupRunning": false,
+      "restoreRunning": false,
+      "printJobRunning": false
+    },
+    "backup": {
+      "path": "C:\\Users\\Windows\\AppData\\Roaming\\com.eaglenest.proof.p08\\backups\\pre-update-1796357269",
+      "createdAtUnix": 1796357269,
+      "verified": true,
+      "integrity": "ok",
+      "recordCount": 1,
+      "dbSha256": "b6dfb0ba2aa926403b67f2d2db9eabd87197e2354c0b2e7bf9f2c76458265a1a"
+    },
+    "install": {
+      "allowed": false,
+      "code": "INSTALL_BLOCKED_ACTIVE_CONSULTATION",
+      "message": "Finish or explicitly close the active consultation first.",
+      "backup": null
+    },
+    "updateChannel": "stable",
+    "updateEndpoint": "https://updates.eaglenest.example/stable/latest.json"
+  },
+  "stillBlockedByActive": {
+    "allowed": false,
+    "code": "INSTALL_BLOCKED_ACTIVE_CONSULTATION",
+    "message": "Finish or explicitly close the active consultation first.",
+    "backup": null
+  },
+  "idleState": {
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "recordCount": 1,
+    "integrity": "ok",
+    "dbPath": "C:\\Users\\Windows\\AppData\\Roaming\\com.eaglenest.proof.p08\\clinic.db",
+    "dbSha256": "89a2318c76452be80e1d743f163f3dd96623b2b05604aa06985c6b5501238362",
+    "workflow": {
+      "activeConsultation": false,
+      "unsavedChanges": false,
+      "finalizingRecord": false,
+      "backupRunning": false,
+      "restoreRunning": false,
+      "printJobRunning": false
+    },
+    "backup": {
+      "path": "C:\\Users\\Windows\\AppData\\Roaming\\com.eaglenest.proof.p08\\backups\\pre-update-1796357269",
+      "createdAtUnix": 1796357269,
+      "verified": true,
+      "integrity": "ok",
+      "recordCount": 1,
+      "dbSha256": "b6dfb0ba2aa926403b67f2d2db9eabd87197e2354c0b2e7bf9f2c76458265a1a"
+    },
+    "install": {
+      "allowed": true,
+      "code": "INSTALL_ALLOWED",
+      "message": "Workflow is idle and the pre-update backup is verified.",
+      "backup": {
+        "path": "C:\\Users\\Windows\\AppData\\Roaming\\com.eaglenest.proof.p08\\backups\\pre-update-1796357269",
+        "createdAtUnix": 1796357269,
+        "verified": true,
+        "integrity": "ok",
+        "recordCount": 1,
+        "dbSha256": "b6dfb0ba2aa926403b67f2d2db9eabd87197e2354c0b2e7bf9f2c76458265a1a"
+      }
+    },
+    "updateChannel": "stable",
+    "updateEndpoint": "https://updates.eaglenest.example/stable/latest.json"
+  },
+  "allowedAfterBackup": {
+    "allowed": true,
+    "code": "INSTALL_ALLOWED",
+    "message": "Workflow is idle and the pre-update backup is verified.",
+    "backup": {
+      "path": "C:\\Users\\Windows\\AppData\\Roaming\\com.eaglenest.proof.p08\\backups\\pre-update-1796357269",
+      "createdAtUnix": 1796357269,
+      "verified": true,
+      "integrity": "ok",
+      "recordCount": 1,
+      "dbSha256": "b6dfb0ba2aa926403b67f2d2db9eabd87197e2354c0b2e7bf9f2c76458265a1a"
+    }
+  },
+  "updateError": "error sending request for url (https://updates.eaglenest.example/stable/latest.json)",
+  "installError": "error sending request for url (https://updates.eaglenest.example/stable/latest.json)",
+  "final": {
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "recordCount": 1,
+    "integrity": "ok",
+    "dbPath": "C:\\Users\\Windows\\AppData\\Roaming\\com.eaglenest.proof.p08\\clinic.db",
+    "dbSha256": "89a2318c76452be80e1d743f163f3dd96623b2b05604aa06985c6b5501238362",
+    "workflow": {
+      "activeConsultation": false,
+      "unsavedChanges": false,
+      "finalizingRecord": false,
+      "backupRunning": false,
+      "restoreRunning": false,
+      "printJobRunning": false
+    },
+    "backup": {
+      "path": "C:\\Users\\Windows\\AppData\\Roaming\\com.eaglenest.proof.p08\\backups\\pre-update-1796357269",
+      "createdAtUnix": 1796357269,
+      "verified": true,
+      "integrity": "ok",
+      "recordCount": 1,
+      "dbSha256": "b6dfb0ba2aa926403b67f2d2db9eabd87197e2354c0b2e7bf9f2c76458265a1a"
+    },
+    "install": {
+      "allowed": true,
+      "code": "INSTALL_ALLOWED",
+      "message": "Workflow is idle and the pre-update backup is verified.",
+      "backup": {
+        "path": "C:\\Users\\Windows\\AppData\\Roaming\\com.eaglenest.proof.p08\\backups\\pre-update-1796357269",
+        "createdAtUnix": 1796357269,
+        "verified": true,
+        "integrity": "ok",
+        "recordCount": 1,
+        "dbSha256": "b6dfb0ba2aa926403b67f2d2db9eabd87197e2354c0b2e7bf9f2c76458265a1a"
+      }
+    },
+    "updateChannel": "stable",
+    "updateEndpoint": "https://updates.eaglenest.example/stable/latest.json"
+  }
+}

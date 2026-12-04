@@ -1,0 +1,48 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "EagleNest P0-8 Proof",
+  "version": "1.0.0",
+  "identifier": "com.eaglenest.proof.p08",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "EagleNest P0-8 Installer/Updater Proof",
+        "width": 1100,
+        "height": 860,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "createUpdaterArtifacts": true,
+    "publisher": "EagleNest Proof",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDRFMTQzOEEwQTczQ0VGOEYKUldTUDd6eW5vRGdVVHRFK1E3b2k3SUErdkp5VmlsV0hpaU1rRDlHOUpLU2Z4L3JkRk5lQXQ1dzYK",
+      "dangerousInsecureTransportProtocol": false,
+      "endpoints": [
+        "https://updates.eaglenest.example/stable/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

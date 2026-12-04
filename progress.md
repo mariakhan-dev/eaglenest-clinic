@@ -1,0 +1,95 @@
+﻿# Project Progress
+
+Daily log for EagleNest Clinic Management System.
+
+## 2026-12-02
+
+### Status
+- Step 1 decisions confirmed by user. Step 2 (Phase 0 technical proofs) started; environment bootstrap in progress.
+
+### Completed
+- Read all Markdown specification files in `docs/` (`00-README.md` through `41-build-readiness-and-phase-0-plan.md`).
+- Confirmed project baseline: offline-first Windows clinic desktop app for individual doctors/small-medium clinics; V1 single workstation with local SQLite on same machine.
+- Confirmed locked stack/architecture direction: Tauri 2 + React/TypeScript + Rust application services + SQLite/SQLx; Rust owns authorization, validation, transactions, audit, money, snapshots, and settings rules.
+- Confirmed key product constraints: no hard-coded clinic-varying data, atomic/idempotent critical writes, integer minor-unit money, immutable finalized/posted snapshots with amendment/reversal, append-only audit, least-privilege Tauri, verified backups, signed time-only licensing, signed updates, manual-only WhatsApp via approved `wa.me` opener.
+- Created/verified Phase 0 execution plan: `docs/41-build-readiness-and-phase-0-plan.md`.
+- Created Phase 0 execution tracker: `docs/42-phase-0-tracker.md`.
+- Created Phase 0 evidence scaffold: `docs/phase-0-evidence/README.md` and P0-1..P0-8 subfolders.
+- User confirmed Step 1 decisions: Windows 10/11 64-bit; Vite+React+TS; A4+80mm thermal; 14-day trial/7-day grace/expired view-backup-export-renew only; English+Urdu baseline, Asia/Karachi, PKR, DD/MM/YYYY, 12h, +92; local backup default + completed closed packages only to synced folder; Stable updates default/beta optional/offline-safe; inventory deferred post-MVP; separate license/update signing keys with encrypted recovery (named custodian pending).
+
+### Decisions / Open Items
+- D-010 named key custodian still pending (policy confirmed).
+- Exact pilot printer models/drivers pending.
+- Clean Windows VM test matrix pending for P0-3/4/7/8.
+
+### Environment Bootstrap
+- Node v24.14.1, npm 11.11.0, Git 2.53.0 present.
+- rustup 1.29.3 installed.
+- rustc 1.100.1 and cargo 1.100.1 installed with `stable-x86_64-pc-windows-msvc` default, minimal profile.
+- Fixed failed/partial rustup install by removing broken toolchain directory and reinstalling with retries.
+- MSVC Build Tools first install attempt failed with exit 1602 because the UAC prompt was not approved (`dd_vs_BuildTools_decompression_log.txt` confirms "User may have declined UAC prompt").
+- Retried Build Tools install through an elevated PowerShell process; first elevated retry used an unquoted script path and failed before running.
+- Relaunched with a quoted temp script path; UAC approved.
+- Visual Studio Build Tools 2022 base installed (`17.14.37906.3`) but VCTools components incomplete due internet failures (MSVC `cl.exe`/Windows SDK missing). Internet restored; resumed repair/modify with `vs_installer.exe` (elevated). Exit 87 first because `--wait` is invalid; exit 1 next because the unquoted install path was parsed as `C:\Program`. Retry with quoted path reached package install but was killed when the 300s shell timeout elapsed. Relaunched detached (no `-Wait`) so the installer can finish independently; monitoring VCTools component completion.
+- Rust toolchain verified: rustc/cargo 1.100.1 (`stable-x86_64-pc-windows-msvc`), clippy/rustfmt present.
+- Created P0-1 proof result template: `docs/phase-0-evidence/P0-1-tauri-command/result.md`.
+- Scaffolded P0-1 proof frontend with Vite + React + TypeScript at `proofs/p0-1-tauri-command`.
+- Installed `@tauri-apps/cli` and `@tauri-apps/api`; ran `tauri init` to create `src-tauri/`.
+- Implemented P0-1 typed command proof: `SubmitProofRequest`/`SubmitProofResponse`/`CommandError` DTOs (schema v1), `submit_proof` command, validation field map, idempotent replay by request id, and three Rust unit tests.
+- Implemented proof UI: valid request, invalid request, replay, and denied-capability probe; renders safe error + correlation ID.
+- `npm run build` (tsc + Vite) passes for the proof app.
+- Started `cargo fetch` for the proof crate in background.
+- VS installer now downloading normally (Windows SDK MSIs + MSVC ASAN/tools); SHA256 verification passing for re-downloaded packages. `Windows Kits\10` partially created. No new UAC prompt needed (installer already elevated).
+- MSVC compiler + linker + libs now installed (`cl.exe`, `link.exe` present). Windows SDK still downloading.
+- User is sleeping; left a long-running background monitor that resumes work automatically when `cl.exe` + `Windows Kits\10\Include` + `Lib` are all present and installer processes exit.
+- Prepared P0-2 proof plan: `docs/phase-0-evidence/P0-2-sqlite-wal/plan.md`.
+- Toolchain complete at 2026-12-04 01:35: `cl.exe`, `link.exe`, MSVC libs, Windows SDK 10.0.26100 (Include + Lib) all present.
+- Launched P0-1 native evidence capture: `scripts/run-p0-1-proof.ps1` (`cargo test` + native build + frontend build, logs to `docs/phase-0-evidence/P0-1-tauri-command/`).
+- Second `cargo test` run failed E0255; root-caused to Tauri's `#[macro_export]` + `pub use` colliding when a `pub` command is at the crate root with rustc 1.100.1. Fixed by moving `submit_proof` into `mod commands` and registering `commands::submit_proof` (edition 2021).
+- **P0-1 PASSED** (2026-12-04): 3/3 Rust tests pass; native build + frontend build pass; native window invoked valid request, validation error, idempotent replay, and capability-denial probe. Evidence in `docs/phase-0-evidence/P0-1-tauri-command/` (`runtime/p0-1-window.png`, `runtime/app.stderr.log`, `runtime/ui-text.txt`).
+- Note: debug Tauri builds load `devUrl`, so the native capture ran against the Vite dev server; screenshot and UI text confirm runtime `Tauri (native window)`.
+- **P0-2 PASSED** (2026-12-04): SQLx 0.9.1 + SQLite; 5/5 tests pass (migrations, WAL, FK ON, busy timeout, integrity, persistence, checksum rejection, synced/UNC path rejection). `inspect.log` shows `journal_mode=wal`, `foreign_keys=1`, `busy_timeout=5000`, `integrity_check=ok`, migration rows v1/v2, WAL 78,312 → 0 bytes after checkpoint, data survives reopen. Evidence: `docs/phase-0-evidence/P0-2-sqlite-wal/`.
+- **P0-3 technical PASS** (2026-12-04): HTML+print-CSS document templates with embedded OFL Noto Nastaliq Urdu + Noto Naskh Arabic rendered through Chromium print (Edge headless harness). A4 prescription + A5 invoice: 1 page each, fonts embedded (`/FontFile`, Type0/Identity-H), Urdu codepoints present in ToUnicode with 0 `U+FFFD`, OCR confirms English content, normalized rerun hashes identical. Clinic visual sign-off pending. Evidence: `docs/phase-0-evidence/P0-3-unicode-pdf/`.
+
+### Next Planned
+- P0-4 WhatsApp `wa.me` opener allowlist proof.
+- P0-5 verified live backup, P0-6 signed license, P0-7 signed updater, P0-8 clean installer/update.
+- Clean Windows VM matrix still needed for P0-3/4/7/8 VM evidence.
+## 2026-12-04
+
+### Status
+- Phase 0 proofs continuing autonomously while user is asleep. P0-1..P0-5 previously passed; P0-6 and P0-7 now have technical PASS evidence; P0-4 rebuilt and recaptured after fixing a native runtime script collision.
+
+### Completed (this session)
+- **P0-6 Signed license verification PASS (technical)**: 11/11 Rust tests pass; generator + app-side verifier produce active/grace/expired/not-yet-valid/clock-rollback/tampered cases; key-absence.txt shows private key marker ABSENT in app binary and PRESENT in generator (positive control). Evidence: docs/phase-0-evidence/P0-6-signed-license/.
+- **P0-7 Signed Tauri updater verification PASS (technical)**: 6/6 unit tests + 18/18 inspection cases pass. Covers static latest.json, real Tauri base64 Minisign signature verification, signed ersion:1.1.0 binding, tampered artifact/version/signature, wrong key, malformed signature, missing signed version policy, HTTPS/exact-host/lookalike rejection, stable default/beta optional, non-blocking offline outcome, and install guards (active consultation/unsaved/finalizing/backup/restore/print blocked; verified pre-update backup required). Throwaway private key destroyed (private_key_destroyed=True); app binary key-marker ABSENT. Evidence: docs/phase-0-evidence/P0-7-signed-updater/.
+- **P0-4 WhatsApp opener allowlist PASS (technical, host VM pending)**: 7/7 Rust tests pass. Fixed native proof page issues found during capture: corrupted UTF-8/emoji from PowerShell split, stale embedded frontend, and SyntaxError: Identifier 'isTauri' has already been declared caused by Tauri global; rebuilt with inlined scoped script and cleared WebView2 cache. Native UI now shows 7/7 PASS including Urdu message prepare, invalid phone, javascript/file/arbitrary/lookalike URL rejection, opener capability denial for https://example.com/, and manual approved open with opened:true, markedSent:false. Evidence: docs/phase-0-evidence/P0-4-whatsapp-opener/.
+
+### Decisions / Open Items
+- D-010 named key custodian still pending (policy locked).
+- Clean Windows VM matrix still required for P0-3/4/7/8 final evidence.
+- P0-8 clean installer/update remains; P0-7 proves verification primitives but not the full Tauri updater plugin install path.
+
+### Next Planned
+- P0-8: build minimal signed Tauri installer/update proof on a clean VM, exercising 	auri-plugin-updater, pre-update verified backup hook, install guard, and rollback/failed-update safety.
+- After Phase 0 exit gate, start Phase 1 scaffold (P1) with Vite+React+TS, Tauri command boundaries, SQLite/SQLx migrations, i18n foundation, and app shell.
+- **P0-8 scaffold started**: created proofs/p0-8-installer-updater and docs/phase-0-evidence/P0-8-windows-installer-update scaffolding; drafting minimal Tauri updater proof (signed NSIS, static latest.json, install guards, pre-update verified-backup hook, migration/health check, clean-VM checklist). Full PASS blocked on clean Windows 10/11 VM execution.
+
+### P0-8 installer/updater progress (host, later 2026-12-04)
+- Built proofs/p0-8-installer-updater as a self-contained Tauri 2 proof with the official 	auri-plugin-updater and 	auri-plugin-process (no npm frontend build; static dist/index.html + window.__TAURI__.core.invoke).
+- Rust owns the install guard: active consultation, unsaved changes, finalizing, backup, restore, and print states all block install; a verified pre-update backup (PRAGMA integrity_check = ok) is mandatory.
+- Added startup endpoint policy guard (https://updates.eaglenest.example/stable/latest.json or /beta/ only; exact host, no port/userinfo/fragment) plus negative tests.
+- cargo test: 5/5 pass (guard matrix, endpoint policy, blocked outcome, verified backup + restore smoke).
+- Native runtime evidence captured through CDP in the real Tauri window: initial INSTALL_BLOCKED_NO_BACKUP, INSTALL_BLOCKED_ACTIVE_CONSULTATION, verified backup created, still blocked while active, INSTALL_ALLOWED when idle + backed up, offline update check returned a non-blocking error, and guarded install did not install anything (same network error). No stderr, no CDP exceptions.
+- Evidence: docs/phase-0-evidence/P0-8-windows-installer-update/runtime/ (screenshot, ui-text.txt, untime-results.json, pp.*.log, cdp-events.json).
+- Real signed NSIS installer + updater artifact build started with a throwaway key (destroyed after run); result/hashes pending. Clean Windows 10/11 VM matrix still required for P0-8 PASS.
+
+### P0-8 signed bundle + verifier (host, 2026-12-04)
+- Real signed NSIS packaging succeeded: 	auri build produced EagleNest P0-8 Proof_1.0.0_x64-setup.exe (3.91 MiB) + updater .sig with the official bundler/NSIS toolchain.
+- Built a coherent pair with one throwaway key: v1.0.0 installer + v1.1.0 installer/signature + static latest.json (percent-encoded URL). Source version restored to 1.0.0; private key destroyed.
+  - v1.0.0 exe SHA-256: 28004c165fd8a921602a21d4b546f56388d3d8dba4198b098d38250c8b123c3c
+  - v1.1.0 exe SHA-256: c732e0bb5fff1cb3aebcf42dbf5897b8cf792ebd6e9fe1bc9605b79fd78b7f47
+- Independent P0-7 verifier against the real v1.1.0 installer: **16/16 PASS**, including valid signature + ersion:1.1.0 binding, tampered artifact, tampered metadata version, wrong key, malformed signature, HTTP/lookalike host rejection, offline non-blocking, and install guards.
+- cargo fmt --check clean; cargo clippy --all-targets -- -D warnings clean; cargo test 5/5 pass.
+- Added scripts/build-p0-8-update-pair.ps1, scripts/make-p0-8-latest-json.ps1, scripts/capture-p0-8-runtime.ps1, and docs/phase-0-evidence/P0-8-windows-installer-update/runbook.md.
+- Remaining for P0-8 PASS: clean Windows 10/11 VM install + actual plugin download/install/relaunch, tamper rejection through the full install path, data/migration preservation, and rollback evidence.

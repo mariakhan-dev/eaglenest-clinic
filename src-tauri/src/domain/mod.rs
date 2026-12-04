@@ -1,0 +1,8 @@
+//! Clock and identifier abstractions.
+//!
+//! Commands must not call `Utc::now()` or `Uuid::now_v7()` directly. Injecting
+//! these through the domain layer keeps tests deterministic and makes audit
+//! timestamps explicit.
+
+pub mod clock;
+pub mod ids;

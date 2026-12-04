@@ -1,0 +1,6 @@
+﻿build_1.0.0_exit=0
+28004c165fd8a921602a21d4b546f56388d3d8dba4198b098d38250c8b123c3c  v1.0.0/EagleNest P0-8 Proof_1.0.0_x64-setup.exe
+81ffa5843df5f3e703dfb4d417346c99f59f9460e0d310ad81a1e26704db330a  v1.0.0/EagleNest P0-8 Proof_1.0.0_x64-setup.exe.sig
+build_1.1.0_exit=0
+c732e0bb5fff1cb3aebcf42dbf5897b8cf792ebd6e9fe1bc9605b79fd78b7f47  v1.1.0/EagleNest P0-8 Proof_1.1.0_x64-setup.exe
+4d01044d84b69f1536a943749a792532e41f2879bbdb54fda4f1efd314d2ddeb  v1.1.0/EagleNest P0-8 Proof_1.1.0_x64-setup.exe.sig

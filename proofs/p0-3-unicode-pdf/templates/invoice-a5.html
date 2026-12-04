@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>EagleNest P0-3 — A5 Invoice</title>
+<style>
+  @font-face {
+    font-family: "Noto Nastaliq Urdu";
+    src: url("../fonts/NotoNastaliqUrdu.ttf") format("truetype");
+    font-weight: 400 700;
+  }
+  @font-face {
+    font-family: "Noto Naskh Arabic";
+    src: url("../fonts/NotoNaskhArabic.ttf") format("truetype");
+    font-weight: 400 700;
+  }
+
+  @page {
+    size: A5;
+    margin: 10mm 9mm 12mm 9mm;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    color: #14212b;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 8.5pt;
+    line-height: 1.35;
+  }
+
+  .urdu-inline {
+    font-family: "Noto Naskh Arabic", serif;
+    direction: rtl;
+    unicode-bidi: isolate;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #0f766e;
+    padding-bottom: 7px;
+  }
+
+  .clinic-name { font-size: 13pt; font-weight: 700; color: #0f766e; }
+  .meta { font-size: 7.5pt; color: #475569; }
+
+  .invoice-meta {
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 12px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 9px;
+  }
+
+  th {
+    text-align: left;
+    font-size: 7pt;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #475569;
+    border-bottom: 1px solid #94a3b8;
+    padding: 4px;
+  }
+
+  td {
+    padding: 4px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+
+  .num { text-align: right; white-space: nowrap; }
+
+  .totals {
+    margin-top: 8px;
+    margin-left: auto;
+    width: 58%;
+  }
+
+  .totals td { border: none; padding: 2px 4px; }
+  .totals .grand td {
+    border-top: 1.5px solid #0f766e;
+    font-weight: 700;
+    font-size: 9.5pt;
+    color: #0f766e;
+    padding-top: 4px;
+  }
+
+  .words {
+    margin-top: 8px;
+    padding: 6px 8px;
+    background: #f0fdfa;
+    border-left: 3px solid #0f766e;
+    font-size: 7.8pt;
+  }
+
+  .footer {
+    margin-top: 14px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.2pt;
+    color: #64748b;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="clinic-name">EagleNest Family Clinic</div>
+      <div class="meta">
+        12-B Model Town, Lahore · +92 300 1234567<br />
+        NTN 1234567-8 · <span class="urdu-inline">قومی ٹیکس نمبر</span>
+      </div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-weight:700; font-size:11pt">Invoice / <span class="urdu-inline">بل</span></div>
+      <div class="meta">INV-000128<br />04/12/2026</div>
+    </div>
+  </header>
+
+  <section class="invoice-meta">
+    <div><span class="meta">Patient / <span class="urdu-inline">مریض</span>:</span> <strong>Muhammad Ali</strong></div>
+    <div><span class="meta">Patient ID:</span> <strong>PAT-0042</strong></div>
+    <div><span class="meta">Phone:</span> <strong>+92 321 7654321</strong></div>
+    <div><span class="meta">Payment:</span> <strong>Cash / <span class="urdu-inline">نقد</span></strong></div>
+  </section>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:8%">#</th>
+        <th>Service / <span class="urdu-inline">خدمت</span></th>
+        <th class="num" style="width:14%">Qty</th>
+        <th class="num" style="width:22%">Rate (PKR)</th>
+        <th class="num" style="width:24%">Amount (PKR)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>Consultation / <span class="urdu-inline">معائنہ</span></td>
+        <td class="num">1</td>
+        <td class="num">2,000.00</td>
+        <td class="num">2,000.00</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>CBC Lab Test / <span class="urdu-inline">خون کا ٹیسٹ</span></td>
+        <td class="num">1</td>
+        <td class="num">1,500.00</td>
+        <td class="num">1,500.00</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>Dressing / <span class="urdu-inline">پٹی</span></td>
+        <td class="num">2</td>
+        <td class="num">600.00</td>
+        <td class="num">1,200.00</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <table class="totals">
+    <tr><td>Subtotal</td><td class="num">4,700.00</td></tr>
+    <tr><td>Discount</td><td class="num">0.00</td></tr>
+    <tr><td>Tax</td><td class="num">0.00</td></tr>
+    <tr class="grand"><td>Total / <span class="urdu-inline">کل</span></td><td class="num">PKR 4,700.00</td></tr>
+  </table>
+
+  <div class="words">
+    <strong>In words:</strong> Four thousand seven hundred rupees only<br />
+    <span class="urdu-inline">الفاظ میں: صرف چار ہزار سات سو روپے</span>
+  </div>
+
+  <div class="footer">
+    <div>Printed: 04/12/2026 02:15 · EagleNest v0.1.0-proof</div>
+    <div>Thank you / <span class="urdu-inline">شکریہ</span></div>
+  </div>
+</body>
+</html>

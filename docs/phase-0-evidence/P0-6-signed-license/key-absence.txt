@@ -1,0 +1,5 @@
+﻿marker=eaglenest P0-6 proof-only signing key
+app_binary=M:\clinical management system\proofs\p0-6-signed-license\target\debug\p0_6_verify.exe
+app_binary_marker=ABSENT (expected ABSENT)
+generator_binary=M:\clinical management system\proofs\p0-6-license-generator\target\debug\p0-6-license-generator.exe
+generator_binary_marker=PRESENT (expected PRESENT)

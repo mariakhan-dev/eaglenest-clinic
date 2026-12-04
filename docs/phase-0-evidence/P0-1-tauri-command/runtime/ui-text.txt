@@ -1,0 +1,53 @@
+﻿EagleNest P0-1 Proof — Typed Tauri Command
+EagleNest P0-1 Proof — Typed Tauri Command - Web content
+PHASE 0 · P0-1
+Typed Tauri command proof
+UI → Tauri invoke → typed Rust DTO. Cases run automatically on launch; buttons rerun each check individually.
+Runtime:
+Tauri (native window)
+Run all cases
+Valid request
+Invalid request
+Replay
+correlationId:
+cor-1a23dbcd787-0000
+{
+  "schemaVersion": 1,
+  "correlationId": "cor-1a23dbcd787-0000",
+  "requestId": "req-1796332115828-1",
+  "accepted": true,
+  "replayed": false,
+  "receivedAtUnixMs": 1796332115847
+}
+cor-1a23dbcd795-0001
+VALIDATION
+—
+The request could not be validated.
+retryable:
+false
+bloodPressure: Systolic must be greater than diastolic.
+bloodPressure
+patientCode: Patient code must match PAT-0000 (four digits).
+patientCode
+{
+  "code": "VALIDATION",
+  "correlationId": "cor-1a23dbcd795-0001",
+  "fieldErrors": {
+    "bloodPressure": "Systolic must be greater than diastolic.",
+    "patientCode": "Patient code must match PAT-0000 (four digits)."
+  },
+  "message": "The request could not be validated.",
+  "retryable": false,
+  "schemaVersion": 1
+}
+Replay same request id
+{
+  "schemaVersion": 1,
+  "correlationId": "cor-1a23dbcd787-0000",
+  "requestId": "req-1796332115828-1",
+  "accepted": true,
+  "replayed": true,
+  "receivedAtUnixMs": 1796332115847
+}
+Capability probe (ungranted command)
+"window.set_title not allowed. Permissions associated with this command: core:window:allow-set-title"

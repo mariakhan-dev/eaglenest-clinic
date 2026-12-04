@@ -1,0 +1,13 @@
+﻿pdf=M:\clinical management system\docs\phase-0-evidence\P0-3-unicode-pdf\prescription-a4.pdf
+flate_decoded_bytes=546287
+0627 (alef) = 16
+0645 (meem) = 13
+0644 (lam) = 10
+067E (peh) = 8
+0679 (tteh) = 2
+06CC (yeh) = 27
+062D (hah) = 1
+06A9 (keheh) = 6
+06AF (gaf) = 5
+Urdu digits = 7
+replacement U+FFFD = 0
