@@ -5,7 +5,7 @@
 //! may be copied to a synced folder.
 
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions};
-use sqlx::{Pool, Sqlite};
+use sqlx::{Pool, Sqlite, SqlitePool};
 use std::path::Path;
 use std::time::Duration;
 

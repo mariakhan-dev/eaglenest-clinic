@@ -9,7 +9,7 @@ use chrono::{SecondsFormat, Utc};
 use serde_json::json;
 use std::fs::{File, OpenOptions};
 use std::io::Write;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::Mutex;
 
 pub struct Logger {

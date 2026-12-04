@@ -1,5 +1,5 @@
 // Phase 1 native runtime evidence capture through the WebView2 DevTools protocol.
-// Usage: node scripts/capture-phase-1-runtime.js <port> <outDir> <health|safe-error>
+// Usage: node scripts/capture-phase-1-runtime.cjs <port> <outDir> <health|safe-error>
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -8,7 +8,7 @@ const port = Number(process.argv[2] || 9226);
 const outDir = process.argv[3];
 const mode = process.argv[4] === 'safe-error' ? 'safe-error' : 'health';
 if (!outDir) {
-  console.error('usage: node capture-phase-1-runtime.js <port> <outDir> <health|safe-error>');
+  console.error('usage: node capture-phase-1-runtime.cjs <port> <outDir> <health|safe-error>');
   process.exit(2);
 }
 fs.mkdirSync(outDir, { recursive: true });
@@ -108,13 +108,23 @@ function getJson(url) {
       try {
         results.health = await invoke('app_health');
       } catch (error) {
-        results.healthError = String(error);
+        results.healthError = typeof error === 'string' ? error : JSON.stringify(error);
       }
 
       try {
         results.info = await invoke('app_info');
       } catch (error) {
-        results.infoError = String(error);
+        results.infoError = typeof error === 'string' ? error : JSON.stringify(error);
+      }
+
+      try {
+        await document.fonts.load('16px "Noto Nastaliq Urdu"', 'اردو');
+        results.fonts = {
+          nastaliqLoaded: document.fonts.check('16px "Noto Nastaliq Urdu"', 'اردو'),
+          naskhLoaded: document.fonts.check('16px "Noto Naskh Arabic"', 'اردو'),
+        };
+      } catch (error) {
+        results.fontError = String(error);
       }
 
       // No filesystem plugin is registered or permitted. This must fail.

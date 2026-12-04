@@ -1,0 +1,31 @@
+{
+  "mode": "safe-error",
+  "domReady": true,
+  "invokeAvailable": true,
+  "lang": "en",
+  "dir": "ltr",
+  "healthError": "{\"code\":\"DATABASE_UNAVAILABLE\",\"correlationId\":\"cor-01a24277-ea27-756c-89f1-72cfb40b4a5d\",\"message\":\"The local database is not ready. Please restart the app; if this persists, contact support.\",\"retryable\":true,\"schemaVersion\":1}",
+  "info": {
+    "schemaVersion": 1,
+    "correlationId": "cor-01a24277-ea34-7023-be73-dd084825d882",
+    "sessionId": "01a24277-de07-755f-9023-8ee895dc7ec8",
+    "name": "EagleNest Clinic",
+    "version": "0.1.0",
+    "identifier": "com.eaglenest.clinic",
+    "startedAt": "2026-12-04T19:11:21.608Z",
+    "targetOs": "windows"
+  },
+  "fonts": {
+    "nastaliqLoaded": true,
+    "naskhLoaded": true
+  },
+  "fsProbeDenied": true,
+  "fsProbeError": "fs.read_text_file not allowed. Plugin not found",
+  "windowProbeDenied": true,
+  "windowProbeError": "window.set_always_on_top not allowed. Permissions associated with this command: core:window:allow-set-always-on-top",
+  "bodyText": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nPHASE 2+\nAppointments\nPHASE 2+\nQueue\nPHASE 2+\nEncounters\nPHASE 2+\nPrescriptions\nPHASE 2+\nBilling\nPHASE 2+\nReports\nPHASE 2+\nSettings\nPHASE 2+\nBackup\nPHASE 2+\nHelp\nPHASE 2+\nWorks without internet\nEnglish\nاردو\n\nPHASE 1 SCAFFOLD\n\nFoundation check\n\nThe shell, typed Rust gateway, SQLite migrations, and locale defaults are wired. Business modules arrive in later phases.\n\nCommand failed\n\nThe local database is not ready. Please restart the app; if this persists, contact support.\n\nError code\nDATABASE_UNAVAILABLE\nCorrelation\ncor-01a24277-df94-70d4-b2d1-510c507fd95f\nRetry\nScaffold checklist\n✓\nTyped invoke gateway + safe errors\n✓\nSQLite WAL + ordered migrations\n✓\nEnglish/Urdu, Asia/Karachi, PKR, DD/MM/YYYY\n✓\nLeast-privilege Tauri capabilities\n✓\nLocal redacted logging foundation",
+  "title": "EagleNest Clinic",
+  "localStorage": [
+    "eaglenest.locale"
+  ]
+}

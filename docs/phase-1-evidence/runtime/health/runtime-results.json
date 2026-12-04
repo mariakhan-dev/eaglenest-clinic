@@ -1,0 +1,48 @@
+{
+  "mode": "health",
+  "domReady": true,
+  "invokeAvailable": true,
+  "lang": "en",
+  "dir": "ltr",
+  "health": {
+    "schemaVersion": 1,
+    "correlationId": "cor-01a24277-c763-737d-8bf9-ea845ee12460",
+    "sessionId": "01a24277-c059-70d3-bf20-385c92987388",
+    "status": "ok",
+    "appVersion": "0.1.0",
+    "startedAt": "2026-12-04T19:11:14.010Z",
+    "targetOs": "windows",
+    "database": {
+      "ready": true,
+      "schema": 1,
+      "migrationsApplied": 1,
+      "integrity": "ok",
+      "journalMode": "wal",
+      "foreignKeys": true,
+      "busyTimeoutMs": 5000
+    }
+  },
+  "info": {
+    "schemaVersion": 1,
+    "correlationId": "cor-01a24277-c76e-7164-8a71-654481563c6c",
+    "sessionId": "01a24277-c059-70d3-bf20-385c92987388",
+    "name": "EagleNest Clinic",
+    "version": "0.1.0",
+    "identifier": "com.eaglenest.clinic",
+    "startedAt": "2026-12-04T19:11:14.010Z",
+    "targetOs": "windows"
+  },
+  "fonts": {
+    "nastaliqLoaded": true,
+    "naskhLoaded": true
+  },
+  "fsProbeDenied": true,
+  "fsProbeError": "fs.read_text_file not allowed. Plugin not found",
+  "windowProbeDenied": true,
+  "windowProbeError": "window.set_always_on_top not allowed. Permissions associated with this command: core:window:allow-set-always-on-top",
+  "bodyText": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nPHASE 2+\nAppointments\nPHASE 2+\nQueue\nPHASE 2+\nEncounters\nPHASE 2+\nPrescriptions\nPHASE 2+\nBilling\nPHASE 2+\nReports\nPHASE 2+\nSettings\nPHASE 2+\nBackup\nPHASE 2+\nHelp\nPHASE 2+\nWorks without internet\nEnglish\nاردو\n\nPHASE 1 SCAFFOLD\n\nFoundation check\n\nThe shell, typed Rust gateway, SQLite migrations, and locale defaults are wired. Business modules arrive in later phases.\n\nRuntime health\nOK\nSTATUS\nok\nVERSION\n0.1.0\nDATABASE\nready\nDB SCHEMA\n1\nMIGRATIONS\n1\nINTEGRITY\nok\nJOURNAL MODE\nwal\nFOREIGN KEYS\non\nBUSY TIMEOUT\n5000 ms\n\nCorrelation: cor-01a24277-c265-7244-b407-28070cb87159\n\nScaffold checklist\n✓\nTyped invoke gateway + safe errors\n✓\nSQLite WAL + ordered migrations\n✓\nEnglish/Urdu, Asia/Karachi, PKR, DD/MM/YYYY\n✓\nLeast-privilege Tauri capabilities\n✓\nLocal redacted logging foundation",
+  "title": "EagleNest Clinic",
+  "localStorage": [
+    "eaglenest.locale"
+  ]
+}

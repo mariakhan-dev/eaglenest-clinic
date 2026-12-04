@@ -11,6 +11,7 @@ mod infrastructure;
 mod repositories;
 
 use domain::clock::{to_storage_timestamp, Clock, SystemClock};
+use domain::ids::new_id;
 use infrastructure::db::{self, DbError};
 use infrastructure::logging::Logger;
 use sqlx::SqlitePool;
@@ -20,6 +21,7 @@ use tauri::Manager;
 pub struct AppState {
     pool: Option<SqlitePool>,
     db_error: Option<String>,
+    session_id: String,
     started_at: String,
     app_version: String,
     identifier: String,
@@ -30,6 +32,7 @@ impl AppState {
     fn new(
         pool: Option<SqlitePool>,
         db_error: Option<String>,
+        session_id: String,
         started_at: String,
         app_version: String,
         identifier: String,
@@ -38,6 +41,7 @@ impl AppState {
         Self {
             pool,
             db_error,
+            session_id,
             started_at,
             app_version,
             identifier,
@@ -53,6 +57,10 @@ impl AppState {
         self.db_error
             .as_deref()
             .unwrap_or("database not initialized")
+    }
+
+    pub fn session_id(&self) -> &str {
+        &self.session_id
     }
 
     pub fn started_at(&self) -> &str {
@@ -114,6 +122,7 @@ pub fn run() {
                 }
             };
 
+            let session_id = new_id();
             let started_at = to_storage_timestamp(SystemClock.now_utc());
             let app_version = app.package_info().version.to_string();
             let identifier = app.config().identifier.clone();
@@ -135,12 +144,16 @@ pub fn run() {
             logger.info(
                 "app_started",
                 None,
-                &format!("version={app_version} database_ready={}", pool.is_some()),
+                &format!(
+                    "session={session_id} version={app_version} database_ready={}",
+                    pool.is_some()
+                ),
             );
 
             app.manage(AppState::new(
                 pool,
                 db_error,
+                session_id,
                 started_at,
                 app_version,
                 identifier,

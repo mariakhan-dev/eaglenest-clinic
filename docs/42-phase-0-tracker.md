@@ -50,3 +50,13 @@ Execution tracker for Step 1/Phase 0. Source plan: `41-build-readiness-and-phase
 - [ ] No unresolved Critical/High architecture blocker
 - [ ] Phase 1 scaffold approved to start
 
+
+## Phase 1 (later)
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Repository/platform foundation | PASS (host technical gate, 2026-12-05) | docs/phase-1-evidence/result.md |
+| Phase 2 setup/auth/RBAC/audit slice | IN PROGRESS | docs/44-phase-2-auth-and-admin.md |
+
+P0-8 clean-VM execution and the D-010 named custodian remain the only Phase 0
+items open.

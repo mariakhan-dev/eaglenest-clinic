@@ -11,6 +11,7 @@ use tauri::State;
 pub struct AppInfo {
     pub schema_version: u32,
     pub correlation_id: String,
+    pub session_id: String,
     pub name: String,
     pub version: String,
     pub identifier: String,
@@ -41,6 +42,7 @@ pub async fn app_health(state: State<'_, AppState>) -> Result<HealthSnapshot, Co
             facts,
             state.app_version(),
             state.started_at(),
+            state.session_id(),
             correlation_id,
         )),
         Err(error) => {
@@ -64,6 +66,7 @@ pub fn app_info(state: State<'_, AppState>) -> AppInfo {
     AppInfo {
         schema_version: 1,
         correlation_id: new_correlation_id(),
+        session_id: state.session_id().to_string(),
         name: "EagleNest Clinic".to_string(),
         version: state.app_version().to_string(),
         identifier: state.identifier().to_string(),

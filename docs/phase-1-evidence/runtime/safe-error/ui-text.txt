@@ -1,0 +1,57 @@
+EN
+
+EagleNest Clinic
+
+Offline-first clinic management
+
+Dashboard
+Patients
+PHASE 2+
+Appointments
+PHASE 2+
+Queue
+PHASE 2+
+Encounters
+PHASE 2+
+Prescriptions
+PHASE 2+
+Billing
+PHASE 2+
+Reports
+PHASE 2+
+Settings
+PHASE 2+
+Backup
+PHASE 2+
+Help
+PHASE 2+
+Works without internet
+English
+اردو
+
+PHASE 1 SCAFFOLD
+
+Foundation check
+
+The shell, typed Rust gateway, SQLite migrations, and locale defaults are wired. Business modules arrive in later phases.
+
+Command failed
+
+The local database is not ready. Please restart the app; if this persists, contact support.
+
+Error code
+DATABASE_UNAVAILABLE
+Correlation
+cor-01a24277-df94-70d4-b2d1-510c507fd95f
+Retry
+Scaffold checklist
+✓
+Typed invoke gateway + safe errors
+✓
+SQLite WAL + ordered migrations
+✓
+English/Urdu, Asia/Karachi, PKR, DD/MM/YYYY
+✓
+Least-privilege Tauri capabilities
+✓
+Local redacted logging foundation

@@ -1,0 +1,27 @@
+﻿=== capability config: src-tauri/capabilities/default.json ===
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Minimal capability set for the EagleNest main window. No filesystem, shell, HTTP, or opener permissions are granted; all privileged work goes through typed Rust commands.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
+
+=== registered Tauri plugins in Cargo.toml ===
+(none)
+=== declared application commands ===
+system.rs: app_health
+system.rs: app_info
+=== frontend plugin packages in package.json ===
+(none)
+=== generated ACL manifest files ===
+acl-manifests.json
+capabilities.json
+desktop-schema.json
+windows-schema.json
+=== granted permissions in generated capabilities.json (actual ACL) ===
+default: core:default
+=== prohibited plugin grants in capabilities.json (expected: none) ===
+(none)
+=== note ===
+desktop-schema.json / windows-schema.json are Tauri's complete permission dictionaries; they list every plugin permission that exists, not what this app grants. The actual grant set is capabilities.json above.

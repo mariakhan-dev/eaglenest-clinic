@@ -1,0 +1,71 @@
+EN
+
+EagleNest Clinic
+
+Offline-first clinic management
+
+Dashboard
+Patients
+PHASE 2+
+Appointments
+PHASE 2+
+Queue
+PHASE 2+
+Encounters
+PHASE 2+
+Prescriptions
+PHASE 2+
+Billing
+PHASE 2+
+Reports
+PHASE 2+
+Settings
+PHASE 2+
+Backup
+PHASE 2+
+Help
+PHASE 2+
+Works without internet
+English
+اردو
+
+PHASE 1 SCAFFOLD
+
+Foundation check
+
+The shell, typed Rust gateway, SQLite migrations, and locale defaults are wired. Business modules arrive in later phases.
+
+Runtime health
+OK
+STATUS
+ok
+VERSION
+0.1.0
+DATABASE
+ready
+DB SCHEMA
+1
+MIGRATIONS
+1
+INTEGRITY
+ok
+JOURNAL MODE
+wal
+FOREIGN KEYS
+on
+BUSY TIMEOUT
+5000 ms
+
+Correlation: cor-01a24277-c265-7244-b407-28070cb87159
+
+Scaffold checklist
+✓
+Typed invoke gateway + safe errors
+✓
+SQLite WAL + ordered migrations
+✓
+English/Urdu, Asia/Karachi, PKR, DD/MM/YYYY
+✓
+Least-privilege Tauri capabilities
+✓
+Local redacted logging foundation

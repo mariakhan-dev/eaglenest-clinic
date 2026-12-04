@@ -93,3 +93,17 @@ Daily log for EagleNest Clinic Management System.
 - cargo fmt --check clean; cargo clippy --all-targets -- -D warnings clean; cargo test 5/5 pass.
 - Added scripts/build-p0-8-update-pair.ps1, scripts/make-p0-8-latest-json.ps1, scripts/capture-p0-8-runtime.ps1, and docs/phase-0-evidence/P0-8-windows-installer-update/runbook.md.
 - Remaining for P0-8 PASS: clean Windows 10/11 VM install + actual plugin download/install/relaunch, tamper rejection through the full install path, data/migration preservation, and rollback evidence.
+
+## 2026-12-05
+
+### Phase 1 scaffold CLOSED (host technical gate)
+
+- 
+pm run build PASS (strict tsc + Vite, Urdu fonts emitted), 
+pm test PASS 20/20, oxlint PASS.
+- cargo test PASS 11/11, cargo fmt --check PASS, cargo clippy --all-targets -- -D warnings PASS.
+- Real Tauri debug window captured: schema 1, 1 migration, integrity ok, WAL, FK on, 5000 ms busy timeout; both bundled Urdu fonts load; filesystem and window-escalation probes denied.
+- Forced unsafe DB path shows DATABASE_UNAVAILABLE with correlation id while the shell stays up; no false "database ready" claim.
+- Capability manifest: only core:default granted; no fs/shell/http/opener plugins.
+- Evidence + exit gate: docs/phase-1-evidence/result.md.
+- Next: Phase 2 vertical slice - setup, auth/RBAC, audit, settings, with real UI pages.

@@ -19,6 +19,7 @@ export interface DatabaseHealth {
 export interface HealthSnapshot {
   schemaVersion: number;
   correlationId: string;
+  sessionId: string;
   status: 'ok' | 'degraded';
   appVersion: string;
   startedAt: string;
@@ -29,6 +30,7 @@ export interface HealthSnapshot {
 export interface AppInfo {
   schemaVersion: number;
   correlationId: string;
+  sessionId: string;
   name: string;
   version: string;
   identifier: string;

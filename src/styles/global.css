@@ -150,13 +150,6 @@ code,
   font-size: 13px;
 }
 
-.dot {
-  width: 9px;
-  height: 9px;
-  background: var(--color-ok);
-  border-radius: 50%;
-}
-
 .locale-switch {
   display: inline-flex;
   gap: 2px;

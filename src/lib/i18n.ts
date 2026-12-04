@@ -26,7 +26,7 @@ const dictionaries = {
     'common.retry': 'Retry',
     'common.english': 'English',
     'common.urdu': 'اردو',
-    'common.offlineReady': 'Local database ready',
+    'common.offlineCapable': 'Works without internet',
     'common.phaseScaffold': 'Phase 1 scaffold',
     'dashboard.title': 'Foundation check',
     'dashboard.subtitle':
@@ -74,7 +74,7 @@ const dictionaries = {
     'common.retry': 'دوبارہ کوشش',
     'common.english': 'English',
     'common.urdu': 'اردو',
-    'common.offlineReady': 'مقامی ڈیٹا بیس تیار ہے',
+    'common.offlineCapable': 'انٹرنیٹ کے بغیر بھی کام کرتا ہے',
     'common.phaseScaffold': 'مرحلہ 1 کی بنیاد',
     'dashboard.title': 'بنیاد کی جانچ',
     'dashboard.subtitle':

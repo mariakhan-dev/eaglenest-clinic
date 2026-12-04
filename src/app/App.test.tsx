@@ -11,6 +11,7 @@ const mockedInvoke = vi.mocked(invokeCommand);
 const health: HealthSnapshot = {
   schemaVersion: 1,
   correlationId: 'cor-test',
+  sessionId: 'session-test',
   status: 'ok',
   appVersion: '0.1.0',
   startedAt: '2026-12-04T00:00:00.000Z',
@@ -68,5 +69,7 @@ describe('App shell', () => {
     expect(screen.getByText('DATABASE_UNAVAILABLE')).toBeInTheDocument();
     expect(screen.getByText('cor-fail')).toBeInTheDocument();
     expect(screen.queryByText('Foundation check')).toBeInTheDocument();
+    expect(screen.getByText('Works without internet')).toBeInTheDocument();
+    expect(screen.queryByText('Local database ready')).not.toBeInTheDocument();
   });
 });

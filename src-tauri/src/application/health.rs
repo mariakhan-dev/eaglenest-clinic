@@ -20,6 +20,7 @@ pub struct DatabaseHealth {
 pub struct HealthSnapshot {
     pub schema_version: u32,
     pub correlation_id: String,
+    pub session_id: String,
     pub status: String,
     pub app_version: String,
     pub started_at: String,
@@ -31,6 +32,7 @@ pub fn snapshot(
     facts: HealthFacts,
     app_version: &str,
     started_at: &str,
+    session_id: &str,
     correlation_id: String,
 ) -> HealthSnapshot {
     let healthy = facts.integrity.eq_ignore_ascii_case("ok");
@@ -38,6 +40,7 @@ pub fn snapshot(
     HealthSnapshot {
         schema_version: DTO_SCHEMA_VERSION,
         correlation_id,
+        session_id: session_id.to_string(),
         status: if healthy { "ok" } else { "degraded" }.to_string(),
         app_version: app_version.to_string(),
         started_at: started_at.to_string(),
@@ -75,9 +78,11 @@ mod tests {
             facts("ok"),
             "0.1.0",
             "2026-12-04T00:00:00.000Z",
+            "session-1",
             "cor-1".into(),
         );
         assert_eq!(value.status, "ok");
+        assert_eq!(value.session_id, "session-1");
         assert_eq!(value.schema_version, DTO_SCHEMA_VERSION);
         assert_eq!(value.database.schema, 1);
     }
@@ -88,6 +93,7 @@ mod tests {
             facts("database disk image is malformed"),
             "0.1.0",
             "2026-12-04T00:00:00.000Z",
+            "session-2",
             "cor-2".into(),
         );
         assert_eq!(value.status, "degraded");

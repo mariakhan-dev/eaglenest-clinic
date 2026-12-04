@@ -73,8 +73,7 @@ export function App() {
         <div className="workspace">
           <header className="topbar">
             <span className="topbar__status">
-              <span className="dot" aria-hidden="true" />
-              {translate(locale, 'common.offlineReady')}
+              {translate(locale, 'common.offlineCapable')}
             </span>
 
             <div className="locale-switch" role="group" aria-label="Language">

@@ -7,7 +7,7 @@ $ErrorActionPreference = "Continue"
 $root = "M:\clinical management system"
 $exe = "$root\src-tauri\target\debug\eaglenest-clinic.exe"
 $outRoot = "$root\docs\phase-1-evidence\runtime"
-$runner = "$root\scripts\capture-phase-1-runtime.js"
+$runner = "$root\scripts\capture-phase-1-runtime.cjs"
 
 if (-not (Test-Path $exe)) {
     throw "Built exe not found: $exe`nRun: npx tauri build --debug --no-bundle"
