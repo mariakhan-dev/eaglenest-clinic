@@ -290,6 +290,105 @@ pub async fn add_patient_alert(
         .ok_or_else(|| AppError::internal("created alert row missing"))
 }
 
+pub async fn update_patient(
+    pool: &SqlitePool,
+    actor: &SessionUser,
+    patient_id: &str,
+    request: CreatePatientRequest,
+    correlation_id: &str,
+) -> Result<PatientDto, AppError> {
+    let existing = patients::find_by_id(pool, patient_id)
+        .await?
+        .ok_or_else(|| AppError::not_found("That patient record no longer exists."))?;
+
+    let full_name = request.full_name.trim().to_string();
+    let phone = normalize_optional(&request.phone);
+    let gender = request.gender.trim().to_lowercase();
+    let date_of_birth = normalize_optional(&request.date_of_birth);
+    let guardian_name = normalize_optional(&request.guardian_name);
+    let address = normalize_optional(&request.address);
+    let notes = request.notes.trim().to_string();
+    let now = SystemClock.now_utc();
+    let now_text = to_storage_timestamp(now);
+    let today = NaiveDate::parse_from_str(&clinic_today(now), "%Y-%m-%d")
+        .unwrap_or_else(|_| NaiveDate::from_ymd_opt(1970, 1, 1).unwrap());
+
+    if let Err(message) = validate_patient_name(&full_name) {
+        return Err(AppError::validation(message).field("fullName", message));
+    }
+    if let Err(message) = validate_phone(phone.as_deref().unwrap_or_default()) {
+        return Err(AppError::validation(message).field("phone", message));
+    }
+    if let Err(message) = validate_gender(&gender) {
+        return Err(AppError::validation(message).field("gender", message));
+    }
+    if let Err(message) =
+        validate_date_of_birth(date_of_birth.as_deref().unwrap_or_default(), today)
+    {
+        return Err(AppError::validation(message).field("dateOfBirth", message));
+    }
+    if let Err(message) =
+        validate_optional_text(guardian_name.as_deref().unwrap_or_default(), "guardianName")
+    {
+        return Err(AppError::validation(message).field("guardianName", message));
+    }
+    if let Err(message) = validate_optional_text(address.as_deref().unwrap_or_default(), "address")
+    {
+        return Err(AppError::validation(message).field("address", message));
+    }
+    if let Err(message) = validate_notes(&notes) {
+        return Err(AppError::validation(message).field("notes", message));
+    }
+
+    let mut tx = pool.begin().await?;
+    let changed = patients::update(
+        &mut tx,
+        &existing.id,
+        &patients::NewPatient {
+            patient_number: &existing.patient_number,
+            full_name: &full_name,
+            phone: phone.as_deref(),
+            gender: &gender,
+            date_of_birth: date_of_birth.as_deref(),
+            guardian_name: guardian_name.as_deref(),
+            address: address.as_deref(),
+            notes: &notes,
+            created_by: &actor.id,
+        },
+        &now_text,
+    )
+    .await?;
+    if changed == 0 {
+        return Err(AppError::not_found("That patient record no longer exists."));
+    }
+    let summary = format!(
+        "Updated patient {} ({}).",
+        full_name, existing.patient_number
+    );
+    audit::insert(
+        &mut tx,
+        &new_id(),
+        &now_text,
+        audit::NewAudit {
+            actor_user_id: Some(&actor.id),
+            actor_name: &actor.display_name,
+            action: "patients.update",
+            target_type: Some("patient"),
+            target_id: Some(&existing.id),
+            outcome: "success",
+            summary: &summary,
+            correlation_id: Some(correlation_id),
+        },
+    )
+    .await?;
+    tx.commit().await?;
+
+    let updated = patients::find_by_id(pool, patient_id)
+        .await?
+        .ok_or_else(|| AppError::not_found("That patient record no longer exists."))?;
+    Ok(to_dto(&updated, today))
+}
+
 pub async fn set_patient_archived(
     pool: &SqlitePool,
     actor: &SessionUser,

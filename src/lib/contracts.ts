@@ -204,6 +204,8 @@ export interface CreatePatientRequest {
   notes: string;
 }
 
+export interface UpdatePatientRequest extends CreatePatientRequest {}
+
 export interface StaffDto {
   id: string;
   displayName: string;

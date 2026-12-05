@@ -216,6 +216,7 @@ pub fn run() {
             commands::patients::get_patient,
             commands::patients::create_patient,
             commands::patients::add_patient_alert,
+            commands::patients::update_patient,
             commands::patients::set_patient_archived,
             commands::appointments::list_appointment_staff,
             commands::appointments::list_appointments,

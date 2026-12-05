@@ -532,3 +532,46 @@ async fn reschedule_appends_history_and_requires_reasons_for_cancellation() {
     .unwrap();
     assert_eq!(cancelled.status, "cancelled");
 }
+
+#[tokio::test]
+async fn patient_update_changes_details_and_writes_audit() {
+    let (_temp, pool, owner) = seeded_pool().await;
+
+    let created = patients::create_patient(
+        &pool,
+        &owner,
+        patient_request("Ayesha Bibi", "+92 300 1111111"),
+        "cor-create",
+    )
+    .await
+    .unwrap();
+
+    let updated = patients::update_patient(
+        &pool,
+        &owner,
+        &created.id,
+        patients::CreatePatientRequest {
+            full_name: "Ayesha Khan".into(),
+            phone: "+92 300 9999999".into(),
+            gender: "female".into(),
+            date_of_birth: "1990-04-12".into(),
+            guardian_name: "Imran Khan".into(),
+            address: "Mall Road, Lahore".into(),
+            notes: "Updated details".into(),
+        },
+        "cor-update",
+    )
+    .await
+    .unwrap();
+
+    assert_eq!(updated.full_name, "Ayesha Khan");
+    assert_eq!(updated.phone.as_deref(), Some("+92 300 9999999"));
+    assert_eq!(updated.guardian_name.as_deref(), Some("Imran Khan"));
+
+    let events = crate::repositories::audit::list(&pool, Some("patients.update"), None, 10)
+        .await
+        .unwrap();
+    assert_eq!(events.len(), 1);
+    assert_eq!(events[0].action, "patients.update");
+    assert_eq!(events[0].target_id.as_deref(), Some(created.id.as_str()));
+}

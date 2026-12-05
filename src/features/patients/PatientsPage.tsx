@@ -27,6 +27,8 @@ export function PatientsPage({ locale }: Props) {
   const [selected, setSelected] = useState<PatientDetailDto | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [form, setForm] = useState<CreatePatientRequest>(EMPTY);
+  const [editing, setEditing] = useState(false);
+  const [editForm, setEditForm] = useState<CreatePatientRequest>(EMPTY);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<AppCommandError | null>(null);
@@ -53,7 +55,17 @@ export function PatientsPage({ locale }: Props) {
   async function openPatient(id: string) {
     setError(null);
     try {
-      setSelected(await invokeCommand<PatientDetailDto>('get_patient', { patientId: id }));
+      const detail = await invokeCommand<PatientDetailDto>('get_patient', { patientId: id });
+      setSelected(detail);
+      setEditForm({
+        fullName: detail.patient.fullName,
+        phone: detail.patient.phone ?? '',
+        gender: detail.patient.gender,
+        dateOfBirth: detail.patient.dateOfBirth ?? '',
+        guardianName: detail.patient.guardianName ?? '',
+        address: detail.patient.address ?? '',
+        notes: detail.patient.notes ?? '',
+      });
     } catch (caught) {
       setError(AppCommandError.from(caught));
     }
@@ -96,6 +108,27 @@ export function PatientsPage({ locale }: Props) {
       setNotice(translate(locale, 'patients.alertSaved'));
       await load();
       await openPatient(selected.patient.id);
+    } catch (caught) {
+      setError(AppCommandError.from(caught));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitEdit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selected) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const updated = await invokeCommand<PatientDto>('update_patient', {
+        patientId: selected.patient.id,
+        request: editForm,
+      });
+      setNotice(translate(locale, 'patients.updated'));
+      setEditing(false);
+      await load();
+      await openPatient(updated.id);
     } catch (caught) {
       setError(AppCommandError.from(caught));
     } finally {
@@ -327,16 +360,14 @@ export function PatientsPage({ locale }: Props) {
           <div className="card__header">
             <h2 id="patient-detail-heading">{translate(locale, 'patients.details')}</h2>
             {selected && (
-              <button
-                type="button"
-                className="button button--small button--secondary"
-                disabled={busy}
-                onClick={() => void toggleArchive()}
-              >
-                {selected.patient.isArchived
-                  ? translate(locale, 'patients.restore')
-                  : translate(locale, 'patients.archive')}
-              </button>
+              <div className="table-actions">
+                <button type="button" className="button button--small button--secondary" disabled={busy} onClick={() => setEditing((v) => !v)}>
+                  {translate(locale, 'patients.edit')}
+                </button>
+                <button type="button" className="button button--small button--secondary" disabled={busy} onClick={() => void toggleArchive()}>
+                  {selected.patient.isArchived ? translate(locale, 'patients.restore') : translate(locale, 'patients.archive')}
+                </button>
+              </div>
             )}
           </div>
 
@@ -344,36 +375,73 @@ export function PatientsPage({ locale }: Props) {
             <p className="muted">{translate(locale, 'patients.select')}</p>
           ) : (
             <>
-              <dl className="health-grid">
-                <div>
-                  <dt>{translate(locale, 'patients.number')}</dt>
-                  <dd className="mono">{selected.patient.patientNumber}</dd>
-                </div>
-                <div>
-                  <dt>{translate(locale, 'patients.fullName')}</dt>
-                  <dd>{selected.patient.fullName}</dd>
-                </div>
-                <div>
-                  <dt>{translate(locale, 'patients.phone')}</dt>
-                  <dd>{selected.patient.phone ?? translate(locale, 'common.none')}</dd>
-                </div>
-                <div>
-                  <dt>{translate(locale, 'patients.age')}</dt>
-                  <dd>{selected.patient.age ?? translate(locale, 'common.none')}</dd>
-                </div>
-                <div>
-                  <dt>{translate(locale, 'patients.dob')}</dt>
-                  <dd>
-                    {selected.patient.dateOfBirth
-                      ? formatDate(selected.patient.dateOfBirth)
-                      : translate(locale, 'common.none')}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{translate(locale, 'patients.address')}</dt>
-                  <dd>{selected.patient.address ?? translate(locale, 'common.none')}</dd>
-                </div>
-              </dl>
+              {editing ? (
+                <form className="form-grid" onSubmit={submitEdit} noValidate>
+                  <FormField label={translate(locale, 'patients.fullName')} htmlFor="edit-name" error={field('fullName')}>
+                    <input id="edit-name" value={editForm.fullName} onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })} required />
+                  </FormField>
+                  <FormField label={translate(locale, 'patients.phone')} htmlFor="edit-phone" error={field('phone')}>
+                    <input id="edit-phone" value={editForm.phone} onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })} placeholder="+92" />
+                  </FormField>
+                  <FormField label={translate(locale, 'patients.gender')} htmlFor="edit-gender" error={field('gender')}>
+                    <select id="edit-gender" value={editForm.gender} onChange={(e) => setEditForm({ ...editForm, gender: e.target.value })}>
+                      <option value="unknown">{translate(locale, 'patients.unknown')}</option>
+                      <option value="female">{translate(locale, 'patients.female')}</option>
+                      <option value="male">{translate(locale, 'patients.male')}</option>
+                      <option value="other">{translate(locale, 'patients.other')}</option>
+                    </select>
+                  </FormField>
+                  <FormField label={translate(locale, 'patients.dob')} htmlFor="edit-dob" error={field('dateOfBirth')}>
+                    <input id="edit-dob" value={editForm.dateOfBirth} onChange={(e) => setEditForm({ ...editForm, dateOfBirth: e.target.value })} placeholder="1990-04-12" />
+                  </FormField>
+                  <FormField label={translate(locale, 'patients.guardian')} htmlFor="edit-guardian" error={field('guardianName')}>
+                    <input id="edit-guardian" value={editForm.guardianName} onChange={(e) => setEditForm({ ...editForm, guardianName: e.target.value })} />
+                  </FormField>
+                  <FormField label={translate(locale, 'patients.address')} htmlFor="edit-address" error={field('address')}>
+                    <input id="edit-address" value={editForm.address} onChange={(e) => setEditForm({ ...editForm, address: e.target.value })} />
+                  </FormField>
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <FormField label={translate(locale, 'patients.notes')} htmlFor="edit-notes">
+                      <textarea id="edit-notes" value={editForm.notes} onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })} rows={2} />
+                    </FormField>
+                  </div>
+                  <div className="button-row" style={{ gridColumn: '1 / -1' }}>
+                    <button type="submit" className="button button--primary" disabled={busy}>{busy ? translate(locale, 'common.saving') : translate(locale, 'common.save')}</button>
+                    <button type="button" className="button button--secondary" onClick={() => setEditing(false)}>{translate(locale, 'common.cancel')}</button>
+                  </div>
+                </form>
+              ) : (
+                <dl className="health-grid">
+                  <div>
+                    <dt>{translate(locale, 'patients.number')}</dt>
+                    <dd className="mono">{selected.patient.patientNumber}</dd>
+                  </div>
+                  <div>
+                    <dt>{translate(locale, 'patients.fullName')}</dt>
+                    <dd>{selected.patient.fullName}</dd>
+                  </div>
+                  <div>
+                    <dt>{translate(locale, 'patients.phone')}</dt>
+                    <dd>{selected.patient.phone ?? translate(locale, 'common.none')}</dd>
+                  </div>
+                  <div>
+                    <dt>{translate(locale, 'patients.age')}</dt>
+                    <dd>{selected.patient.age ?? translate(locale, 'common.none')}</dd>
+                  </div>
+                  <div>
+                    <dt>{translate(locale, 'patients.dob')}</dt>
+                    <dd>
+                      {selected.patient.dateOfBirth
+                        ? formatDate(selected.patient.dateOfBirth)
+                        : translate(locale, 'common.none')}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{translate(locale, 'patients.address')}</dt>
+                    <dd>{selected.patient.address ?? translate(locale, 'common.none')}</dd>
+                  </div>
+                </dl>
+              )}
 
               <h3>{translate(locale, 'patients.alerts')}</h3>
               {selected.alerts.length === 0 ? (

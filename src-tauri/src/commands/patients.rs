@@ -69,6 +69,20 @@ pub async fn add_patient_alert(
 }
 
 #[tauri::command]
+pub async fn update_patient(
+    state: State<'_, AppState>,
+    patient_id: String,
+    request: CreatePatientRequest,
+) -> Result<PatientDto, CommandError> {
+    let correlation_id = new_correlation_id();
+    let actor = guard::require(&state, Some("patients.create"), &correlation_id)?;
+    let pool = guard::pool(&state, &correlation_id)?;
+    patients::update_patient(pool, &actor, &patient_id, request, &correlation_id)
+        .await
+        .map_err(|error| CommandError::from_app(error, correlation_id, state.logger()))
+}
+
+#[tauri::command]
 pub async fn set_patient_archived(
     state: State<'_, AppState>,
     patient_id: String,

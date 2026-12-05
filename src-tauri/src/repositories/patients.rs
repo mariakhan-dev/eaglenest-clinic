@@ -200,6 +200,33 @@ pub async fn set_archived(
     Ok(result.rows_affected())
 }
 
+pub async fn update(
+    conn: &mut SqliteConnection,
+    id: &str,
+    patient: &NewPatient<'_>,
+    now: &str,
+) -> Result<u64, sqlx::Error> {
+    let result = sqlx::query(
+        "UPDATE patients
+         SET full_name = ?, phone = ?, gender = ?, date_of_birth = ?, guardian_name = ?,
+             address = ?, notes = ?, updated_at = ?, updated_by = ?
+         WHERE id = ?",
+    )
+    .bind(patient.full_name)
+    .bind(patient.phone)
+    .bind(patient.gender)
+    .bind(patient.date_of_birth)
+    .bind(patient.guardian_name)
+    .bind(patient.address)
+    .bind(patient.notes)
+    .bind(now)
+    .bind(patient.created_by)
+    .bind(id)
+    .execute(&mut *conn)
+    .await?;
+    Ok(result.rows_affected())
+}
+
 pub async fn insert_alert(
     conn: &mut SqliteConnection,
     id: &str,

@@ -129,3 +129,8 @@ pm test PASS 20/20, oxlint PASS.
 - Gates: `cargo test --all-targets` 36 pass, fmt/clippy clean; `npm run typecheck/lint/build` pass, `npm test` 9 files/32 pass.
 - Native runtime evidence: `docs/phase-3-evidence/runtime/` (setup, dashboard, patients, appointments, queue, queue-after-walkin screenshots + `runtime-results.json` showing P-1001/P-1002, token check-in/walk-in, audit rows; `cdp-events.json` empty).
 - Next: appointment reschedule UI/patient edit, then Phase 5 encounter slice; P0-8 VM and D-010 still open.
+
+### Phase 3 gap fixes (patient edit + reschedule UI)
+- Added Rust update_patient command/repo/application path (permission patients.create, audit patients.update) and wired it in Tauri.
+- Added Patient details Edit form (name/phone/sex/DOB/guardian/address/notes) and Appointments Reschedule action/form wired to existing eschedule_appointment command.
+- Added EN/UR labels and tests (Rust patient update audit test; frontend reschedule flow test). Gates: cargo test/fmt/clippy + npm typecheck/lint/test/build pass.

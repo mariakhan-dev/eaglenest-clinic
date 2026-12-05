@@ -26,6 +26,8 @@ export function AppointmentsPage({ locale }: Props) {
   const [notice, setNotice] = useState<string | null>(null);
   const [cancelId, setCancelId] = useState<string | null>(null);
   const [cancelReason, setCancelReason] = useState('');
+  const [rescheduleId, setRescheduleId] = useState<string | null>(null);
+  const [reschedule, setReschedule] = useState({ serviceDate: todayIso(), startTime: '09:00', durationMinutes: 15 });
   const [form, setForm] = useState<CreateAppointmentRequest>({
     patientId: '',
     doctorId: '',
@@ -108,6 +110,23 @@ export function AppointmentsPage({ locale }: Props) {
       setCancelId(null);
       setCancelReason('');
       setNotice(translate(locale, 'appointments.updated'));
+      await load();
+    } catch (caught) {
+      setError(AppCommandError.from(caught));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitReschedule(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!rescheduleId) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await invokeCommand('reschedule_appointment', { appointmentId: rescheduleId, request: reschedule });
+      setRescheduleId(null);
+      setNotice(translate(locale, 'appointments.rescheduled'));
       await load();
     } catch (caught) {
       setError(AppCommandError.from(caught));
@@ -256,6 +275,29 @@ export function AppointmentsPage({ locale }: Props) {
         </section>
       )}
 
+      {rescheduleId && (
+        <form className="card" onSubmit={submitReschedule} noValidate>
+          <div className="card__header">
+            <h2>{translate(locale, 'appointments.rescheduleTitle')}</h2>
+          </div>
+          <div className="form-grid">
+            <FormField label={translate(locale, 'appointments.date')} htmlFor="resched-date" error={field('serviceDate')}>
+              <input id="resched-date" type="date" value={reschedule.serviceDate} onChange={(e) => setReschedule({ ...reschedule, serviceDate: e.target.value })} required />
+            </FormField>
+            <FormField label={translate(locale, 'appointments.time')} htmlFor="resched-time" error={field('startTime')}>
+              <input id="resched-time" type="time" value={reschedule.startTime} onChange={(e) => setReschedule({ ...reschedule, startTime: e.target.value })} required />
+            </FormField>
+            <FormField label={translate(locale, 'appointments.duration')} htmlFor="resched-duration" error={field('durationMinutes')}>
+              <input id="resched-duration" type="number" min={5} max={240} value={reschedule.durationMinutes} onChange={(e) => setReschedule({ ...reschedule, durationMinutes: Number(e.target.value) })} />
+            </FormField>
+          </div>
+          <div className="button-row">
+            <button type="submit" className="button button--primary" disabled={busy}>{busy ? translate(locale, 'common.saving') : translate(locale, 'appointments.reschedule')}</button>
+            <button type="button" className="button button--secondary" onClick={() => setRescheduleId(null)}>{translate(locale, 'common.cancel')}</button>
+          </div>
+        </form>
+      )}
+
       <section className="card" aria-labelledby="appointments-list-heading">
         <div className="card__header">
           <h2 id="appointments-list-heading">{translate(locale, 'appointments.title')}</h2>
@@ -296,8 +338,13 @@ export function AppointmentsPage({ locale }: Props) {
                             {translate(locale, 'appointments.checkIn')}
                           </button>
                         )}
+                        {appt.status === 'booked' && (
+                          <button type="button" className="button button--small button--secondary" disabled={busy} onClick={() => { setRescheduleId(appt.id); setReschedule({ serviceDate: appt.serviceDate, startTime: appt.startTime, durationMinutes: appt.durationMinutes }); setCancelId(null); }}>
+                            {translate(locale, 'appointments.reschedule')}
+                          </button>
+                        )}
                         {(appt.status === 'booked' || appt.status === 'waiting') && (
-                          <button type="button" className="button button--small button--secondary" onClick={() => { setCancelId(appt.id); setCancelReason(''); }} disabled={busy}>
+                          <button type="button" className="button button--small button--secondary" onClick={() => { setCancelId(appt.id); setCancelReason(''); setRescheduleId(null); }} disabled={busy}>
                             {translate(locale, 'appointments.cancel')}
                           </button>
                         )}
