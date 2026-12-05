@@ -1,0 +1,271 @@
+{
+  "probe": {
+    "patients": {
+      "ok": true,
+      "value": [
+        {
+          "id": "01a247e6-c701-760b-9e01-335b0221c591",
+          "patientNumber": "P-1001",
+          "fullName": "Ayesha Bibi",
+          "phone": "+92 300 1111111",
+          "gender": "female",
+          "dateOfBirth": "1990-04-12",
+          "age": 36,
+          "guardianName": null,
+          "address": "12 Mall Road, Lahore",
+          "notes": "First visit",
+          "isArchived": false,
+          "lastVisitDate": null,
+          "nextAppointmentDate": "2026-12-06",
+          "alertCount": 1,
+          "createdAt": "2026-12-05T20:30:36.289Z"
+        }
+      ]
+    },
+    "appointments": {
+      "ok": true,
+      "value": [
+        {
+          "id": "01a247e7-2b01-707f-a5e8-a4ea1c9d5b4e",
+          "patientId": "01a247e6-c701-760b-9e01-335b0221c591",
+          "patientNumber": "P-1001",
+          "patientName": "Ayesha Bibi",
+          "doctorId": "01a247e6-bb5d-71e2-bbe0-2c51f4530e44",
+          "doctorName": "Dr Ayesha Khan",
+          "serviceDate": "2026-12-06",
+          "startTime": "10:15",
+          "durationMinutes": 15,
+          "appointmentType": "Consultation",
+          "reason": "Fever and cough",
+          "status": "waiting",
+          "tokenNumber": 1,
+          "feeMinor": null,
+          "checkedInAt": "2026-12-05T20:31:07.332Z",
+          "createdAt": "2026-12-05T20:31:01.889Z"
+        }
+      ]
+    },
+    "queue": {
+      "ok": true,
+      "value": {
+        "date": "2026-12-06",
+        "waiting": 1,
+        "called": 0,
+        "inConsultation": 0,
+        "completed": 0,
+        "skipped": 0,
+        "entries": [
+          {
+            "id": "01a247e7-2b01-707f-a5e8-a4ea1c9d5b4e",
+            "patientId": "01a247e6-c701-760b-9e01-335b0221c591",
+            "patientNumber": "P-1001",
+            "patientName": "Ayesha Bibi",
+            "doctorId": "01a247e6-bb5d-71e2-bbe0-2c51f4530e44",
+            "doctorName": "Dr Ayesha Khan",
+            "serviceDate": "2026-12-06",
+            "startTime": "10:15",
+            "durationMinutes": 15,
+            "appointmentType": "Consultation",
+            "reason": "Fever and cough",
+            "status": "waiting",
+            "tokenNumber": 1,
+            "feeMinor": null,
+            "checkedInAt": "2026-12-05T20:31:07.332Z",
+            "createdAt": "2026-12-05T20:31:01.889Z"
+          }
+        ]
+      }
+    },
+    "followups": {
+      "ok": true,
+      "value": [
+        {
+          "id": "01a247e7-545f-762b-a464-6888d9aadb05",
+          "patientId": "01a247e6-c701-760b-9e01-335b0221c591",
+          "patientNumber": "P-1001",
+          "patientName": "Ayesha Bibi",
+          "doctorId": null,
+          "doctorName": null,
+          "dueDate": "2026-12-12",
+          "reason": "BP review",
+          "priority": "normal",
+          "status": "due",
+          "notes": "",
+          "createdAt": "2026-12-05T20:31:12.479Z"
+        }
+      ]
+    },
+    "reminders": {
+      "ok": true,
+      "value": [
+        {
+          "id": "01a247e7-2b02-76de-b1c9-35e77e5e4623",
+          "sourceType": "appointment",
+          "patientName": "Ayesha Bibi",
+          "patientNumber": "P-1001",
+          "doctorName": "Dr Ayesha Khan",
+          "dueAt": "2026-12-06T09:30:00+05:00",
+          "status": "pending",
+          "messageHint": "Appointment: Ayesha Bibi (P-1001) 2026-12-06 09:30"
+        },
+        {
+          "id": "01a247e7-5460-777e-8914-7810f7fc90dd",
+          "sourceType": "follow_up",
+          "patientName": "Ayesha Bibi",
+          "patientNumber": "P-1001",
+          "doctorName": null,
+          "dueAt": "2026-12-12T09:00:00+05:00",
+          "status": "pending",
+          "messageHint": "Follow-up: Ayesha Bibi (P-1001) on 2026-12-12"
+        }
+      ]
+    },
+    "closures": {
+      "ok": true,
+      "value": [
+        {
+          "id": "01a247e7-4dfe-764d-addc-d25216673627",
+          "closureDate": "2026-12-25",
+          "reason": "Quaid Day"
+        }
+      ]
+    },
+    "leave": {
+      "ok": true,
+      "value": [
+        {
+          "id": "01a247e7-5132-70f9-8d36-00ec16ea2e01",
+          "doctorId": "01a247e6-bb5d-71e2-bbe0-2c51f4530e44",
+          "doctorName": "Dr Ayesha Khan",
+          "leaveDate": "2026-12-26",
+          "reason": "Conference"
+        }
+      ]
+    },
+    "audit": {
+      "ok": true,
+      "value": [
+        {
+          "id": "01a247e7-5460-777e-8914-7811b6110264",
+          "occurredAt": "2026-12-05T20:31:12.479Z",
+          "actorUserId": "01a247e6-bb5d-71e2-bbe0-2c51f4530e44",
+          "actorName": "Dr Ayesha Khan",
+          "action": "followups.create",
+          "targetType": "follow_up",
+          "targetId": "01a247e7-545f-762b-a464-6888d9aadb05",
+          "outcome": "success",
+          "summary": "Created follow-up for Ayesha Bibi (P-1001) on 2026-12-12.",
+          "correlationId": "cor-01a247e7-545e-7455-bb0c-fc40be7b25a1"
+        },
+        {
+          "id": "01a247e7-5133-713d-a959-a586f29643aa",
+          "occurredAt": "2026-12-05T20:31:11.666Z",
+          "actorUserId": "01a247e6-bb5d-71e2-bbe0-2c51f4530e44",
+          "actorName": "Dr Ayesha Khan",
+          "action": "schedule.leave.add",
+          "targetType": "doctor_leave",
+          "targetId": "01a247e7-5132-70f9-8d36-00ec16ea2e01",
+          "outcome": "success",
+          "summary": "Added leave for Dr Ayesha Khan on 2026-12-26.",
+          "correlationId": "cor-01a247e7-5131-73be-96e5-e11dba54eed1"
+        },
+        {
+          "id": "01a247e7-4dfe-764d-addc-d2535d354e79",
+          "occurredAt": "2026-12-05T20:31:10.846Z",
+          "actorUserId": "01a247e6-bb5d-71e2-bbe0-2c51f4530e44",
+          "actorName": "Dr Ayesha Khan",
+          "action": "schedule.closure.add",
+          "targetType": "clinic_closure",
+          "targetId": "01a247e7-4dfe-764d-addc-d25216673627",
+          "outcome": "success",
+          "summary": "Added clinic closure for 2026-12-25.",
+          "correlationId": "cor-01a247e7-4dfe-764d-addc-d2512e973362"
+        },
+        {
+          "id": "01a247e7-4045-73b1-8a2e-b31a882945ed",
+          "occurredAt": "2026-12-05T20:31:07.332Z",
+          "actorUserId": "01a247e6-bb5d-71e2-bbe0-2c51f4530e44",
+          "actorName": "Dr Ayesha Khan",
+          "action": "appointments.check_in",
+          "targetType": "appointment",
+          "targetId": "01a247e7-2b01-707f-a5e8-a4ea1c9d5b4e",
+          "outcome": "success",
+          "summary": "Checked in P-1001 with token 1.",
+          "correlationId": "cor-01a247e7-4043-719c-8f10-1f08aa4e036b"
+        },
+        {
+          "id": "01a247e7-3333-71fe-b93a-bb02e3bc3bcb",
+          "occurredAt": "2026-12-05T20:31:03.987Z",
+          "actorUserId": "01a247e6-bb5d-71e2-bbe0-2c51f4530e44",
+          "actorName": "Dr Ayesha Khan",
+          "action": "appointments.reschedule",
+          "targetType": "appointment",
+          "targetId": "01a247e7-2b01-707f-a5e8-a4ea1c9d5b4e",
+          "outcome": "success",
+          "summary": "Rescheduled appointment for P-1001 to 2026-12-06 10:15.",
+          "correlationId": "cor-01a247e7-3331-733c-bdd2-5b0bb0c06165"
+        },
+        {
+          "id": "01a247e7-2b03-7415-84f2-73482fa6af44",
+          "occurredAt": "2026-12-05T20:31:01.889Z",
+          "actorUserId": "01a247e6-bb5d-71e2-bbe0-2c51f4530e44",
+          "actorName": "Dr Ayesha Khan",
+          "action": "appointments.create",
+          "targetType": "appointment",
+          "targetId": "01a247e7-2b01-707f-a5e8-a4ea1c9d5b4e",
+          "outcome": "success",
+          "summary": "Booked appointment for P-1001 on 2026-12-06 09:30.",
+          "correlationId": "cor-01a247e7-2aff-763f-8a8e-7d12f6e12ab8"
+        },
+        {
+          "id": "01a247e6-d3c6-7570-87f4-2d0827318307",
+          "occurredAt": "2026-12-05T20:30:39.557Z",
+          "actorUserId": "01a247e6-bb5d-71e2-bbe0-2c51f4530e44",
+          "actorName": "Dr Ayesha Khan",
+          "action": "patients.update",
+          "targetType": "patient",
+          "targetId": "01a247e6-c701-760b-9e01-335b0221c591",
+          "outcome": "success",
+          "summary": "Updated patient Ayesha Bibi (P-1001).",
+          "correlationId": "cor-01a247e6-d3c4-70b4-85b9-659173df71c1"
+        },
+        {
+          "id": "01a247e6-cef4-72f1-8956-ed4806709d5a",
+          "occurredAt": "2026-12-05T20:30:38.324Z",
+          "actorUserId": "01a247e6-bb5d-71e2-bbe0-2c51f4530e44",
+          "actorName": "Dr Ayesha Khan",
+          "action": "patients.alert.add",
+          "targetType": "patient",
+          "targetId": "01a247e6-c701-760b-9e01-335b0221c591",
+          "outcome": "success",
+          "summary": "Added allergy alert to P-1001.",
+          "correlationId": "cor-01a247e6-cef3-7611-bb12-2449ce5f7941"
+        },
+        {
+          "id": "01a247e6-c702-779d-a833-d7f383a4f652",
+          "occurredAt": "2026-12-05T20:30:36.289Z",
+          "actorUserId": "01a247e6-bb5d-71e2-bbe0-2c51f4530e44",
+          "actorName": "Dr Ayesha Khan",
+          "action": "patients.create",
+          "targetType": "patient",
+          "targetId": "01a247e6-c701-760b-9e01-335b0221c591",
+          "outcome": "success",
+          "summary": "Registered patient P-1001.",
+          "correlationId": "cor-01a247e6-c701-760b-9e01-335a4019b4e5"
+        },
+        {
+          "id": "01a247e6-bda4-7492-b578-ff93f8266c7b",
+          "occurredAt": "2026-12-05T20:30:33.309Z",
+          "actorUserId": "01a247e6-bb5d-71e2-bbe0-2c51f4530e44",
+          "actorName": "Dr Ayesha Khan",
+          "action": "setup.complete",
+          "targetType": "clinic",
+          "targetId": "01a247e6-bb5d-71e2-bbe0-2c51f4530e44",
+          "outcome": "success",
+          "summary": "Clinic profile and owner account created.",
+          "correlationId": "cor-01a247e6-bb5c-7530-8afa-4fcf9bcf4532"
+        }
+      ]
+    }
+  }
+}

@@ -15,8 +15,22 @@ function todayIso(): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+function addDays(iso: string, days: number): string {
+  const d = new Date(iso + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+function weekStart(iso: string): string {
+  const d = new Date(iso + 'T00:00:00Z');
+  const day = d.getUTCDay(); // 0 Sun
+  const diff = (day === 0 ? -6 : 1 - day); // Monday start
+  d.setUTCDate(d.getUTCDate() + diff);
+  return d.toISOString().slice(0, 10);
+}
+
 export function AppointmentsPage({ locale }: Props) {
   const [date, setDate] = useState(todayIso());
+  const [view, setView] = useState<'day' | 'week'>('day');
   const [appointments, setAppointments] = useState<AppointmentDto[]>([]);
   const [patients, setPatients] = useState<PatientDto[]>([]);
   const [staff, setStaff] = useState<StaffDto[]>([]);
@@ -38,12 +52,16 @@ export function AppointmentsPage({ locale }: Props) {
     reason: '',
   });
 
-  async function load(nextDate = date) {
+  async function load(nextDate = date, nextView = view) {
     setLoading(true);
     setError(null);
     try {
+      const from = nextView === 'week' ? weekStart(nextDate) : nextDate;
+      const to = nextView === 'week' ? addDays(from, 6) : nextDate;
       const [rows, patientRows, staffRows] = await Promise.all([
-        invokeCommand<AppointmentDto[]>('list_appointments', { date: nextDate }),
+        nextView === 'week'
+          ? invokeCommand<AppointmentDto[]>('list_appointments_range', { from, to })
+          : invokeCommand<AppointmentDto[]>('list_appointments', { date: nextDate }),
         invokeCommand<PatientDto[]>('list_patients', { search: null, includeArchived: false }),
         invokeCommand<StaffDto[]>('list_appointment_staff'),
       ]);
@@ -64,9 +82,9 @@ export function AppointmentsPage({ locale }: Props) {
   }
 
   useEffect(() => {
-    void load();
+    void load(date, view);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [date]);
+  }, [date, view]);
 
   async function book(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -145,10 +163,16 @@ export function AppointmentsPage({ locale }: Props) {
           <h1>{translate(locale, 'appointments.title')}</h1>
           <p className="page__lede">{translate(locale, 'appointments.subtitle')}</p>
         </div>
-        <label className="field" style={{ minWidth: 220 }}>
-          <span className="field__label">{translate(locale, 'appointments.date')}</span>
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-        </label>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'end', flexWrap: 'wrap' }}>
+          <label className="field" style={{ minWidth: 220 }}>
+            <span className="field__label">{translate(locale, 'appointments.date')}</span>
+            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          </label>
+          <div className="button-row" aria-label={translate(locale, 'appointments.calendarView')}>
+            <button type="button" className={`button button--small ${view === 'day' ? 'button--primary' : 'button--secondary'}`} onClick={() => setView('day')}>{translate(locale, 'appointments.dayView')}</button>
+            <button type="button" className={`button button--small ${view === 'week' ? 'button--primary' : 'button--secondary'}`} onClick={() => setView('week')}>{translate(locale, 'appointments.weekView')}</button>
+          </div>
+        </div>
       </header>
 
       {error && (
@@ -312,6 +336,7 @@ export function AppointmentsPage({ locale }: Props) {
             <table className="data-table">
               <thead>
                 <tr>
+                  {view === 'week' && <th scope="col">{translate(locale, 'appointments.date')}</th>}
                   <th scope="col">{translate(locale, 'appointments.time')}</th>
                   <th scope="col">{translate(locale, 'appointments.patient')}</th>
                   <th scope="col">{translate(locale, 'appointments.doctor')}</th>
@@ -323,6 +348,7 @@ export function AppointmentsPage({ locale }: Props) {
               <tbody>
                 {appointments.map((appt) => (
                   <tr key={appt.id}>
+                    {view === 'week' && <td className="mono">{appt.serviceDate}</td>}
                     <td className="mono">{appt.startTime}</td>
                     <td>
                       <strong>{appt.patientName}</strong>

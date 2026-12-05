@@ -81,7 +81,8 @@ Daily log for EagleNest Clinic Management System.
 - Added startup endpoint policy guard (https://updates.eaglenest.example/stable/latest.json or /beta/ only; exact host, no port/userinfo/fragment) plus negative tests.
 - cargo test: 5/5 pass (guard matrix, endpoint policy, blocked outcome, verified backup + restore smoke).
 - Native runtime evidence captured through CDP in the real Tauri window: initial INSTALL_BLOCKED_NO_BACKUP, INSTALL_BLOCKED_ACTIVE_CONSULTATION, verified backup created, still blocked while active, INSTALL_ALLOWED when idle + backed up, offline update check returned a non-blocking error, and guarded install did not install anything (same network error). No stderr, no CDP exceptions.
-- Evidence: docs/phase-0-evidence/P0-8-windows-installer-update/runtime/ (screenshot, ui-text.txt, untime-results.json, pp.*.log, cdp-events.json).
+- Evidence: docs/phase-0-evidence/P0-8-windows-installer-update/runtime/ (screenshot, ui-text.txt, 
+untime-results.json, pp.*.log, cdp-events.json).
 - Real signed NSIS installer + updater artifact build started with a throwaway key (destroyed after run); result/hashes pending. Clean Windows 10/11 VM matrix still required for P0-8 PASS.
 
 ### P0-8 signed bundle + verifier (host, 2026-12-04)
@@ -132,5 +133,15 @@ pm test PASS 20/20, oxlint PASS.
 
 ### Phase 3 gap fixes (patient edit + reschedule UI)
 - Added Rust update_patient command/repo/application path (permission patients.create, audit patients.update) and wired it in Tauri.
-- Added Patient details Edit form (name/phone/sex/DOB/guardian/address/notes) and Appointments Reschedule action/form wired to existing eschedule_appointment command.
+- Added Patient details Edit form (name/phone/sex/DOB/guardian/address/notes) and Appointments Reschedule action/form wired to existing 
+eschedule_appointment command.
 - Added EN/UR labels and tests (Rust patient update audit test; frontend reschedule flow test). Gates: cargo test/fmt/clippy + npm typecheck/lint/test/build pass.
+
+### Phase 4 vertical slice (follow-ups / schedules / reminders) - 2026-12-06
+- Migration 0004 (schema 4): follow_ups, clinic_closures, doctor_leave, reminder_jobs (manual/local only, whatsapp_manual), reminder settings defaults.
+- Rust: follow-up create/list/status transition (restricted), closure/leave add/list, reminder-job creation/cancel/recreate hooks in appointments; appointment booking/reschedule blocked on closure/doctor leave; range query for calendar week view.
+- UI: Follow-ups page (create/status/reminder jobs/closures/leave), Appointments day/week toggle, EN/UR labels.
+- Gates: cargo test 38 pass, cargo fmt --check pass, cargo clippy -D warnings pass; npm typecheck/lint/build pass; npm test 10 files/33 pass.
+- Test timeout fix: Vitest switched to `pool: 'threads'` and `testTimeout: 15000` for this slow Windows environment (fork worker startup/timeouts observed); the two affected page tests also set explicit 15s timeout.
+- Native runtime evidence: `docs/phase-4-evidence/runtime/` shows patient edit, appointment reschedule, week view, queue check-in, follow-up creation, closure/leave creation, and audit rows; `cdp-events.json` empty.
+- P0-8 Windows Sandbox sanity check reported by user (v1.0.0 install, verified backup, signed update to v1.1.0, data intact, install blocked during active consultation). Screenshots saved by user (not copied into repo in this session). D-010 custodian named by user as Maria Khan (backup custodian still TBD).

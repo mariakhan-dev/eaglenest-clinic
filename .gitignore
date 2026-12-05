@@ -27,3 +27,7 @@ proofs/*/keys/
 .idea/
 Thumbs.db
 desktop.ini
+docs/phase-4-evidence/runtime/data/
+docs/phase-4-evidence/runtime/preview.*.log
+docs/phase-4-evidence/runtime/fail-ui.txt
+docs/phase-4-evidence/runtime/fail.png
