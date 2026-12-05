@@ -4,6 +4,8 @@
 //! lives in this layer.
 
 pub mod app_meta;
+pub mod appointments;
 pub mod audit;
+pub mod patients;
 pub mod settings;
 pub mod users;

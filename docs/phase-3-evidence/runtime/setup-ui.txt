@@ -1,0 +1,20 @@
+FIRST-RUN SETUP
+
+Set up this clinic
+
+Create the clinic profile and the owner account. Everything stays on this computer.
+
+CLINIC PROFILE
+Clinic name
+Phone
+Address
+Registration / licence text
+OWNER ACCOUNT
+Owner full name
+Username
+Password
+
+At least 10 characters, including letters and a digit.
+
+Confirm password
+Create clinic

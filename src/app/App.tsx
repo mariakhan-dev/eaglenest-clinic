@@ -6,6 +6,9 @@ import { LockScreen } from '../features/auth/LockScreen';
 import { LoginPage } from '../features/auth/LoginPage';
 import { SetupWizard } from '../features/auth/SetupWizard';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
+import { AppointmentsPage } from '../features/appointments/AppointmentsPage';
+import { PatientsPage } from '../features/patients/PatientsPage';
+import { QueuePage } from '../features/queue/QueuePage';
 import { SettingsPage } from '../features/settings/SettingsPage';
 import { UsersPage } from '../features/users/UsersPage';
 import {
@@ -22,11 +25,14 @@ import { DEFAULT_LOCALE, isRtl, translate, type Locale, type TranslationKey } fr
 
 const LOCALE_STORAGE_KEY = 'eaglenest.locale';
 
-const ROUTES = ['dashboard', 'users', 'audit', 'settings'] as const;
+const ROUTES = ['dashboard', 'patients', 'appointments', 'queue', 'users', 'audit', 'settings'] as const;
 type Route = (typeof ROUTES)[number];
 
 const ROUTE_PERMISSION: Record<Route, string> = {
   dashboard: PERMISSIONS.dashboardView,
+  patients: PERMISSIONS.patientsView,
+  appointments: PERMISSIONS.appointmentsManage,
+  queue: PERMISSIONS.queueManage,
   users: PERMISSIONS.usersManage,
   audit: PERMISSIONS.auditView,
   settings: PERMISSIONS.settingsManage,
@@ -39,9 +45,9 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { key: 'nav.dashboard', route: 'dashboard' },
-  { key: 'nav.patients' },
-  { key: 'nav.appointments' },
-  { key: 'nav.queue' },
+  { key: 'nav.patients', route: 'patients' },
+  { key: 'nav.appointments', route: 'appointments' },
+  { key: 'nav.queue', route: 'queue' },
   { key: 'nav.encounters' },
   { key: 'nav.prescriptions' },
   { key: 'nav.billing' },
@@ -384,6 +390,12 @@ export function App() {
                 </section>
               ) : route === 'dashboard' ? (
                 <DashboardPage locale={locale} />
+              ) : route === 'patients' ? (
+                <PatientsPage locale={locale} />
+              ) : route === 'appointments' ? (
+                <AppointmentsPage locale={locale} />
+              ) : route === 'queue' ? (
+                <QueuePage locale={locale} />
               ) : route === 'users' ? (
                 <UsersPage locale={locale} />
               ) : route === 'audit' ? (

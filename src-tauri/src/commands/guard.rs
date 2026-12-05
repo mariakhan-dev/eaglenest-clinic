@@ -15,6 +15,19 @@ pub fn require(
     permission: Option<&str>,
     correlation_id: &str,
 ) -> Result<SessionUser, CommandError> {
+    match permission {
+        Some(permission) => require_any(state, &[permission], correlation_id),
+        None => require_any(state, &[], correlation_id),
+    }
+}
+
+/// Require the session to hold at least one of the listed permissions. The
+/// owner bypasses every permission, matching `SessionUser::is_owner`.
+pub fn require_any(
+    state: &AppState,
+    permissions: &[&str],
+    correlation_id: &str,
+) -> Result<SessionUser, CommandError> {
     let now = SystemClock.now_utc();
     let mut guard = state.session();
     let Some(session) = guard.as_mut() else {
@@ -38,20 +51,22 @@ pub fn require(
             correlation_id,
         ));
     }
-    if let Some(permission) = permission {
-        if !session.user.is_owner
-            && !session
+    if !permissions.is_empty() {
+        let allowed = session.user.is_owner
+            || session
                 .user
                 .permissions
                 .iter()
-                .any(|held| held == permission)
-        {
+                .any(|held| permissions.iter().any(|permission| held == permission));
+        if !allowed {
             state.logger().warn(
                 "permission_denied",
                 Some(correlation_id),
                 &format!(
-                    "user={} role={} permission={permission}",
-                    session.user.username, session.user.role_key
+                    "user={} role={} permissions={}",
+                    session.user.username,
+                    session.user.role_key,
+                    permissions.join(",")
                 ),
             );
             return Err(CommandError::new(

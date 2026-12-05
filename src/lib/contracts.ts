@@ -164,11 +164,121 @@ export interface DashboardSummary {
 
 export const SUPPORTED_DTO_SCHEMA_VERSION = 1;
 
+export interface PatientDto {
+  id: string;
+  patientNumber: string;
+  fullName: string;
+  phone: string | null;
+  gender: 'female' | 'male' | 'other' | 'unknown';
+  dateOfBirth: string | null;
+  age: number | null;
+  guardianName: string | null;
+  address: string | null;
+  notes: string;
+  isArchived: boolean;
+  lastVisitDate: string | null;
+  nextAppointmentDate: string | null;
+  alertCount: number;
+  createdAt: string;
+}
+
+export interface PatientAlertDto {
+  id: string;
+  kind: 'allergy' | 'condition' | 'warning';
+  text: string;
+  createdAt: string;
+}
+
+export interface PatientDetailDto {
+  patient: PatientDto;
+  alerts: PatientAlertDto[];
+}
+
+export interface CreatePatientRequest {
+  fullName: string;
+  phone: string;
+  gender: string;
+  dateOfBirth: string;
+  guardianName: string;
+  address: string;
+  notes: string;
+}
+
+export interface StaffDto {
+  id: string;
+  displayName: string;
+  roleName: string;
+}
+
+export interface AppointmentDto {
+  id: string;
+  patientId: string;
+  patientNumber: string;
+  patientName: string;
+  doctorId: string;
+  doctorName: string;
+  serviceDate: string;
+  startTime: string;
+  durationMinutes: number;
+  appointmentType: string;
+  reason: string;
+  status:
+    | 'booked'
+    | 'waiting'
+    | 'called'
+    | 'in_consultation'
+    | 'completed'
+    | 'no_show'
+    | 'cancelled'
+    | 'skipped';
+  tokenNumber: number | null;
+  feeMinor: number | null;
+  checkedInAt: string | null;
+  createdAt: string;
+}
+
+export interface QueueDto {
+  date: string;
+  waiting: number;
+  called: number;
+  inConsultation: number;
+  completed: number;
+  skipped: number;
+  entries: AppointmentDto[];
+}
+
+export interface CreateAppointmentRequest {
+  patientId: string;
+  doctorId: string;
+  serviceDate: string;
+  startTime: string;
+  durationMinutes: number;
+  appointmentType: string;
+  reason: string;
+}
+
+export interface WalkInRequest {
+  patientId: string;
+  doctorId: string;
+  appointmentType: string;
+  reason: string;
+}
+
+export interface RescheduleRequest {
+  serviceDate: string;
+  startTime: string;
+  durationMinutes: number;
+}
+
 export const PERMISSIONS = {
   dashboardView: 'dashboard.view',
   usersManage: 'users.manage',
   auditView: 'audit.view',
   settingsManage: 'settings.manage',
+  patientsView: 'patients.view',
+  patientsCreate: 'patients.create',
+  appointmentsManage: 'appointments.manage',
+  queueManage: 'queue.manage',
 } as const;
 
 export function hasPermission(user: SessionUser | null, permission: string): boolean {

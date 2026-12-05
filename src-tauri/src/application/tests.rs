@@ -1,9 +1,9 @@
 //! End-to-end use-case tests against a real migrated SQLite database.
 
 use crate::application::auth::{self, CompleteSetupRequest};
-use crate::application::dashboard;
 use crate::application::settings::{self, UpdateClinicProfileRequest};
 use crate::application::users::{self, CreateUserRequest};
+use crate::application::{appointments, dashboard, patients};
 use crate::infrastructure::db;
 use sqlx::SqlitePool;
 
@@ -239,6 +239,296 @@ async fn dashboard_uses_real_rows() {
     assert_eq!(summary.user_count, 1);
     assert_eq!(summary.owner_count, 1);
     assert_eq!(summary.audit_total, 1);
-    assert_eq!(summary.db_schema, 2);
+    assert_eq!(summary.db_schema, 3);
     assert_eq!(summary.recent_audit.len(), 1);
+}
+
+fn patient_request(full_name: &str, phone: &str) -> patients::CreatePatientRequest {
+    patients::CreatePatientRequest {
+        full_name: full_name.into(),
+        phone: phone.into(),
+        gender: "female".into(),
+        date_of_birth: "1990-04-12".into(),
+        guardian_name: String::new(),
+        address: "12 Mall Road, Lahore".into(),
+        notes: String::new(),
+    }
+}
+
+fn today_text() -> String {
+    use crate::domain::clock::Clock;
+    crate::domain::scheduling::clinic_today(crate::domain::clock::SystemClock.now_utc())
+}
+
+fn tomorrow_text() -> String {
+    let today = chrono::NaiveDate::parse_from_str(&today_text(), "%Y-%m-%d").unwrap();
+    (today + chrono::Duration::days(1))
+        .format("%Y-%m-%d")
+        .to_string()
+}
+
+#[tokio::test]
+async fn patient_registration_allocates_numbers_alerts_and_archive() {
+    let (_temp, pool, owner) = seeded_pool().await;
+
+    let first = patients::create_patient(
+        &pool,
+        &owner,
+        patient_request("Ayesha Bibi", "+92 300 1111111"),
+        "cor-patient-1",
+    )
+    .await
+    .unwrap();
+    assert_eq!(first.patient_number, "P-1001");
+    assert_eq!(first.age, Some(36));
+
+    let second = patients::create_patient(
+        &pool,
+        &owner,
+        patient_request("Bilal Ahmed", "+92 300 2222222"),
+        "cor-patient-2",
+    )
+    .await
+    .unwrap();
+    assert_eq!(second.patient_number, "P-1002");
+
+    let matches = patients::list_patients(&pool, Some("Ayesha"), false, 50)
+        .await
+        .unwrap();
+    assert_eq!(matches.len(), 1);
+    assert_eq!(matches[0].id, first.id);
+
+    let alert = patients::add_patient_alert(
+        &pool,
+        &owner,
+        &first.id,
+        patients::AddAlertRequest {
+            kind: "allergy".into(),
+            text: "Penicillin".into(),
+        },
+        "cor-alert",
+    )
+    .await
+    .unwrap();
+    assert_eq!(alert.kind, "allergy");
+
+    let detail = patients::get_patient(&pool, &first.id).await.unwrap();
+    assert_eq!(detail.alerts.len(), 1);
+
+    patients::set_patient_archived(&pool, &owner, &first.id, true, "cor-archive")
+        .await
+        .unwrap();
+    let visible = patients::list_patients(&pool, None, false, 50)
+        .await
+        .unwrap();
+    assert_eq!(visible.len(), 1);
+    assert_eq!(visible[0].id, second.id);
+    let all = patients::list_patients(&pool, None, true, 50)
+        .await
+        .unwrap();
+    assert_eq!(all.len(), 2);
+
+    let audit_count: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM audit_log WHERE action IN ('patients.create', 'patients.alert.add', 'patients.archive')",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(audit_count, 4);
+}
+
+#[tokio::test]
+async fn appointment_booking_check_in_and_queue_lifecycle() {
+    let (_temp, pool, owner) = seeded_pool().await;
+    let patient = patients::create_patient(
+        &pool,
+        &owner,
+        patient_request("Queue Patient", "+92 300 3333333"),
+        "cor-patient",
+    )
+    .await
+    .unwrap();
+
+    let appointment = appointments::create_appointment(
+        &pool,
+        &owner,
+        appointments::CreateAppointmentRequest {
+            patient_id: patient.id.clone(),
+            doctor_id: owner.id.clone(),
+            service_date: today_text(),
+            start_time: "09:30".into(),
+            duration_minutes: 15,
+            appointment_type: "Consultation".into(),
+            reason: "Fever".into(),
+        },
+        "cor-appointment",
+    )
+    .await
+    .unwrap();
+    assert_eq!(appointment.status, "booked");
+    assert!(appointment.token_number.is_none());
+
+    let duplicate = appointments::create_appointment(
+        &pool,
+        &owner,
+        appointments::CreateAppointmentRequest {
+            patient_id: patient.id.clone(),
+            doctor_id: owner.id.clone(),
+            service_date: today_text(),
+            start_time: "10:30".into(),
+            duration_minutes: 15,
+            appointment_type: "Consultation".into(),
+            reason: String::new(),
+        },
+        "cor-duplicate",
+    )
+    .await;
+    assert!(matches!(duplicate, Err(error) if error.code == "CONFLICT"));
+
+    let checked_in =
+        appointments::check_in_appointment(&pool, &owner, &appointment.id, "cor-check-in")
+            .await
+            .unwrap();
+    assert_eq!(checked_in.status, "waiting");
+    assert_eq!(checked_in.token_number, Some(1));
+
+    let called = appointments::set_appointment_status(
+        &pool,
+        &owner,
+        &appointment.id,
+        "called",
+        "",
+        "cor-called",
+    )
+    .await
+    .unwrap();
+    assert_eq!(called.status, "called");
+
+    appointments::set_appointment_status(
+        &pool,
+        &owner,
+        &appointment.id,
+        "in_consultation",
+        "",
+        "cor-start",
+    )
+    .await
+    .unwrap();
+    let completed = appointments::set_appointment_status(
+        &pool,
+        &owner,
+        &appointment.id,
+        "completed",
+        "",
+        "cor-complete",
+    )
+    .await
+    .unwrap();
+    assert_eq!(completed.status, "completed");
+
+    let queue = appointments::get_queue(&pool, None).await.unwrap();
+    assert_eq!(queue.completed, 1);
+    assert_eq!(queue.entries.len(), 1);
+
+    let walk_in = appointments::create_walk_in(
+        &pool,
+        &owner,
+        appointments::WalkInRequest {
+            patient_id: patient.id.clone(),
+            doctor_id: owner.id.clone(),
+            appointment_type: "Walk-in".into(),
+            reason: String::new(),
+        },
+        "cor-walk-in",
+    )
+    .await
+    .unwrap();
+    assert_eq!(walk_in.status, "waiting");
+    assert_eq!(walk_in.token_number, Some(2));
+
+    let events: i64 =
+        sqlx::query_scalar("SELECT COUNT(*) FROM appointment_events WHERE appointment_id = ?")
+            .bind(&appointment.id)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(events, 5);
+}
+
+#[tokio::test]
+async fn reschedule_appends_history_and_requires_reasons_for_cancellation() {
+    let (_temp, pool, owner) = seeded_pool().await;
+    let patient = patients::create_patient(
+        &pool,
+        &owner,
+        patient_request("Reschedule Patient", "+92 300 4444444"),
+        "cor-patient",
+    )
+    .await
+    .unwrap();
+
+    let appointment = appointments::create_appointment(
+        &pool,
+        &owner,
+        appointments::CreateAppointmentRequest {
+            patient_id: patient.id.clone(),
+            doctor_id: owner.id.clone(),
+            service_date: today_text(),
+            start_time: "11:00".into(),
+            duration_minutes: 20,
+            appointment_type: "Consultation".into(),
+            reason: String::new(),
+        },
+        "cor-appointment",
+    )
+    .await
+    .unwrap();
+
+    let rescheduled = appointments::reschedule_appointment(
+        &pool,
+        &owner,
+        &appointment.id,
+        appointments::RescheduleRequest {
+            service_date: tomorrow_text(),
+            start_time: "12:00".into(),
+            duration_minutes: 20,
+        },
+        "cor-reschedule",
+    )
+    .await
+    .unwrap();
+    assert_eq!(rescheduled.start_time, "12:00");
+    assert_eq!(rescheduled.service_date, tomorrow_text());
+
+    let note: String = sqlx::query_scalar(
+        "SELECT note FROM appointment_events WHERE appointment_id = ? AND event_type = 'reschedule'",
+    )
+    .bind(&appointment.id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert!(note.contains("11:00 ->"));
+
+    let missing_reason = appointments::set_appointment_status(
+        &pool,
+        &owner,
+        &appointment.id,
+        "cancelled",
+        "",
+        "cor-cancel",
+    )
+    .await;
+    assert!(matches!(missing_reason, Err(error) if error.code == "VALIDATION_FAILED"));
+
+    let cancelled = appointments::set_appointment_status(
+        &pool,
+        &owner,
+        &appointment.id,
+        "cancelled",
+        "Patient called to cancel",
+        "cor-cancel",
+    )
+    .await
+    .unwrap();
+    assert_eq!(cancelled.status, "cancelled");
 }

@@ -1,0 +1,349 @@
+{
+  "probe": {
+    "patient2": {
+      "ok": true,
+      "value": {
+        "id": "01a244c7-1a0a-74a5-9ad9-1157d4985ef2",
+        "patientNumber": "P-1002",
+        "fullName": "Bilal Ahmed",
+        "phone": "+92 300 2222222",
+        "gender": "male",
+        "dateOfBirth": "1985-01-10",
+        "age": 41,
+        "guardianName": null,
+        "address": "Lahore",
+        "notes": "",
+        "isArchived": false,
+        "lastVisitDate": null,
+        "nextAppointmentDate": null,
+        "alertCount": 0,
+        "createdAt": "2026-12-05T05:57:08.746Z"
+      }
+    },
+    "patients": {
+      "ok": true,
+      "value": [
+        {
+          "id": "01a244c6-f76f-77c8-b6f6-2710f519833a",
+          "patientNumber": "P-1001",
+          "fullName": "Ayesha Bibi",
+          "phone": "+92 300 1111111",
+          "gender": "female",
+          "dateOfBirth": "1990-04-12",
+          "age": 36,
+          "guardianName": null,
+          "address": "12 Mall Road, Lahore",
+          "notes": "First visit",
+          "isArchived": false,
+          "lastVisitDate": null,
+          "nextAppointmentDate": "2026-12-05",
+          "alertCount": 1,
+          "createdAt": "2026-12-05T05:56:59.887Z"
+        },
+        {
+          "id": "01a244c7-1a0a-74a5-9ad9-1157d4985ef2",
+          "patientNumber": "P-1002",
+          "fullName": "Bilal Ahmed",
+          "phone": "+92 300 2222222",
+          "gender": "male",
+          "dateOfBirth": "1985-01-10",
+          "age": 41,
+          "guardianName": null,
+          "address": "Lahore",
+          "notes": "",
+          "isArchived": false,
+          "lastVisitDate": null,
+          "nextAppointmentDate": null,
+          "alertCount": 0,
+          "createdAt": "2026-12-05T05:57:08.746Z"
+        }
+      ]
+    },
+    "appointments": {
+      "ok": true,
+      "value": [
+        {
+          "id": "01a244c7-0870-7695-a4d3-c0ebecd9b902",
+          "patientId": "01a244c6-f76f-77c8-b6f6-2710f519833a",
+          "patientNumber": "P-1001",
+          "patientName": "Ayesha Bibi",
+          "doctorId": "01a244c6-eb2e-75dc-93a1-1bb5caa16962",
+          "doctorName": "Dr Ayesha Khan",
+          "serviceDate": "2026-12-05",
+          "startTime": "09:30",
+          "durationMinutes": 15,
+          "appointmentType": "Consultation",
+          "reason": "Fever and cough",
+          "status": "waiting",
+          "tokenNumber": 1,
+          "feeMinor": null,
+          "checkedInAt": "2026-12-05T05:57:05.968Z",
+          "createdAt": "2026-12-05T05:57:04.240Z"
+        }
+      ]
+    },
+    "queue": {
+      "ok": true,
+      "value": {
+        "date": "2026-12-05",
+        "waiting": 1,
+        "called": 0,
+        "inConsultation": 0,
+        "completed": 0,
+        "skipped": 0,
+        "entries": [
+          {
+            "id": "01a244c7-0870-7695-a4d3-c0ebecd9b902",
+            "patientId": "01a244c6-f76f-77c8-b6f6-2710f519833a",
+            "patientNumber": "P-1001",
+            "patientName": "Ayesha Bibi",
+            "doctorId": "01a244c6-eb2e-75dc-93a1-1bb5caa16962",
+            "doctorName": "Dr Ayesha Khan",
+            "serviceDate": "2026-12-05",
+            "startTime": "09:30",
+            "durationMinutes": 15,
+            "appointmentType": "Consultation",
+            "reason": "Fever and cough",
+            "status": "waiting",
+            "tokenNumber": 1,
+            "feeMinor": null,
+            "checkedInAt": "2026-12-05T05:57:05.968Z",
+            "createdAt": "2026-12-05T05:57:04.240Z"
+          }
+        ]
+      }
+    },
+    "staff": {
+      "ok": true,
+      "value": [
+        {
+          "id": "01a244c6-eb2e-75dc-93a1-1bb5caa16962",
+          "displayName": "Dr Ayesha Khan",
+          "roleName": "Owner"
+        }
+      ]
+    },
+    "audit": {
+      "ok": true,
+      "value": [
+        {
+          "id": "01a244c7-1a0b-752f-90f3-cf2cd4f3ccc7",
+          "occurredAt": "2026-12-05T05:57:08.746Z",
+          "actorUserId": "01a244c6-eb2e-75dc-93a1-1bb5caa16962",
+          "actorName": "Dr Ayesha Khan",
+          "action": "patients.create",
+          "targetType": "patient",
+          "targetId": "01a244c7-1a0a-74a5-9ad9-1157d4985ef2",
+          "outcome": "success",
+          "summary": "Registered patient P-1002.",
+          "correlationId": "cor-01a244c7-1a0a-74a5-9ad9-11560baed832"
+        },
+        {
+          "id": "01a244c6-ff6c-77dc-af14-bdccffe9e111",
+          "occurredAt": "2026-12-05T05:57:01.931Z",
+          "actorUserId": "01a244c6-eb2e-75dc-93a1-1bb5caa16962",
+          "actorName": "Dr Ayesha Khan",
+          "action": "patients.alert.add",
+          "targetType": "patient",
+          "targetId": "01a244c6-f76f-77c8-b6f6-2710f519833a",
+          "outcome": "success",
+          "summary": "Added allergy alert to P-1001.",
+          "correlationId": "cor-01a244c6-ff6a-75b5-a01e-8eb16b2fc7aa"
+        },
+        {
+          "id": "01a244c6-f771-7163-af04-7a0618602bba",
+          "occurredAt": "2026-12-05T05:56:59.887Z",
+          "actorUserId": "01a244c6-eb2e-75dc-93a1-1bb5caa16962",
+          "actorName": "Dr Ayesha Khan",
+          "action": "patients.create",
+          "targetType": "patient",
+          "targetId": "01a244c6-f76f-77c8-b6f6-2710f519833a",
+          "outcome": "success",
+          "summary": "Registered patient P-1001.",
+          "correlationId": "cor-01a244c6-f76f-77c8-b6f6-270f829ae20a"
+        }
+      ]
+    }
+  },
+  "probe2": {
+    "queue": {
+      "ok": true,
+      "value": {
+        "date": "2026-12-05",
+        "waiting": 2,
+        "called": 0,
+        "inConsultation": 0,
+        "completed": 0,
+        "skipped": 0,
+        "entries": [
+          {
+            "id": "01a244c7-0870-7695-a4d3-c0ebecd9b902",
+            "patientId": "01a244c6-f76f-77c8-b6f6-2710f519833a",
+            "patientNumber": "P-1001",
+            "patientName": "Ayesha Bibi",
+            "doctorId": "01a244c6-eb2e-75dc-93a1-1bb5caa16962",
+            "doctorName": "Dr Ayesha Khan",
+            "serviceDate": "2026-12-05",
+            "startTime": "09:30",
+            "durationMinutes": 15,
+            "appointmentType": "Consultation",
+            "reason": "Fever and cough",
+            "status": "waiting",
+            "tokenNumber": 1,
+            "feeMinor": null,
+            "checkedInAt": "2026-12-05T05:57:05.968Z",
+            "createdAt": "2026-12-05T05:57:04.240Z"
+          },
+          {
+            "id": "01a244c7-5801-70c8-a027-2018b7451687",
+            "patientId": "01a244c7-1a0a-74a5-9ad9-1157d4985ef2",
+            "patientNumber": "P-1002",
+            "patientName": "Bilal Ahmed",
+            "doctorId": "01a244c6-eb2e-75dc-93a1-1bb5caa16962",
+            "doctorName": "Dr Ayesha Khan",
+            "serviceDate": "2026-12-05",
+            "startTime": "10:57",
+            "durationMinutes": 15,
+            "appointmentType": "Walk-in",
+            "reason": "",
+            "status": "waiting",
+            "tokenNumber": 2,
+            "feeMinor": null,
+            "checkedInAt": "2026-12-05T05:57:24.608Z",
+            "createdAt": "2026-12-05T05:57:24.608Z"
+          }
+        ]
+      }
+    },
+    "appointments": {
+      "ok": true,
+      "value": [
+        {
+          "id": "01a244c7-0870-7695-a4d3-c0ebecd9b902",
+          "patientId": "01a244c6-f76f-77c8-b6f6-2710f519833a",
+          "patientNumber": "P-1001",
+          "patientName": "Ayesha Bibi",
+          "doctorId": "01a244c6-eb2e-75dc-93a1-1bb5caa16962",
+          "doctorName": "Dr Ayesha Khan",
+          "serviceDate": "2026-12-05",
+          "startTime": "09:30",
+          "durationMinutes": 15,
+          "appointmentType": "Consultation",
+          "reason": "Fever and cough",
+          "status": "waiting",
+          "tokenNumber": 1,
+          "feeMinor": null,
+          "checkedInAt": "2026-12-05T05:57:05.968Z",
+          "createdAt": "2026-12-05T05:57:04.240Z"
+        },
+        {
+          "id": "01a244c7-5801-70c8-a027-2018b7451687",
+          "patientId": "01a244c7-1a0a-74a5-9ad9-1157d4985ef2",
+          "patientNumber": "P-1002",
+          "patientName": "Bilal Ahmed",
+          "doctorId": "01a244c6-eb2e-75dc-93a1-1bb5caa16962",
+          "doctorName": "Dr Ayesha Khan",
+          "serviceDate": "2026-12-05",
+          "startTime": "10:57",
+          "durationMinutes": 15,
+          "appointmentType": "Walk-in",
+          "reason": "",
+          "status": "waiting",
+          "tokenNumber": 2,
+          "feeMinor": null,
+          "checkedInAt": "2026-12-05T05:57:24.608Z",
+          "createdAt": "2026-12-05T05:57:24.608Z"
+        }
+      ]
+    },
+    "audit": {
+      "ok": true,
+      "value": [
+        {
+          "id": "01a244c7-5803-7591-9c27-ac60c5dd95e1",
+          "occurredAt": "2026-12-05T05:57:24.608Z",
+          "actorUserId": "01a244c6-eb2e-75dc-93a1-1bb5caa16962",
+          "actorName": "Dr Ayesha Khan",
+          "action": "queue.walk_in",
+          "targetType": "appointment",
+          "targetId": "01a244c7-5801-70c8-a027-2018b7451687",
+          "outcome": "success",
+          "summary": "Created walk-in token 2 for P-1002.",
+          "correlationId": "cor-01a244c7-57ff-708a-9883-ea975b7b0c69"
+        },
+        {
+          "id": "01a244c7-1a0b-752f-90f3-cf2cd4f3ccc7",
+          "occurredAt": "2026-12-05T05:57:08.746Z",
+          "actorUserId": "01a244c6-eb2e-75dc-93a1-1bb5caa16962",
+          "actorName": "Dr Ayesha Khan",
+          "action": "patients.create",
+          "targetType": "patient",
+          "targetId": "01a244c7-1a0a-74a5-9ad9-1157d4985ef2",
+          "outcome": "success",
+          "summary": "Registered patient P-1002.",
+          "correlationId": "cor-01a244c7-1a0a-74a5-9ad9-11560baed832"
+        },
+        {
+          "id": "01a244c7-0f31-76aa-9661-05bbca8bdf70",
+          "occurredAt": "2026-12-05T05:57:05.968Z",
+          "actorUserId": "01a244c6-eb2e-75dc-93a1-1bb5caa16962",
+          "actorName": "Dr Ayesha Khan",
+          "action": "appointments.check_in",
+          "targetType": "appointment",
+          "targetId": "01a244c7-0870-7695-a4d3-c0ebecd9b902",
+          "outcome": "success",
+          "summary": "Checked in P-1001 with token 1.",
+          "correlationId": "cor-01a244c7-0f2e-76a4-b6c6-8dad7743f3f4"
+        },
+        {
+          "id": "01a244c7-0873-74ec-915b-35648444b572",
+          "occurredAt": "2026-12-05T05:57:04.240Z",
+          "actorUserId": "01a244c6-eb2e-75dc-93a1-1bb5caa16962",
+          "actorName": "Dr Ayesha Khan",
+          "action": "appointments.create",
+          "targetType": "appointment",
+          "targetId": "01a244c7-0870-7695-a4d3-c0ebecd9b902",
+          "outcome": "success",
+          "summary": "Booked appointment for P-1001 on 2026-12-05 09:30.",
+          "correlationId": "cor-01a244c7-086e-71e6-b89b-a81689ddcf5a"
+        },
+        {
+          "id": "01a244c6-ff6c-77dc-af14-bdccffe9e111",
+          "occurredAt": "2026-12-05T05:57:01.931Z",
+          "actorUserId": "01a244c6-eb2e-75dc-93a1-1bb5caa16962",
+          "actorName": "Dr Ayesha Khan",
+          "action": "patients.alert.add",
+          "targetType": "patient",
+          "targetId": "01a244c6-f76f-77c8-b6f6-2710f519833a",
+          "outcome": "success",
+          "summary": "Added allergy alert to P-1001.",
+          "correlationId": "cor-01a244c6-ff6a-75b5-a01e-8eb16b2fc7aa"
+        },
+        {
+          "id": "01a244c6-f771-7163-af04-7a0618602bba",
+          "occurredAt": "2026-12-05T05:56:59.887Z",
+          "actorUserId": "01a244c6-eb2e-75dc-93a1-1bb5caa16962",
+          "actorName": "Dr Ayesha Khan",
+          "action": "patients.create",
+          "targetType": "patient",
+          "targetId": "01a244c6-f76f-77c8-b6f6-2710f519833a",
+          "outcome": "success",
+          "summary": "Registered patient P-1001.",
+          "correlationId": "cor-01a244c6-f76f-77c8-b6f6-270f829ae20a"
+        },
+        {
+          "id": "01a244c6-edec-7047-b64d-f3195cd3f950",
+          "occurredAt": "2026-12-05T05:56:56.750Z",
+          "actorUserId": "01a244c6-eb2e-75dc-93a1-1bb5caa16962",
+          "actorName": "Dr Ayesha Khan",
+          "action": "setup.complete",
+          "targetType": "clinic",
+          "targetId": "01a244c6-eb2e-75dc-93a1-1bb5caa16962",
+          "outcome": "success",
+          "summary": "Clinic profile and owner account created.",
+          "correlationId": "cor-01a244c6-eb2d-725e-accf-5d18faa628e1"
+        }
+      ]
+    }
+  }
+}

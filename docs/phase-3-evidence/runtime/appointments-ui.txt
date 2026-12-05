@@ -1,0 +1,65 @@
+EN
+
+EagleNest Clinic
+
+Offline-first clinic management
+
+Dashboard
+Patients
+Appointments
+Queue
+Encounters
+PHASE 3+
+Prescriptions
+PHASE 3+
+Billing
+PHASE 3+
+Reports
+PHASE 3+
+Users & roles
+Audit log
+Clinic settings
+Backup
+PHASE 3+
+Help
+PHASE 3+
+Works without internet
+D
+Dr Ayesha Khan
+Owner
+Lock now
+Sign out
+English
+اردو
+
+EAGLENEST CLINIC
+
+Appointments
+
+Book visits and manage the day list.
+
+Date
+
+Appointment booked.
+
+Book appointment
+Patient
+Select a patient
+Ayesha Bibi (P-1001)
+Doctor / staff
+Select a doctor/staff member
+Dr Ayesha Khan (Owner)
+Date
+Time
+Duration (minutes)
+Visit type
+Reason
+Book appointment
+Appointments
+1
+TIME	PATIENT	DOCTOR / STAFF	STATUS	TOKEN	ACTIONS
+09:30	Ayesha Bibi
+P-1001
+	Dr Ayesha Khan	booked	—	
+Check in
+Cancel

@@ -773,3 +773,16 @@ code,
     padding: var(--space-4);
   }
 }
+
+/* Phase 3 */
+.toolbar { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
+.search-input { flex: 1; min-width: 220px; padding: 0.7rem 0.85rem; border: 1px solid #cbd5c2; border-radius: 10px; background: #fff; font: inherit; }
+.checkbox-row { display: inline-flex; gap: 0.5rem; align-items: center; color: #3e4a42; font-size: 0.95rem; }
+.split-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.row--selected { background: #eef7f0; }
+.data-table tbody tr[tabindex] { cursor: pointer; }
+.data-table tbody tr[tabindex]:hover { background: #f6faf6; }
+.inline-form { display: flex; gap: 0.75rem; align-items: end; margin-top: 1rem; flex-wrap: wrap; }
+.notice { margin: 0 0 1rem; padding: 0.75rem 1rem; border-radius: 10px; background: #ecf7ee; color: #1f5f35; border: 1px solid #cfe6d4; }
+.block { display: block; }
+@media (max-width: 1100px) { .split-grid { grid-template-columns: 1fr; } }

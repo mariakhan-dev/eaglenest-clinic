@@ -120,3 +120,12 @@ pm test PASS 20/20, oxlint PASS.
 - Evidence + exit gate: `docs/44-phase-2-auth-and-admin.md`, `docs/phase-2-evidence/runtime/`.
 - Remaining Phase 0 items unchanged: P0-8 clean-VM matrix and D-010 named key custodian.
 - Next: Phase 3 patient registry (registration, search/dedup, profile shell) and Phase 4 appointment/queue slice.
+
+### Phase 3 vertical slice (patients / appointments / queue)
+
+- Migration `0003_patients_appointments_queue.sql` (schema 3): patients, alerts, appointments, append-only appointment_events, patient/token sequences, queue defaults.
+- Rust: patient registry + alerts/archive, appointment booking/check-in/status transitions/cancel reason/reschedule history, walk-in token allocation per doctor/day; new commands registered and permission-guarded.
+- React: Patients, Appointments, Queue pages wired to real commands; EN/UR labels; nav/routes permission-gated.
+- Gates: `cargo test --all-targets` 36 pass, fmt/clippy clean; `npm run typecheck/lint/build` pass, `npm test` 9 files/32 pass.
+- Native runtime evidence: `docs/phase-3-evidence/runtime/` (setup, dashboard, patients, appointments, queue, queue-after-walkin screenshots + `runtime-results.json` showing P-1001/P-1002, token check-in/walk-in, audit rows; `cdp-events.json` empty).
+- Next: appointment reschedule UI/patient edit, then Phase 5 encounter slice; P0-8 VM and D-010 still open.
