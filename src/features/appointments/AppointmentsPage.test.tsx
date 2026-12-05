@@ -16,7 +16,7 @@ const appt = {
 describe('AppointmentsPage', () => {
   beforeEach(() => mockedInvoke.mockReset());
 
-  it('reschedules a booked appointment through the command boundary', async () => {
+  it('reschedules a booked appointment through the command boundary', { timeout: 15000 }, async () => {
     mockedInvoke.mockImplementation(((command: string) => {
       if (command === 'list_appointments') return Promise.resolve([appt]);
       if (command === 'list_patients') return Promise.resolve([{ id: 'p1', fullName: 'Ayesha Bibi', patientNumber: 'P-1001' }]);

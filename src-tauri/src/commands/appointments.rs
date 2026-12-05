@@ -40,6 +40,20 @@ pub async fn list_appointments(
 }
 
 #[tauri::command]
+pub async fn list_appointments_range(
+    state: State<'_, AppState>,
+    from: String,
+    to: String,
+) -> Result<Vec<AppointmentDto>, CommandError> {
+    let correlation_id = new_correlation_id();
+    guard::require(&state, Some("appointments.manage"), &correlation_id)?;
+    let pool = guard::pool(&state, &correlation_id)?;
+    appointments::list_appointments_range(pool, &from, &to)
+        .await
+        .map_err(|error| CommandError::from_app(error, correlation_id, state.logger()))
+}
+
+#[tauri::command]
 pub async fn get_queue(
     state: State<'_, AppState>,
     date: Option<String>,

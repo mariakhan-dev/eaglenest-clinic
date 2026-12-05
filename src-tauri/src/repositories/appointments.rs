@@ -232,6 +232,29 @@ pub async fn has_active_for_patient(
     Ok(count > 0)
 }
 
+pub async fn list_between(
+    pool: &SqlitePool,
+    from: &str,
+    to: &str,
+) -> Result<Vec<AppointmentRow>, sqlx::Error> {
+    let rows = sqlx::query(
+        "SELECT a.id, a.patient_id, p.patient_number,
+                p.full_name AS patient_name, a.doctor_id, u.display_name AS doctor_name,
+                a.service_date, a.start_time, a.duration_minutes, a.appointment_type,
+                a.reason, a.status, a.token_number, a.fee_minor, a.checked_in_at, a.created_at
+         FROM appointments a
+         JOIN patients p ON p.id = a.patient_id
+         JOIN users u ON u.id = a.doctor_id
+         WHERE a.service_date BETWEEN ? AND ?
+         ORDER BY a.service_date, a.start_time, a.created_at",
+    )
+    .bind(from)
+    .bind(to)
+    .fetch_all(pool)
+    .await?;
+    rows.iter().map(map_appointment).collect()
+}
+
 pub async fn set_status(
     conn: &mut SqliteConnection,
     id: &str,

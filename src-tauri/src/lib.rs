@@ -220,12 +220,21 @@ pub fn run() {
             commands::patients::set_patient_archived,
             commands::appointments::list_appointment_staff,
             commands::appointments::list_appointments,
+            commands::appointments::list_appointments_range,
             commands::appointments::get_queue,
             commands::appointments::create_appointment,
             commands::appointments::create_walk_in,
             commands::appointments::check_in_appointment,
             commands::appointments::set_appointment_status,
-            commands::appointments::reschedule_appointment
+            commands::appointments::reschedule_appointment,
+            commands::followups::list_follow_ups,
+            commands::followups::create_follow_up,
+            commands::followups::set_follow_up_status,
+            commands::followups::list_closures,
+            commands::followups::add_closure,
+            commands::followups::list_leave,
+            commands::followups::add_leave,
+            commands::followups::list_reminders
         ])
         .run(tauri::generate_context!())
         .expect("error while running EagleNest Clinic");

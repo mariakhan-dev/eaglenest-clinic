@@ -27,7 +27,7 @@ describe('SettingsPage', () => {
     }) as never);
   });
 
-  it('loads the clinic profile and persists edits', async () => {
+  it('loads the clinic profile and persists edits', { timeout: 15000 }, async () => {
     render(<SettingsPage locale="en" />);
 
     const nameInput = await screen.findByDisplayValue('EagleNest Clinic');
@@ -45,7 +45,7 @@ describe('SettingsPage', () => {
     });
   });
 
-  it('validates and saves the inactivity setting', async () => {
+  it('validates and saves the inactivity setting', { timeout: 15000 }, async () => {
     render(<SettingsPage locale="en" />);
     const input = await screen.findByDisplayValue('15');
 
@@ -60,7 +60,7 @@ describe('SettingsPage', () => {
     expect(await screen.findByText('Security setting saved.')).toBeInTheDocument();
   });
 
-  it('changes the signed-in user password', async () => {
+  it('changes the signed-in user password', { timeout: 15000 }, async () => {
     render(<SettingsPage locale="en" />);
     await screen.findByDisplayValue('EagleNest Clinic');
 

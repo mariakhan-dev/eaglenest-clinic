@@ -8,7 +8,7 @@ use crate::domain::scheduling::{
     can_transition, clinic_time, clinic_today, validate_duration, validate_service_date,
     validate_start_time, validate_status,
 };
-use crate::repositories::{appointments, audit, patients, users};
+use crate::repositories::{appointments, audit, followups, patients, users};
 use serde::{Deserialize, Serialize};
 use sqlx::SqlitePool;
 
@@ -136,6 +136,29 @@ pub async fn list_appointments(
     Ok(rows.iter().map(to_dto).collect())
 }
 
+pub async fn list_appointments_range(
+    pool: &SqlitePool,
+    from: &str,
+    to: &str,
+) -> Result<Vec<AppointmentDto>, AppError> {
+    let from = from.trim();
+    let to = to.trim();
+    if let Err(message) = validate_service_date(from) {
+        return Err(AppError::validation(message).field("from", message));
+    }
+    if let Err(message) = validate_service_date(to) {
+        return Err(AppError::validation(message).field("to", message));
+    }
+    if to < from {
+        return Err(
+            AppError::validation("The end date must be on or after the start date.")
+                .field("to", "The end date must be on or after the start date."),
+        );
+    }
+    let rows = appointments::list_between(pool, from, to).await?;
+    Ok(rows.iter().map(to_dto).collect())
+}
+
 pub async fn get_queue(
     pool: &SqlitePool,
     service_date: Option<&str>,
@@ -232,6 +255,16 @@ pub async fn create_appointment(
         return Err(AppError::validation(message).field("durationMinutes", message));
     }
 
+    if followups::closure_exists(pool, &service_date).await? {
+        return Err(AppError::conflict("The clinic is closed on this date.")
+            .field("serviceDate", "The clinic is closed on this date."));
+    }
+    if followups::leave_exists(pool, &request.doctor_id, &service_date).await? {
+        return Err(AppError::conflict(
+            "The selected doctor/staff member is on leave on this date.",
+        )
+        .field("doctorId", "Doctor/staff is on leave on this date."));
+    }
     if appointments::has_active_for_patient(
         pool,
         &patient.id,
@@ -290,6 +323,24 @@ pub async fn create_appointment(
         "",
         &actor.id,
         &actor.display_name,
+        &now_text,
+    )
+    .await?;
+    // Local reminder job only; no automatic sending.
+    let due_at = format!("{}T{}:00+05:00", service_date, start_time);
+    let hint = format!(
+        "Appointment: {} ({}) {} {}",
+        patient.full_name, patient.patient_number, service_date, start_time
+    );
+    followups::insert_reminder(
+        &mut tx,
+        &new_id(),
+        "appointment",
+        &appointment_id,
+        &patient.id,
+        Some(&request.doctor_id),
+        &due_at,
+        &hint,
         &now_text,
     )
     .await?;
@@ -569,6 +620,10 @@ pub async fn set_appointment_status(
         &now_text,
     )
     .await?;
+    if matches!(status, "cancelled" | "no_show" | "completed" | "skipped") {
+        followups::cancel_reminders_for_source(&mut tx, "appointment", &appointment.id, &now_text)
+            .await?;
+    }
 
     let summary = format!(
         "Appointment for {} changed from {} to {status}.",
@@ -627,6 +682,16 @@ pub async fn reschedule_appointment(
         return Err(AppError::validation(message).field("durationMinutes", message));
     }
 
+    if followups::closure_exists(pool, &service_date).await? {
+        return Err(AppError::conflict("The clinic is closed on this date.")
+            .field("serviceDate", "The clinic is closed on this date."));
+    }
+    if followups::leave_exists(pool, &appointment.doctor_id, &service_date).await? {
+        return Err(AppError::conflict(
+            "The selected doctor/staff member is on leave on this date.",
+        )
+        .field("doctorId", "Doctor/staff is on leave on this date."));
+    }
     if appointments::has_active_for_patient(
         pool,
         &appointment.patient_id,

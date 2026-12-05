@@ -272,6 +272,36 @@ export interface RescheduleRequest {
   durationMinutes: number;
 }
 
+export interface FollowUpDto {
+  id: string;
+  patientId: string;
+  patientNumber: string;
+  patientName: string;
+  doctorId: string | null;
+  doctorName: string | null;
+  dueDate: string;
+  reason: string;
+  priority: 'normal' | 'high' | 'urgent';
+  status: 'due' | 'scheduled' | 'completed' | 'missed' | 'cancelled';
+  notes: string;
+  createdAt: string;
+}
+
+export interface CreateFollowUpRequest {
+  patientId: string;
+  doctorId: string | null;
+  dueDate: string;
+  reason: string;
+  priority: string;
+  notes: string;
+}
+
+export interface ClosureDto { id: string; closureDate: string; reason: string; }
+export interface AddClosureRequest { closureDate: string; reason: string; }
+export interface LeaveDto { id: string; doctorId: string; doctorName: string; leaveDate: string; reason: string; }
+export interface AddLeaveRequest { doctorId: string; leaveDate: string; reason: string; }
+export interface ReminderDto { id: string; sourceType: 'appointment' | 'follow_up'; patientName: string; patientNumber: string; doctorName: string | null; dueAt: string; status: string; messageHint: string; }
+
 export const PERMISSIONS = {
   dashboardView: 'dashboard.view',
   usersManage: 'users.manage',

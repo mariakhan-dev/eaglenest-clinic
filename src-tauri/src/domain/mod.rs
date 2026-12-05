@@ -6,6 +6,7 @@
 
 pub mod auth;
 pub mod clock;
+pub mod followups;
 pub mod ids;
 pub mod patients;
 pub mod scheduling;

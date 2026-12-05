@@ -7,6 +7,7 @@ import { LoginPage } from '../features/auth/LoginPage';
 import { SetupWizard } from '../features/auth/SetupWizard';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { AppointmentsPage } from '../features/appointments/AppointmentsPage';
+import { FollowUpsPage } from '../features/followups/FollowUpsPage';
 import { PatientsPage } from '../features/patients/PatientsPage';
 import { QueuePage } from '../features/queue/QueuePage';
 import { SettingsPage } from '../features/settings/SettingsPage';
@@ -25,7 +26,7 @@ import { DEFAULT_LOCALE, isRtl, translate, type Locale, type TranslationKey } fr
 
 const LOCALE_STORAGE_KEY = 'eaglenest.locale';
 
-const ROUTES = ['dashboard', 'patients', 'appointments', 'queue', 'users', 'audit', 'settings'] as const;
+const ROUTES = ['dashboard', 'patients', 'appointments', 'queue', 'followups', 'users', 'audit', 'settings'] as const;
 type Route = (typeof ROUTES)[number];
 
 const ROUTE_PERMISSION: Record<Route, string> = {
@@ -33,6 +34,7 @@ const ROUTE_PERMISSION: Record<Route, string> = {
   patients: PERMISSIONS.patientsView,
   appointments: PERMISSIONS.appointmentsManage,
   queue: PERMISSIONS.queueManage,
+  followups: PERMISSIONS.appointmentsManage,
   users: PERMISSIONS.usersManage,
   audit: PERMISSIONS.auditView,
   settings: PERMISSIONS.settingsManage,
@@ -48,6 +50,7 @@ const NAV_ITEMS: NavItem[] = [
   { key: 'nav.patients', route: 'patients' },
   { key: 'nav.appointments', route: 'appointments' },
   { key: 'nav.queue', route: 'queue' },
+  { key: 'nav.followups', route: 'followups' },
   { key: 'nav.encounters' },
   { key: 'nav.prescriptions' },
   { key: 'nav.billing' },
@@ -396,6 +399,8 @@ export function App() {
                 <AppointmentsPage locale={locale} />
               ) : route === 'queue' ? (
                 <QueuePage locale={locale} />
+              ) : route === 'followups' ? (
+                <FollowUpsPage locale={locale} />
               ) : route === 'users' ? (
                 <UsersPage locale={locale} />
               ) : route === 'audit' ? (
