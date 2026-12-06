@@ -1,7 +1,6 @@
 # P0-8 — Clean Windows Installer / Signed Update: Result
 
-Status: **TECHNICAL PASS on host (2026-12-04)** — clean Windows 10/11 VM matrix
-still required before the Phase 0 exit gate can close.
+Status: **TECHNICAL PASS on host (2026-12-04)**. **Sandbox run PASS on one Windows version; Windows 10/11 matrix pending mentor decision.**\nClean Windows 10/11 VM matrix evidence is still required before the Phase 0 exit gate can close.
 
 Scope: proof workspace `proofs/p0-8-installer-updater`. No production keys, no
 patient data, no production installer.
@@ -79,6 +78,26 @@ cargo test --manifest-path proofs\p0-8-installer-updater\src-tauri\Cargo.toml
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-p0-8-update-pair.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\capture-p0-8-runtime.ps1
 ```
+
+
+## Windows Sandbox sanity run (2026-12-06, user-reported)
+
+Status: **Sandbox run PASS on one Windows version; Windows 10/11 matrix pending mentor decision.**
+
+User-reported outcome (single Windows Sandbox run; screenshots copied into repo):
+- v1.0.0 installed in Windows Sandbox.
+- Verified pre-update backup completed.
+- Signed update to v1.1.0 completed.
+- Data remained intact after update.
+- Install was blocked during an active consultation.
+
+Evidence (repo): `docs/phase-0-evidence/P0-8-windows-installer-update/sandbox-run/`
+- `sandbox-run/01-sandbox-install-v1.0.0.png`
+- `sandbox-run/02-sandbox-update-to-v1.1.0.png`
+- `sandbox-run/03-sandbox-data-intact-install-blocked.png`
+- `sandbox-run/README.md`
+
+This does **not** replace the required clean Windows 10/11 VM matrix/runbook evidence.
 
 ## Not yet proven (blocks final P0-8 PASS)
 

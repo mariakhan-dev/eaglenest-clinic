@@ -58,5 +58,5 @@ Execution tracker for Step 1/Phase 0. Source plan: `41-build-readiness-and-phase
 | Repository/platform foundation | PASS (host technical gate, 2026-12-05) | docs/phase-1-evidence/result.md |
 | Phase 2 setup/auth/RBAC/audit slice | PASS (host technical gate, 2026-12-05) | docs/44-phase-2-auth-and-admin.md |
 
-P0-8 clean-VM execution and the D-010 named custodian remain the only Phase 0
+P0-8 clean-VM/Windows 10/11 matrix evidence (mentor decision pending; Sandbox sanity PASS on one Windows version recorded) and the D-010 backup custodian naming remain the only Phase 0
 items open.

@@ -1,12 +1,12 @@
 # Deferred Items
 
 ## Open / blocked (not skipped by choice)
-- P0-8 clean Windows 10/11 VM matrix: user reported Windows Sandbox sanity check PASS (v1.0.0 install, verified backup, signed update to v1.1.0, data intact, install blocked during active consultation). Screenshots saved by user outside repo. Full clean Windows 10/11 VM evidence still not captured in repo.
+- P0-8 clean Windows 10/11 VM matrix: **Sandbox run PASS on one Windows version; Windows 10/11 matrix pending mentor decision.** User-reported Windows Sandbox sanity run (v1.0.0 install, verified backup, signed update to v1.1.0, data intact, install blocked during active consultation). Screenshots referenced in repo at `docs/phase-0-evidence/P0-8-windows-installer-update/sandbox-run/`. Full clean Windows 10/11 VM matrix/runbook evidence still pending mentor decision.
 - D-010 signing/update key custodian: Maria Khan named as custodian. Backup custodian: TBD.
 
-## Product decisions (user-confirmed)
+## Product decisions (recorded)
 - Printer model: TBD for now.
-- Prescription and invoice sample layouts: confirmed correct by user.
+- Prescription and invoice sample layouts: **Approved by user** (user confirmed layouts are correct; P0-3 mentor visual review approved 2026-12-05; explicit approval recorded 2026-12-06). If this changes, treat as pending and re-review before print rollout.
 
 ## Deferred by plan/scope
 - Phase 5 Encounter vertical slice (not started in this session).
