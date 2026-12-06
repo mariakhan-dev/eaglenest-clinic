@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Wire contracts shared with Rust commands.
  *
  * Keep these aligned with the `#[serde(rename_all = "camelCase")]` DTOs in
@@ -311,9 +311,102 @@ export const PERMISSIONS = {
   patientsCreate: 'patients.create',
   appointmentsManage: 'appointments.manage',
   queueManage: 'queue.manage',
+  encountersCreate: 'encounters.create',
+  encountersFinalize: 'encounters.finalize',
 } as const;
 
 export function hasPermission(user: SessionUser | null, permission: string): boolean {
   if (!user) return false;
   return user.isOwner || user.permissions.includes(permission);
 }
+
+export interface VitalsDto {
+  temperature: string;
+  pulse: string;
+  bp: string;
+  spo2: string;
+  weight: string;
+  height: string;
+  bmi: string;
+}
+
+export interface EncounterDto {
+  id: string;
+  patientId: string;
+  patientNumber: string;
+  patientName: string;
+  appointmentId: string | null;
+  doctorId: string | null;
+  doctorName: string | null;
+  status: 'draft' | 'finalized' | 'amended' | 'voided';
+  revision: number;
+  chiefComplaint: string;
+  history: string;
+  examination: string;
+  assessment: string;
+  diagnosis: string;
+  plan: string;
+  advice: string;
+  notes: string;
+  vitals: VitalsDto;
+  followUpDate: string | null;
+  followUpReason: string;
+  finalizedAt: string | null;
+  finalizedBy: string | null;
+  currentSnapshotId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface EncounterSnapshotDto {
+  id: string;
+  encounterId: string;
+  version: number;
+  kind: 'finalized' | 'amendment';
+  reason: string;
+  snapshot: EncounterDto;
+  createdAt: string;
+  authorName: string;
+}
+
+export interface SaveEncounterDraftRequest {
+  encounterId?: string | null;
+  patientId: string;
+  appointmentId?: string | null;
+  doctorId?: string | null;
+  expectedRevision?: number | null;
+  chiefComplaint: string;
+  history: string;
+  examination: string;
+  assessment: string;
+  diagnosis: string;
+  plan: string;
+  advice: string;
+  notes: string;
+  vitals: VitalsDto;
+  followUpDate?: string | null;
+  followUpReason: string;
+}
+
+export interface FinalizeEncounterRequest {
+  encounterId: string;
+  expectedRevision: number;
+  completeAppointment: boolean;
+}
+
+export interface AmendEncounterRequest {
+  encounterId: string;
+  reason: string;
+  chiefComplaint: string;
+  history: string;
+  examination: string;
+  assessment: string;
+  diagnosis: string;
+  plan: string;
+  advice: string;
+  notes: string;
+  vitals: VitalsDto;
+  followUpDate?: string | null;
+  followUpReason: string;
+}
+

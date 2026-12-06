@@ -239,7 +239,7 @@ async fn dashboard_uses_real_rows() {
     assert_eq!(summary.user_count, 1);
     assert_eq!(summary.owner_count, 1);
     assert_eq!(summary.audit_total, 1);
-    assert_eq!(summary.db_schema, 4);
+    assert_eq!(summary.db_schema, 5);
     assert_eq!(summary.recent_audit.len(), 1);
 }
 
@@ -574,4 +574,182 @@ async fn patient_update_changes_details_and_writes_audit() {
     assert_eq!(events.len(), 1);
     assert_eq!(events[0].action, "patients.update");
     assert_eq!(events[0].target_id.as_deref(), Some(created.id.as_str()));
+}
+
+#[tokio::test]
+async fn encounter_draft_finalize_amend_and_followup_are_audited() {
+    let (_temp, pool, owner) = seeded_pool().await;
+    let patient = patients::create_patient(
+        &pool,
+        &owner,
+        patient_request("Encounter Patient", "+92 300 7777777"),
+        "cor-patient",
+    )
+    .await
+    .unwrap();
+    let appointment = appointments::create_appointment(
+        &pool,
+        &owner,
+        appointments::CreateAppointmentRequest {
+            patient_id: patient.id.clone(),
+            doctor_id: owner.id.clone(),
+            service_date: "2030-01-10".into(),
+            start_time: "09:00".into(),
+            duration_minutes: 15,
+            appointment_type: "Consultation".into(),
+            reason: "Fever".into(),
+        },
+        "cor-appt",
+    )
+    .await
+    .unwrap();
+    let checked_in =
+        appointments::check_in_appointment(&pool, &owner, &appointment.id, "cor-checkin")
+            .await
+            .unwrap();
+    assert_eq!(checked_in.status, "waiting");
+
+    let draft = crate::application::encounters::save_encounter_draft(
+        &pool,
+        &owner,
+        crate::application::encounters::SaveEncounterDraftRequest {
+            encounter_id: None,
+            patient_id: patient.id.clone(),
+            appointment_id: Some(appointment.id.clone()),
+            doctor_id: Some(owner.id.clone()),
+            expected_revision: None,
+            chief_complaint: "Fever".into(),
+            history: "2 days".into(),
+            examination: "Warm".into(),
+            assessment: "Viral".into(),
+            diagnosis: "Viral fever".into(),
+            plan: "Rest".into(),
+            advice: "Fluids".into(),
+            notes: "".into(),
+            vitals: crate::domain::encounters::Vitals {
+                temperature: "38".into(),
+                pulse: "90".into(),
+                bp: "120/80".into(),
+                spo2: "98".into(),
+                weight: "70".into(),
+                height: "170".into(),
+                bmi: "".into(),
+            },
+            follow_up_date: Some("2030-01-17".into()),
+            follow_up_reason: "Review".into(),
+        },
+        "cor-enc-create",
+    )
+    .await
+    .unwrap();
+    assert_eq!(draft.status, "draft");
+    assert_eq!(draft.revision, 1);
+
+    let saved = crate::application::encounters::save_encounter_draft(
+        &pool,
+        &owner,
+        crate::application::encounters::SaveEncounterDraftRequest {
+            encounter_id: Some(draft.id.clone()),
+            patient_id: patient.id.clone(),
+            appointment_id: Some(appointment.id.clone()),
+            doctor_id: Some(owner.id.clone()),
+            expected_revision: Some(draft.revision),
+            chief_complaint: "Fever and cough".into(),
+            history: "2 days".into(),
+            examination: "Warm".into(),
+            assessment: "Viral".into(),
+            diagnosis: "Viral fever".into(),
+            plan: "Rest".into(),
+            advice: "Fluids".into(),
+            notes: "".into(),
+            vitals: crate::domain::encounters::Vitals {
+                temperature: "38".into(),
+                pulse: "92".into(),
+                bp: "120/80".into(),
+                spo2: "98".into(),
+                weight: "70".into(),
+                height: "170".into(),
+                bmi: "".into(),
+            },
+            follow_up_date: Some("2030-01-17".into()),
+            follow_up_reason: "Review".into(),
+        },
+        "cor-enc-save",
+    )
+    .await
+    .unwrap();
+    assert_eq!(saved.revision, 2);
+
+    let finalized = crate::application::encounters::finalize_encounter(
+        &pool,
+        &owner,
+        crate::application::encounters::FinalizeEncounterRequest {
+            encounter_id: saved.id.clone(),
+            expected_revision: saved.revision,
+            complete_appointment: true,
+        },
+        "cor-enc-final",
+    )
+    .await
+    .unwrap();
+    assert_eq!(finalized.status, "finalized");
+    assert!(finalized.current_snapshot_id.is_some());
+
+    let snapshots = crate::application::encounters::list_encounter_snapshots(&pool, &finalized.id)
+        .await
+        .unwrap();
+    assert_eq!(snapshots.len(), 1);
+    assert_eq!(snapshots[0].kind, "finalized");
+
+    let amended = crate::application::encounters::amend_encounter(
+        &pool,
+        &owner,
+        crate::application::encounters::AmendEncounterRequest {
+            encounter_id: finalized.id.clone(),
+            reason: "Corrected diagnosis".into(),
+            chief_complaint: finalized.chief_complaint.clone(),
+            history: finalized.history.clone(),
+            examination: finalized.examination.clone(),
+            assessment: finalized.assessment.clone(),
+            diagnosis: "Upper respiratory infection".into(),
+            plan: finalized.plan.clone(),
+            advice: finalized.advice.clone(),
+            notes: finalized.notes.clone(),
+            vitals: finalized.vitals.clone(),
+            follow_up_date: finalized.follow_up_date.clone(),
+            follow_up_reason: finalized.follow_up_reason.clone(),
+        },
+        "cor-enc-amend",
+    )
+    .await
+    .unwrap();
+    assert_eq!(amended.status, "amended");
+    let snapshots2 = crate::application::encounters::list_encounter_snapshots(&pool, &amended.id)
+        .await
+        .unwrap();
+    assert_eq!(snapshots2.len(), 2);
+
+    // follow-up created from finalization
+    let followups = crate::application::followups::list_follow_ups(&pool, None)
+        .await
+        .unwrap();
+    assert!(followups.iter().any(|f| f.patient_id == patient.id));
+
+    // queue completion
+    let appt = crate::repositories::appointments::find_by_id(&pool, &appointment.id)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(appt.status, "completed");
+
+    let actions: Vec<String> = crate::repositories::audit::list(&pool, None, None, 200)
+        .await
+        .unwrap()
+        .into_iter()
+        .map(|r| r.action)
+        .collect();
+    assert!(actions.iter().any(|a| a == "encounters.create"));
+    assert!(actions.iter().any(|a| a == "encounters.autosave"));
+    assert!(actions.iter().any(|a| a == "encounters.finalize"));
+    assert!(actions.iter().any(|a| a == "encounters.amend"));
 }

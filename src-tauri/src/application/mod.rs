@@ -2,6 +2,7 @@ pub mod appointments;
 pub mod audit;
 pub mod auth;
 pub mod dashboard;
+pub mod encounters;
 pub mod error;
 pub mod followups;
 pub mod health;

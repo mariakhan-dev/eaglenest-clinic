@@ -22,3 +22,10 @@
 
 ## Notes
 - No item above is marked PASS unless evidenced. Phase 4 has host technical/runtime evidence in `docs/phase-4-evidence/runtime/`.
+
+## Phase 5 (encounters / consultation) - deferred / gaps
+- Full encounter template builder/admin UI with versioned templates is not implemented (thin fixed-section + vitals slice delivered).
+- Rich patient alerts/history side panel inside encounter is minimal; diagnosis favorites/procedure catalog/structured problem list deferred.
+- Autosave conflict handling is basic error surfacing; dedicated conflict-resolution UI deferred.
+- Follow-up linkage stores source_encounter_id in schema but follow-up UI/DTO does not surface it yet.
+- Native evidence is host debug build only; clean Windows 10/11 VM + signed installer evidence still pending.

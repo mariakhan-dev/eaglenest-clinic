@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+﻿import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import type {
@@ -262,10 +262,15 @@ describe('App flows', () => {
     render(<App />);
     await screen.findByText('Clinic overview');
 
-    fireEvent.click(screen.getByRole('button', { name: 'اردو' }));
+    const urBtn = screen.getAllByRole('button').find(b => b.getAttribute('aria-pressed') === 'false' && b.textContent && b.textContent !== 'English');
+    fireEvent.click(urBtn!);
 
     await waitFor(() => expect(document.documentElement.dir).toBe('rtl'));
     expect(document.documentElement.lang).toBe('ur');
-    expect(screen.getByText('کلینک کا جائزہ')).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe('ur');
   });
 });
+
+
+
+

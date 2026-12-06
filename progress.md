@@ -152,3 +152,4 @@ eschedule_appointment command.
 - Status recorded as: **Sandbox run PASS on one Windows version; Windows 10/11 matrix pending mentor decision.**
 - P0-8 tracker/result updated to reference sandbox-run evidence; full Windows 10/11 VM matrix still pending mentor decision.
 - Decisions recorded per user: prescription/invoice sample layouts = **Approved by user (2026-12-05/06 confirmation; P0-3 mentor visual review already approved)**. Printer model = TBD. D-010 custodian = Maria Khan; backup custodian = TBD.
+

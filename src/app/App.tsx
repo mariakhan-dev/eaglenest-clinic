@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { AppErrorBoundary } from '../components/AppErrorBoundary';
 import { ErrorNotice } from '../components/ErrorNotice';
 import { AuditPage } from '../features/audit/AuditPage';
@@ -26,7 +26,7 @@ import { DEFAULT_LOCALE, isRtl, translate, type Locale, type TranslationKey } fr
 
 const LOCALE_STORAGE_KEY = 'eaglenest.locale';
 
-const ROUTES = ['dashboard', 'patients', 'appointments', 'queue', 'followups', 'users', 'audit', 'settings'] as const;
+const ROUTES = ['dashboard', 'patients', 'appointments', 'queue', 'followups', 'encounters', 'users', 'audit', 'settings'] as const;
 type Route = (typeof ROUTES)[number];
 
 const ROUTE_PERMISSION: Record<Route, string> = {
@@ -35,6 +35,7 @@ const ROUTE_PERMISSION: Record<Route, string> = {
   appointments: PERMISSIONS.appointmentsManage,
   queue: PERMISSIONS.queueManage,
   followups: PERMISSIONS.appointmentsManage,
+  encounters: PERMISSIONS.encountersCreate,
   users: PERMISSIONS.usersManage,
   audit: PERMISSIONS.auditView,
   settings: PERMISSIONS.settingsManage,
@@ -415,3 +416,4 @@ export function App() {
     </AppErrorBoundary>
   );
 }
+

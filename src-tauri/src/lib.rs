@@ -232,9 +232,18 @@ pub fn run() {
             commands::followups::set_follow_up_status,
             commands::followups::list_closures,
             commands::followups::add_closure,
+            commands::followups::delete_closure,
             commands::followups::list_leave,
             commands::followups::add_leave,
-            commands::followups::list_reminders
+            commands::followups::delete_leave,
+            commands::followups::list_reminders,
+            commands::followups::set_reminder_status,
+            commands::encounters::list_encounters,
+            commands::encounters::get_encounter,
+            commands::encounters::list_encounter_snapshots,
+            commands::encounters::save_encounter_draft,
+            commands::encounters::finalize_encounter,
+            commands::encounters::amend_encounter,
         ])
         .run(tauri::generate_context!())
         .expect("error while running EagleNest Clinic");

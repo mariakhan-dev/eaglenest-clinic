@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { ErrorNotice } from "../../components/ErrorNotice";
 import type { AddClosureRequest, AddLeaveRequest, ClosureDto, CreateFollowUpRequest, FollowUpDto, LeaveDto, PatientDto, ReminderDto, StaffDto } from "../../lib/contracts";
 import { AppCommandError } from "../../lib/errors";
@@ -201,3 +201,5 @@ export function FollowUpsPage({ locale }: Props) {
     </div>
   );
 }
+
+

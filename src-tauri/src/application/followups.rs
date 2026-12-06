@@ -317,7 +317,7 @@ pub async fn add_closure(
     })
 }
 
-pub async fn list_leave(
+pub async fn list_leaves(
     pool: &SqlitePool,
     from: &str,
     to: &str,
@@ -400,4 +400,131 @@ pub async fn list_reminders(
             message_hint: r.message_hint,
         })
         .collect())
+}
+
+pub async fn delete_closure(
+    pool: &SqlitePool,
+    actor: &SessionUser,
+    closure_id: &str,
+    correlation_id: &str,
+) -> Result<(), AppError> {
+    let now = to_storage_timestamp(SystemClock.now_utc());
+    let mut tx = pool.begin().await?;
+    let rows = sqlx::query("DELETE FROM clinic_closures WHERE id = ?")
+        .bind(closure_id)
+        .execute(&mut *tx)
+        .await?
+        .rows_affected();
+    if rows == 0 {
+        return Err(AppError::not_found("That closure no longer exists."));
+    }
+    audit::insert(
+        &mut tx,
+        &new_id(),
+        &now,
+        audit::NewAudit {
+            actor_user_id: Some(&actor.id),
+            actor_name: &actor.display_name,
+            action: "schedule.closure.delete",
+            target_type: Some("clinic_closure"),
+            target_id: Some(closure_id),
+            outcome: "success",
+            summary: "Deleted clinic closure.",
+            correlation_id: Some(correlation_id),
+        },
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(())
+}
+
+pub async fn delete_leave(
+    pool: &SqlitePool,
+    actor: &SessionUser,
+    leave_id: &str,
+    correlation_id: &str,
+) -> Result<(), AppError> {
+    let now = to_storage_timestamp(SystemClock.now_utc());
+    let mut tx = pool.begin().await?;
+    let rows = sqlx::query("DELETE FROM doctor_leave WHERE id = ?")
+        .bind(leave_id)
+        .execute(&mut *tx)
+        .await?
+        .rows_affected();
+    if rows == 0 {
+        return Err(AppError::not_found("That leave entry no longer exists."));
+    }
+    audit::insert(
+        &mut tx,
+        &new_id(),
+        &now,
+        audit::NewAudit {
+            actor_user_id: Some(&actor.id),
+            actor_name: &actor.display_name,
+            action: "schedule.leave.delete",
+            target_type: Some("doctor_leave"),
+            target_id: Some(leave_id),
+            outcome: "success",
+            summary: "Deleted doctor leave.",
+            correlation_id: Some(correlation_id),
+        },
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(())
+}
+
+pub async fn set_reminder_status(
+    pool: &SqlitePool,
+    actor: &SessionUser,
+    reminder_id: &str,
+    status: &str,
+    correlation_id: &str,
+) -> Result<ReminderDto, AppError> {
+    let status = status.trim().to_lowercase();
+    if !matches!(
+        status.as_str(),
+        "pending" | "prepared" | "cancelled" | "expired"
+    ) {
+        return Err(AppError::validation("Choose a valid reminder status.")
+            .field("status", "Choose a valid reminder status."));
+    }
+    let now = to_storage_timestamp(SystemClock.now_utc());
+    let mut tx = pool.begin().await?;
+    let rows = sqlx::query("UPDATE reminder_jobs SET status = ?, updated_at = ?, resolved_at = CASE WHEN ? IN ('prepared','cancelled','expired') THEN ? ELSE NULL END, resolved_by = CASE WHEN ? IN ('prepared','cancelled','expired') THEN ? ELSE NULL END WHERE id = ?")
+        .bind(&status).bind(&now).bind(&status).bind(&now).bind(&status).bind(&actor.id).bind(reminder_id)
+        .execute(&mut *tx).await?.rows_affected();
+    if rows == 0 {
+        return Err(AppError::not_found("That reminder no longer exists."));
+    }
+    audit::insert(
+        &mut tx,
+        &new_id(),
+        &now,
+        audit::NewAudit {
+            actor_user_id: Some(&actor.id),
+            actor_name: &actor.display_name,
+            action: "reminders.status",
+            target_type: Some("reminder_job"),
+            target_id: Some(reminder_id),
+            outcome: "success",
+            summary: &format!("Updated reminder status to {status}."),
+            correlation_id: Some(correlation_id),
+        },
+    )
+    .await?;
+    tx.commit().await?;
+    let row = sqlx::query("SELECT r.id, r.source_type, r.source_id, r.patient_id, p.full_name AS patient_name, p.patient_number, u.display_name AS doctor_name, r.due_at, r.status, r.message_hint FROM reminder_jobs r JOIN patients p ON p.id=r.patient_id LEFT JOIN users u ON u.id=r.doctor_id WHERE r.id = ?")
+        .bind(reminder_id).fetch_optional(pool).await?.ok_or_else(|| AppError::not_found("That reminder no longer exists."))?;
+    use sqlx::Row;
+    Ok(ReminderDto {
+        id: row.try_get("id")?,
+        source_type: row.try_get("source_type")?,
+        patient_name: row.try_get("patient_name")?,
+        patient_number: row.try_get("patient_number")?,
+        doctor_name: row.try_get("doctor_name")?,
+        due_at: row.try_get("due_at")?,
+        status: row.try_get("status")?,
+        message_hint: row.try_get("message_hint")?,
+    })
 }

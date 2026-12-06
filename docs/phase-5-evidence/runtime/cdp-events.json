@@ -1,0 +1,309 @@
+[
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameScheduledNavigation",
+    "params": {
+      "frameId": "5C4274E29E4CA23ED2DAC59AE35BEF51",
+      "delay": 0,
+      "reason": "scriptInitiated",
+      "url": "http://tauri.localhost/#/queue"
+    }
+  },
+  {
+    "method": "Page.frameStartedLoading",
+    "params": {
+      "frameId": "5C4274E29E4CA23ED2DAC59AE35BEF51"
+    }
+  },
+  {
+    "method": "Page.navigatedWithinDocument",
+    "params": {
+      "frameId": "5C4274E29E4CA23ED2DAC59AE35BEF51",
+      "url": "http://tauri.localhost/#/queue",
+      "navigationType": "fragment"
+    }
+  },
+  {
+    "method": "Page.frameStoppedLoading",
+    "params": {
+      "frameId": "5C4274E29E4CA23ED2DAC59AE35BEF51"
+    }
+  },
+  {
+    "method": "Page.frameClearedScheduledNavigation",
+    "params": {
+      "frameId": "5C4274E29E4CA23ED2DAC59AE35BEF51"
+    }
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameScheduledNavigation",
+    "params": {
+      "frameId": "5C4274E29E4CA23ED2DAC59AE35BEF51",
+      "delay": 0,
+      "reason": "scriptInitiated",
+      "url": "http://tauri.localhost/#/followups"
+    }
+  },
+  {
+    "method": "Page.frameStartedLoading",
+    "params": {
+      "frameId": "5C4274E29E4CA23ED2DAC59AE35BEF51"
+    }
+  },
+  {
+    "method": "Page.navigatedWithinDocument",
+    "params": {
+      "frameId": "5C4274E29E4CA23ED2DAC59AE35BEF51",
+      "url": "http://tauri.localhost/#/followups",
+      "navigationType": "fragment"
+    }
+  },
+  {
+    "method": "Page.frameStoppedLoading",
+    "params": {
+      "frameId": "5C4274E29E4CA23ED2DAC59AE35BEF51"
+    }
+  },
+  {
+    "method": "Page.frameClearedScheduledNavigation",
+    "params": {
+      "frameId": "5C4274E29E4CA23ED2DAC59AE35BEF51"
+    }
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameStartedNavigating",
+    "params": {
+      "frameId": "5C4274E29E4CA23ED2DAC59AE35BEF51",
+      "url": "http://tauri.localhost/#/followups",
+      "loaderId": "161251B8FC54C7B15CB387110DE13C31",
+      "navigationType": "reloadBypassingCache"
+    }
+  },
+  {
+    "method": "Page.frameStartedLoading",
+    "params": {
+      "frameId": "5C4274E29E4CA23ED2DAC59AE35BEF51"
+    }
+  },
+  {
+    "method": "Runtime.executionContextsCleared",
+    "params": {}
+  },
+  {
+    "method": "Page.frameNavigated",
+    "params": {
+      "frame": {
+        "id": "5C4274E29E4CA23ED2DAC59AE35BEF51",
+        "loaderId": "161251B8FC54C7B15CB387110DE13C31",
+        "url": "http://tauri.localhost/",
+        "urlFragment": "#/followups",
+        "domainAndRegistry": "tauri.localhost",
+        "securityOrigin": "http://tauri.localhost",
+        "securityOriginDetails": {
+          "isLocalhost": true
+        },
+        "mimeType": "text/html",
+        "adFrameStatus": {
+          "adFrameType": "none"
+        },
+        "secureContextType": "SecureLocalhost",
+        "crossOriginIsolatedContextType": "NotIsolated",
+        "gatedAPIFeatures": []
+      },
+      "type": "Navigation"
+    }
+  },
+  {
+    "method": "Runtime.executionContextCreated",
+    "params": {
+      "context": {
+        "id": 3,
+        "origin": "http://tauri.localhost",
+        "name": "",
+        "uniqueId": "3757232599422814607.1646269260323710765",
+        "auxData": {
+          "isDefault": true,
+          "type": "default",
+          "frameId": "5C4274E29E4CA23ED2DAC59AE35BEF51"
+        }
+      }
+    }
+  },
+  {
+    "method": "Page.domContentEventFired",
+    "params": {
+      "timestamp": 126148.601153
+    }
+  },
+  {
+    "method": "Page.loadEventFired",
+    "params": {
+      "timestamp": 126148.601338
+    }
+  },
+  {
+    "method": "Page.frameStoppedLoading",
+    "params": {
+      "frameId": "5C4274E29E4CA23ED2DAC59AE35BEF51"
+    }
+  },
+  {
+    "method": "Page.frameScheduledNavigation",
+    "params": {
+      "frameId": "5C4274E29E4CA23ED2DAC59AE35BEF51",
+      "delay": 0,
+      "reason": "scriptInitiated",
+      "url": "http://tauri.localhost/#/settings"
+    }
+  },
+  {
+    "method": "Page.frameStartedLoading",
+    "params": {
+      "frameId": "5C4274E29E4CA23ED2DAC59AE35BEF51"
+    }
+  },
+  {
+    "method": "Page.navigatedWithinDocument",
+    "params": {
+      "frameId": "5C4274E29E4CA23ED2DAC59AE35BEF51",
+      "url": "http://tauri.localhost/#/settings",
+      "navigationType": "fragment"
+    }
+  },
+  {
+    "method": "Page.frameStoppedLoading",
+    "params": {
+      "frameId": "5C4274E29E4CA23ED2DAC59AE35BEF51"
+    }
+  },
+  {
+    "method": "Page.frameClearedScheduledNavigation",
+    "params": {
+      "frameId": "5C4274E29E4CA23ED2DAC59AE35BEF51"
+    }
+  },
+  {
+    "method": "Log.entryAdded",
+    "params": {
+      "entry": {
+        "source": "recommendation",
+        "level": "verbose",
+        "text": "[DOM] Password forms should have (optionally hidden) username fields for accessibility: (More info: https://www.chromium.org/developers/design-documents/create-amazing-password-forms) %o",
+        "timestamp": 1796539257868.791,
+        "url": "http://tauri.localhost/#/settings",
+        "args": [
+          {
+            "type": "object",
+            "subtype": "node",
+            "className": "HTMLFormElement",
+            "description": "form.card",
+            "objectId": "-2253444141243418218.3.1"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  },
+  {
+    "method": "Page.frameResized",
+    "params": {}
+  }
+]

@@ -86,7 +86,7 @@ pub async fn list_leave(
     let correlation_id = new_correlation_id();
     guard::require(&state, Some("appointments.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
-    followups::list_leave(pool, &from, &to)
+    followups::list_leaves(pool, &from, &to)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
 }
@@ -113,6 +113,46 @@ pub async fn list_reminders(
     guard::require(&state, Some("appointments.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
     followups::list_reminders(pool, status.as_deref())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
+}
+
+#[tauri::command]
+pub async fn delete_closure(
+    state: State<'_, AppState>,
+    closure_id: String,
+) -> Result<(), CommandError> {
+    let correlation_id = new_correlation_id();
+    let actor = guard::require(&state, Some("settings.manage"), &correlation_id)?;
+    let pool = guard::pool(&state, &correlation_id)?;
+    followups::delete_closure(pool, &actor, &closure_id, &correlation_id)
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
+}
+
+#[tauri::command]
+pub async fn delete_leave(
+    state: State<'_, AppState>,
+    leave_id: String,
+) -> Result<(), CommandError> {
+    let correlation_id = new_correlation_id();
+    let actor = guard::require(&state, Some("settings.manage"), &correlation_id)?;
+    let pool = guard::pool(&state, &correlation_id)?;
+    followups::delete_leave(pool, &actor, &leave_id, &correlation_id)
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
+}
+
+#[tauri::command]
+pub async fn set_reminder_status(
+    state: State<'_, AppState>,
+    reminder_id: String,
+    status: String,
+) -> Result<ReminderDto, CommandError> {
+    let correlation_id = new_correlation_id();
+    let actor = guard::require(&state, Some("appointments.manage"), &correlation_id)?;
+    let pool = guard::pool(&state, &correlation_id)?;
+    followups::set_reminder_status(pool, &actor, &reminder_id, &status, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
 }

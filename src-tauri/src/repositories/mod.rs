@@ -6,6 +6,7 @@
 pub mod app_meta;
 pub mod appointments;
 pub mod audit;
+pub mod encounters;
 pub mod followups;
 pub mod patients;
 pub mod settings;
