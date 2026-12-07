@@ -9,6 +9,7 @@ pub mod clock;
 pub mod encounters;
 pub mod followups;
 pub mod ids;
+pub mod investigations;
 pub mod patients;
 pub mod prescriptions;
 pub mod scheduling;

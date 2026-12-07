@@ -161,3 +161,12 @@ pm run lint PASS (1 pre-existing warning);
 pm test PASS (33); 
 pm run build PASS.
 - Deferred: richer clinical safety rules/drug DB, copy-prior-prescription explicit review flow, PDF-engine/font-bundled fidelity hardening, full UI automation evidence for prescription record creation.
+## Phase 7 — Investigations, documents, referrals (completed 2026-12-08, pending-commit)
+- Delivered: data-driven investigation catalog/orders/results with explicit review (manual abnormal flag only, no auto-interpretation), clinical document draft/finalize/amend with snapshot+revision+reason, referrals with status updates, permissions/audit/transactions, dashboard unreviewed-results count, EN/UR UI.
+- Evidence: docs/phase-7-investigations-documents.md; Rust integration test investigation_order_result_review_and_document_finalize_are_audited.
+- Gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test --all-targets PASS (43); 
+pm run lint PASS (2 pre-existing warnings); 
+pm run typecheck PASS; 
+pm test PASS (33); 
+pm run build PASS.
+- Deferred: attachment file import/checksum workflow, document template rendering/PDF print, richer result structures/ranges, native runtime screenshot capture for this slice.

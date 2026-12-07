@@ -157,6 +157,7 @@ export interface DashboardSummary {
   ownerCount: number;
   auditTotal: number;
   auditLast24h: number;
+  unreviewedInvestigations: number;
   setupCompletedAt: string | null;
   user: SessionUser;
   recentAudit: AuditDto[];
@@ -315,6 +316,8 @@ export const PERMISSIONS = {
   encountersFinalize: 'encounters.finalize',
   prescriptionsCreate: 'prescriptions.create',
   prescriptionsFinalize: 'prescriptions.finalize',
+  investigationsManage: 'investigations.manage',
+  documentsManage: 'documents.manage',
 } as const;
 
 export function hasPermission(user: SessionUser | null, permission: string): boolean {
@@ -434,4 +437,19 @@ export interface SavePrescriptionDraftRequest { prescriptionId?: string | null; 
 export interface FinalizePrescriptionRequest { prescriptionId: string; expectedRevision: number; }
 export interface AmendPrescriptionRequest { prescriptionId: string; reason: string; diagnosisText: string; advice: string; followUpText: string; notes: string; items: PrescriptionItemInput[]; }
 export interface PrescriptionPrintDto { prescription: PrescriptionDto; clinicName: string; clinicPhone: string; clinicAddress: string; clinicRegistration: string; paperSize: string; footer: string; patientAge: number | null; patientGender: string; encounterDate: string | null; }
+
+
+export type InvestigationCatalogDto = { id:string; name:string; category:string; code:string; defaultInstruction:string; specimen:string; isActive:boolean };
+export type InvestigationItemDto = { id:string; catalogId?:string|null; itemName:string; instruction:string; status:string; sortOrder:number };
+export type InvestigationResultDto = { id:string; orderId:string; itemId?:string|null; summary:string; observedAt:string; externalFacility:string; notes:string; abnormalFlag:string; attachmentName:string; attachmentPath:string; receivedAt:string; reviewedAt?:string|null; receivedName?:string|null };
+export type InvestigationOrderDto = { id:string; patientId:string; patientName:string; patientNumber:string; encounterId?:string|null; doctorId?:string|null; status:string; clinicalIndication:string; notes:string; orderedAt:string; updatedAt:string; reviewedAt?:string|null; items:InvestigationItemDto[]; results:InvestigationResultDto[] };
+export type DocumentTemplateDto = { id:string; name:string; kind:string; body:string; isActive:boolean };
+export type ClinicalDocumentDto = { id:string; patientId:string; patientName:string; patientNumber:string; encounterId?:string|null; kind:string; title:string; body:string; status:string; revision:number; createdAt:string; updatedAt:string };
+export type ReferralDto = { id:string; patientId:string; patientName:string; patientNumber:string; encounterId?:string|null; referredTo:string; specialty:string; reason:string; urgency:string; summary:string; status:string; createdAt:string };
+
+export function hasInvestigationAccess(session: SessionStatus): boolean {
+  return hasPermission(session.user, 'investigations.manage') || hasPermission(session.user, 'documents.manage');
+}
+
+
 

@@ -87,6 +87,10 @@ export function DashboardPage({ locale }: Props) {
               </span>
               <strong className="stat__value">{state.summary.auditLast24h}</strong>
             </article>
+            <article className="stat">
+              <span className="stat__label">{translate(locale, 'dashboard.stat.unreviewedInvestigations')}</span>
+              <strong className="stat__value">{state.summary.unreviewedInvestigations}</strong>
+            </article>
           </section>
 
           <section className="card" aria-labelledby="recent-heading">

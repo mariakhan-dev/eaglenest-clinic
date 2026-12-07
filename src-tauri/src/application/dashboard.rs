@@ -5,7 +5,7 @@ use crate::application::auth::SessionUser;
 use crate::application::error::AppError;
 use crate::domain::clock::{to_storage_timestamp, Clock, SystemClock};
 use crate::infrastructure::db;
-use crate::repositories::{app_meta, audit, settings, users};
+use crate::repositories::{app_meta, audit, investigations, settings, users};
 use chrono::Duration;
 use serde::Serialize;
 use sqlx::SqlitePool;
@@ -22,6 +22,7 @@ pub struct DashboardSummary {
     pub owner_count: i64,
     pub audit_total: i64,
     pub audit_last_24h: i64,
+    pub unreviewed_investigations: i64,
     pub setup_completed_at: Option<String>,
     pub user: SessionUser,
     pub recent_audit: Vec<AuditDto>,
@@ -49,6 +50,7 @@ pub async fn summary(
         owner_count: users::count_active_owners(pool).await?,
         audit_total: audit::count(pool).await?,
         audit_last_24h: audit::count_since(pool, &since).await?,
+        unreviewed_investigations: investigations::count_unreviewed(pool).await?,
         setup_completed_at: app_meta::get(pool, app_meta::SETUP_COMPLETED_KEY).await?,
         user: user.clone(),
         recent_audit: recent

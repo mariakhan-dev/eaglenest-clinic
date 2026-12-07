@@ -35,3 +35,9 @@
 - Explicit "copy previous prescription" action with mandatory review/confirmation (not built).
 - PDF-engine/font-bundled prescription export fidelity (current: HTML preview + browser print, A4/A5 setting).
 - Automated native UI evidence script should be hardened to complete a full prescription record in captured DB (backend proven by Rust integration test).
+
+## Phase 7 (2026-12-08)
+- Investigation result attachments: metadata fields exist but no managed file import/copy/checksum verification workflow yet.
+- Clinical document template placeholders/rendering + print/PDF output not wired (draft/finalize/amend snapshots exist).
+- Rich per-test structured result fields/reference ranges/trends not implemented (manual summary only).
+- Native runtime screenshot evidence for Phase 7 slice not captured in this pass (backend/integration test covers flow).

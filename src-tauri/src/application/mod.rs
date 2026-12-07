@@ -6,6 +6,7 @@ pub mod encounters;
 pub mod error;
 pub mod followups;
 pub mod health;
+pub mod investigations;
 pub mod patients;
 pub mod prescriptions;
 pub mod settings;

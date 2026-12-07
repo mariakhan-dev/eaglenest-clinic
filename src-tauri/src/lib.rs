@@ -255,6 +255,21 @@ pub fn run() {
             commands::prescriptions::amend_prescription,
             commands::prescriptions::list_prescription_snapshots,
             commands::prescriptions::get_prescription_print,
+            commands::investigations::list_investigation_catalog,
+            commands::investigations::upsert_investigation_catalog,
+            commands::investigations::list_investigation_orders,
+            commands::investigations::create_investigation_order,
+            commands::investigations::add_investigation_result,
+            commands::investigations::review_investigation_order,
+            commands::investigations::list_document_templates,
+            commands::investigations::upsert_document_template,
+            commands::investigations::list_clinical_documents,
+            commands::investigations::create_clinical_document,
+            commands::investigations::finalize_clinical_document,
+            commands::investigations::amend_clinical_document,
+            commands::investigations::list_referrals,
+            commands::investigations::create_referral,
+            commands::investigations::update_referral_status,
         ])
         .run(tauri::generate_context!())
         .expect("error while running EagleNest Clinic");

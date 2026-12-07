@@ -1,4 +1,4 @@
-﻿//! End-to-end use-case tests against a real migrated SQLite database.
+//! End-to-end use-case tests against a real migrated SQLite database.
 
 use crate::application::auth::{self, CompleteSetupRequest};
 use crate::application::settings::{self, UpdateClinicProfileRequest};
@@ -239,7 +239,7 @@ async fn dashboard_uses_real_rows() {
     assert_eq!(summary.user_count, 1);
     assert_eq!(summary.owner_count, 1);
     assert_eq!(summary.audit_total, 1);
-    assert_eq!(summary.db_schema, 6);
+    assert_eq!(summary.db_schema, 7);
     assert_eq!(summary.recent_audit.len(), 1);
 }
 
@@ -970,3 +970,148 @@ async fn prescription_draft_finalize_amend_and_print_snapshot() {
     assert!(!print.paper_size.is_empty());
 }
 
+#[tokio::test]
+async fn investigation_order_result_review_and_document_finalize_are_audited() {
+    let (_temp, pool, owner) = seeded_pool().await;
+    let patient = patients::create_patient(
+        &pool,
+        &owner,
+        patient_request("Nadia Result", "03002233445"),
+        "cor-inv-p",
+    )
+    .await
+    .unwrap();
+
+    let catalog = crate::application::investigations::upsert_catalog(
+        &pool,
+        &owner,
+        crate::application::investigations::CatalogItemInput {
+            id: None,
+            name: "CBC".into(),
+            category: "laboratory".into(),
+            code: "CBC".into(),
+            default_instruction: "Fasting not required".into(),
+            specimen: "Blood".into(),
+            is_active: true,
+        },
+        "cor-inv-cat",
+    )
+    .await
+    .unwrap();
+
+    let order = crate::application::investigations::create_order(
+        &pool,
+        &owner,
+        crate::application::investigations::CreateOrderRequest {
+            patient_id: patient.id.clone(),
+            encounter_id: None,
+            doctor_id: None,
+            clinical_indication: "Fever workup".into(),
+            notes: "".into(),
+            items: vec![crate::domain::investigations::InvestigationItemInput {
+                catalog_id: Some(catalog.id.clone()),
+                item_name: "CBC".into(),
+                instruction: "Morning".into(),
+            }],
+        },
+        "cor-inv-order",
+    )
+    .await
+    .unwrap();
+    assert_eq!(order.status, "ordered");
+    assert_eq!(order.items.len(), 1);
+
+    crate::application::investigations::add_result(
+        &pool,
+        &owner,
+        crate::application::investigations::AddResultRequest {
+            order_id: order.id.clone(),
+            item_id: Some(order.items[0].id.clone()),
+            summary: "Hb 12.5".into(),
+            observed_at: "2030-01-20".into(),
+            external_facility: "Lab One".into(),
+            notes: "".into(),
+            abnormal_flag: "".into(),
+            attachment_name: "".into(),
+            attachment_path: "".into(),
+            attachment_mime: "".into(),
+            attachment_size: 0,
+            attachment_sha256: "".into(),
+        },
+        "cor-inv-res",
+    )
+    .await
+    .unwrap();
+
+    let orders = crate::application::investigations::list_orders(&pool, Some(patient.id.clone()))
+        .await
+        .unwrap();
+    assert_eq!(orders[0].status, "result_received");
+    assert_eq!(orders[0].results.len(), 1);
+
+    crate::application::investigations::review_order(
+        &pool,
+        &owner,
+        crate::application::investigations::ReviewOrderRequest {
+            order_id: order.id.clone(),
+        },
+        "cor-inv-rev",
+    )
+    .await
+    .unwrap();
+    let orders = crate::application::investigations::list_orders(&pool, Some(patient.id.clone()))
+        .await
+        .unwrap();
+    assert_eq!(orders[0].status, "reviewed");
+    assert!(orders[0].reviewed_at.is_some());
+
+    let doc = crate::application::investigations::create_document(
+        &pool,
+        &owner,
+        crate::application::investigations::CreateDocumentRequest {
+            patient_id: patient.id.clone(),
+            encounter_id: None,
+            template_id: None,
+            kind: "referral".into(),
+            title: "Referral Letter".into(),
+            body: "Please review Nadia Result.".into(),
+        },
+        "cor-doc-create",
+    )
+    .await
+    .unwrap();
+    assert_eq!(doc.status, "draft");
+
+    crate::application::investigations::finalize_document(
+        &pool,
+        &owner,
+        crate::application::investigations::FinalizeDocumentRequest {
+            document_id: doc.id.clone(),
+        },
+        "cor-doc-final",
+    )
+    .await
+    .unwrap();
+    let docs = crate::application::investigations::list_documents(&pool, Some(patient.id.clone()))
+        .await
+        .unwrap();
+    assert_eq!(docs[0].status, "finalized");
+
+    crate::application::investigations::amend_document(
+        &pool,
+        &owner,
+        crate::application::investigations::AmendDocumentRequest {
+            document_id: doc.id.clone(),
+            reason: "Corrected details".into(),
+            body: "Please review Nadia Result urgently.".into(),
+        },
+        "cor-doc-amend",
+    )
+    .await
+    .unwrap();
+    let docs = crate::application::investigations::list_documents(&pool, Some(patient.id.clone()))
+        .await
+        .unwrap();
+    assert_eq!(docs[0].status, "amended");
+    assert_eq!(docs[0].revision, 2);
+}

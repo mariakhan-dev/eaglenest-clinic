@@ -13,6 +13,7 @@ import { PatientsPage } from '../features/patients/PatientsPage';
 import { QueuePage } from '../features/queue/QueuePage';
 import { SettingsPage } from '../features/settings/SettingsPage';
 import { PrescriptionsPage } from '../features/prescriptions/PrescriptionsPage';
+import { InvestigationsPage } from '../features/investigations/InvestigationsPage';
 import { UsersPage } from '../features/users/UsersPage';
 import {
   hasPermission,
@@ -28,7 +29,7 @@ import { DEFAULT_LOCALE, isRtl, translate, type Locale, type TranslationKey } fr
 
 const LOCALE_STORAGE_KEY = 'eaglenest.locale';
 
-const ROUTES = ['dashboard', 'patients', 'appointments', 'queue', 'followups', 'encounters', 'prescriptions', 'users', 'audit', 'settings'] as const;
+const ROUTES = ['dashboard', 'patients', 'appointments', 'queue', 'followups', 'encounters', 'prescriptions', 'investigations', 'users', 'audit', 'settings'] as const;
 type Route = (typeof ROUTES)[number];
 
 const ROUTE_PERMISSION: Record<Route, string> = {
@@ -39,6 +40,7 @@ const ROUTE_PERMISSION: Record<Route, string> = {
   followups: PERMISSIONS.appointmentsManage,
   encounters: PERMISSIONS.encountersCreate,
   prescriptions: PERMISSIONS.prescriptionsCreate,
+  investigations: PERMISSIONS.investigationsManage,
   users: PERMISSIONS.usersManage,
   audit: PERMISSIONS.auditView,
   settings: PERMISSIONS.settingsManage,
@@ -409,6 +411,8 @@ export function App() {
                 <EncountersPage locale={locale} />
               ) : route === 'prescriptions' ? (
                 <PrescriptionsPage locale={locale} />
+              ) : route === 'investigations' ? (
+                <InvestigationsPage locale={locale} />
               ) : route === 'users' ? (
                 <UsersPage locale={locale} />
               ) : route === 'audit' ? (
@@ -423,6 +427,12 @@ export function App() {
     </AppErrorBoundary>
   );
 }
+
+
+
+
+
+
 
 
 

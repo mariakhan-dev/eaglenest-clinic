@@ -40,6 +40,7 @@ const summary: DashboardSummary = {
   ownerCount: 1,
   auditTotal: 12,
   auditLast24h: 4,
+  unreviewedInvestigations: 0,
   setupCompletedAt: '2026-12-04T10:00:00.000Z',
   user: owner,
   recentAudit: [
