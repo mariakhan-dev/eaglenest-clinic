@@ -1,4 +1,4 @@
-//! End-to-end use-case tests against a real migrated SQLite database.
+﻿//! End-to-end use-case tests against a real migrated SQLite database.
 
 use crate::application::auth::{self, CompleteSetupRequest};
 use crate::application::settings::{self, UpdateClinicProfileRequest};
@@ -239,7 +239,7 @@ async fn dashboard_uses_real_rows() {
     assert_eq!(summary.user_count, 1);
     assert_eq!(summary.owner_count, 1);
     assert_eq!(summary.audit_total, 1);
-    assert_eq!(summary.db_schema, 5);
+    assert_eq!(summary.db_schema, 6);
     assert_eq!(summary.recent_audit.len(), 1);
 }
 
@@ -753,3 +753,220 @@ async fn encounter_draft_finalize_amend_and_followup_are_audited() {
     assert!(actions.iter().any(|a| a == "encounters.finalize"));
     assert!(actions.iter().any(|a| a == "encounters.amend"));
 }
+
+#[tokio::test]
+async fn prescription_draft_finalize_amend_and_print_snapshot() {
+    let (_temp, pool, owner) = seeded_pool().await;
+
+    let patient = patients::create_patient(
+        &pool,
+        &owner,
+        patients::CreatePatientRequest {
+            full_name: "Bilal Ahmad".into(),
+            phone: "+92 321 4445566".into(),
+            date_of_birth: "1990-01-01".into(),
+            gender: "male".into(),
+            guardian_name: "".into(),
+            address: "".into(),
+            notes: "".into(),
+        },
+        "cor-rx-patient",
+    )
+    .await
+    .unwrap();
+    patients::add_patient_alert(
+        &pool,
+        &owner,
+        &patient.id,
+        patients::AddAlertRequest {
+            kind: "allergy".into(),
+            text: "amoxicillin".into(),
+        },
+        "cor-rx-alert",
+    )
+    .await
+    .unwrap();
+
+    let appt = appointments::create_appointment(
+        &pool,
+        &owner,
+        appointments::CreateAppointmentRequest {
+            patient_id: patient.id.clone(),
+            doctor_id: owner.id.clone(),
+            service_date: "2030-01-20".into(),
+            start_time: "09:00".into(),
+            duration_minutes: 15,
+            appointment_type: "consultation".into(),
+            reason: "Rx".into(),
+        },
+        "cor-rx-appt",
+    )
+    .await
+    .unwrap();
+
+    let enc = crate::application::encounters::save_encounter_draft(
+        &pool,
+        &owner,
+        crate::application::encounters::SaveEncounterDraftRequest {
+            encounter_id: None,
+            expected_revision: None,
+            patient_id: patient.id.clone(),
+            appointment_id: Some(appt.id.clone()),
+            doctor_id: Some(owner.id.clone()),
+            chief_complaint: "Cough".into(),
+            history: "".into(),
+            examination: "".into(),
+            assessment: "".into(),
+            diagnosis: "URI".into(),
+            plan: "".into(),
+            advice: "".into(),
+            notes: "".into(),
+            vitals: crate::domain::encounters::Vitals {
+                temperature: "".into(),
+                pulse: "".into(),
+                bp: "".into(),
+                spo2: "".into(),
+                weight: "".into(),
+                height: "".into(),
+                bmi: "".into(),
+            },
+            follow_up_date: None,
+            follow_up_reason: "".into(),
+        },
+        "cor-rx-enc",
+    )
+    .await
+    .unwrap();
+    let enc = crate::application::encounters::finalize_encounter(
+        &pool,
+        &owner,
+        crate::application::encounters::FinalizeEncounterRequest {
+            encounter_id: enc.id.clone(),
+            expected_revision: enc.revision,
+            complete_appointment: false,
+        },
+        "cor-rx-enc-final",
+    )
+    .await
+    .unwrap();
+
+    let med = crate::application::prescriptions::upsert_medicine(
+        &pool,
+        &owner,
+        crate::application::prescriptions::MedicineInput {
+            id: None,
+            display_name: "Amoxicillin".into(),
+            generic_name: "amoxicillin".into(),
+            strength: "500mg".into(),
+            form: "capsule".into(),
+            route: "oral".into(),
+            default_instructions: "After food".into(),
+            is_favorite: true,
+            is_active: true,
+            notes: "".into(),
+        },
+        "cor-rx-med",
+    )
+    .await
+    .unwrap();
+
+    let draft = crate::application::prescriptions::save_prescription_draft(
+        &pool,
+        &owner,
+        crate::application::prescriptions::SavePrescriptionDraftRequest {
+            prescription_id: None,
+            encounter_id: enc.id.clone(),
+            expected_revision: None,
+            diagnosis_text: "URI".into(),
+            advice: "Rest".into(),
+            follow_up_text: "".into(),
+            notes: "".into(),
+            items: vec![crate::application::prescriptions::PrescriptionItemInput {
+                medicine_id: Some(med.id.clone()),
+                medicine_name: "Amoxicillin".into(),
+                generic_name: "amoxicillin".into(),
+                strength: "500mg".into(),
+                form: "capsule".into(),
+                dose: "1".into(),
+                route: "oral".into(),
+                frequency: "TDS".into(),
+                duration: "5 days".into(),
+                quantity: "15".into(),
+                timing: "after food".into(),
+                instructions: "Complete course".into(),
+            }],
+        },
+        "cor-rx-save",
+    )
+    .await
+    .unwrap();
+    assert_eq!(draft.status, "draft");
+    assert!(!draft.warnings.is_empty());
+
+    let finalized = crate::application::prescriptions::finalize_prescription(
+        &pool,
+        &owner,
+        crate::application::prescriptions::FinalizePrescriptionRequest {
+            prescription_id: draft.id.clone(),
+            expected_revision: draft.revision,
+        },
+        "cor-rx-final",
+    )
+    .await
+    .unwrap();
+    assert_eq!(finalized.status, "finalized");
+    assert!(finalized
+        .prescription_no
+        .as_ref()
+        .unwrap()
+        .starts_with("RX-"));
+    assert!(finalized.current_snapshot_id.is_some());
+
+    let snaps =
+        crate::application::prescriptions::list_prescription_snapshots(&pool, &finalized.id)
+            .await
+            .unwrap();
+    assert_eq!(snaps.len(), 1);
+
+    let amended = crate::application::prescriptions::amend_prescription(
+        &pool,
+        &owner,
+        crate::application::prescriptions::AmendPrescriptionRequest {
+            prescription_id: finalized.id.clone(),
+            reason: "Dose corrected".into(),
+            diagnosis_text: "URI".into(),
+            advice: "Rest".into(),
+            follow_up_text: "".into(),
+            notes: "".into(),
+            items: vec![crate::application::prescriptions::PrescriptionItemInput {
+                medicine_id: Some(med.id.clone()),
+                medicine_name: "Amoxicillin".into(),
+                generic_name: "amoxicillin".into(),
+                strength: "500mg".into(),
+                form: "capsule".into(),
+                dose: "1".into(),
+                route: "oral".into(),
+                frequency: "BD".into(),
+                duration: "5 days".into(),
+                quantity: "10".into(),
+                timing: "after food".into(),
+                instructions: "Corrected".into(),
+            }],
+        },
+        "cor-rx-amend",
+    )
+    .await
+    .unwrap();
+    assert_eq!(amended.status, "amended");
+    let snaps2 = crate::application::prescriptions::list_prescription_snapshots(&pool, &amended.id)
+        .await
+        .unwrap();
+    assert_eq!(snaps2.len(), 2);
+
+    let print = crate::application::prescriptions::get_prescription_print(&pool, &amended.id)
+        .await
+        .unwrap();
+    assert_eq!(print.prescription.patient_name, "Bilal Ahmad");
+    assert!(!print.paper_size.is_empty());
+}
+

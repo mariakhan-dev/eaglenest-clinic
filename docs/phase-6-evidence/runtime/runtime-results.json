@@ -1,0 +1,40 @@
+{
+  "steps": [
+    {
+      "step": "setup",
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nBilling\nPHASE 3+\nReports\nPHASE 3+\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase6 Owner\nOwner\nLock now\nSign "
+    },
+    {
+      "step": "settings",
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nBilling\nPHASE 3+\nReports\nPHASE 3+\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase6 Owner\nOwner\nLock now\nSign out\nEnglish\nØ§Ø±Ø¯Ùˆ\n\nEAGLENEST CLINIC\n\nClinic settings\n\nUpdate clinic identity, session security, and your own password.\n\nClinic profile\n\nClinic profile saved.\n\nClinic name\nPhone\nAddress\nRegistration / licence text\nSave clinic profile\nSession security\nLock after inactivity (minutes)\n\nBetween 1 and 120 minutes. The screen locks automatically.\n\nSave security setting\nPrescription print settings\nPaper size\nA5\nA4\nFooter text\nSave\nMedicine catalog\n\nData-driven medicines used by prescriptions (no hard-coded clinic list).\n\nMedicine saved.\n\nDisplay name\nGeneric name\nStrength\nForm\nRoute\nDefault instructions\nFavorite\nActive\nAdd medicine\nAmoxicillin 500mg capsuleactive\nYour password\nCurrent password\nNew password\n\nAt least 10 characters, including letters and a digit.\n\nConfirm new password\nChange password"
+    },
+    {
+      "step": "patient",
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nBilling\nPHASE 3+\nReports\nPHASE 3+\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase6 Owner\nOwner\nLock now\nSign out\nEnglish\nØ§Ø±Ø¯Ùˆ\n\nEAGLENEST CLINIC\n\nPatients\n\nRegister patients, search the registry, and record key alerts.\n\nRegister patient\nPatients\n0\nSearch\nShow archived\n\nNo patients found.\n\nPatient details\n\nOpen a patient to see details."
+    },
+    {
+      "step": "appointment",
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nBilling\nPHASE 3+\nReports\nPHASE 3+\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase6 Owner\nOwner\nLock now\nSign out\nEnglish\nØ§Ø±Ø¯Ùˆ\n\nEAGLENEST CLINIC\n\nAppointments\n\nBook visits and manage the day list.\n\nDate\nDay\nWeek\nThat patient no longer exists.\ncor-01a24e70-af87-72fa-a984-3c7936c29fa3\nBook appointment\nPatie"
+    },
+    {
+      "step": "encounter",
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nBilling\nPHASE 3+\nReports\nPHASE 3+\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase6 Owner\nOwner\nLock now\nSign out\nEnglish\nØ§Ø±Ø¯Ùˆ\n\nEAGLENEST CLINIC\n\nAppointments\n\nBook visits and manage the day list.\n\nDate\nDay\nWeek\nThat patient no longer exists.\ncor-01a24e70-af87-72fa-a984-3c7936c29fa3\nBook appointment\nPatient\nSelect a patient\nDoctor / staff\nSelect a doctor/staff member\nPhase6 Owner (Owner)\nDate\nTime\nDuration (minutes)\nVisit type\nReason\nBook appointment\nAppointments\n0\n\nNo appointments for this date."
+    },
+    {
+      "step": "prescription_draft",
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nBilling\nPHASE 3+\nReports\nPHASE 3+\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase6 Owner\nOwner\nLock now\nSign out\nEnglish\nØ§Ø±Ø¯Ùˆ\n\nEAGLENEST CLINIC\n\nPrescriptions\n\nCreate a draft from a finalized encounter, review safety warnings, finalize to an immutable snapshot, and print.\n\nNew prescription\nPrescriptions\nPatient\nSelect a patient\nFinalized encounter\nSelect finalized encounter\nNo prescriptions for this selection.\nNew prescription draft\nDiagnosis\nAdvice / general instructions\nFollow-up\nNotes\nMedicines / items\nFrom catalog (optional)\nCustom / manual entry\nMedicine name\nDose\nFrequency\nDuration\nInstructions\n \nRemove\nAdd item\nSave draft"
+    },
+    {
+      "step": "prescription_finalized",
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nBilling\nPHASE 3+\nReports\nPHASE 3+\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase6 Owner\nOwner\nLock now\nSign out\nEnglish\nØ§Ø±Ø¯Ùˆ\n\nEAGLENEST CLINIC\n\nPrescriptions\n\nCreate a draft from a finalized encounter, review safety warnings, finalize to an immutable snapshot, and print.\n\nNew prescription\nPrescriptions\nPatient\nSelect a patient\nFinalized encounter\nSelect finalized encounter\nNo prescriptions for this selection.\nNew prescription draft\nDiagnosis\nAdvice / general instructions\nFollow-up\nNotes\nMedicines / items\nFrom catalog (optional)\nCustom / manual entry\nMedicine name\nDose\nFrequency\nDuration\nInstructions\n \nRemove\nAdd item\nSave draft"
+    },
+    {
+      "step": "print",
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nBilling\nPHASE 3+\nReports\nPHASE 3+\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase6 Owner\nOwner\nLock now\nSign out\nEnglish\nØ§Ø±Ø¯Ùˆ\n\nEAGLENEST CLINIC\n\nPrescriptions\n\nCreate a draft from a finalized encounter, review safety warnings, finalize to an immutable snapshot, and print.\n\nNew prescription\nPrescriptions\nPatient\nSelect a patient\nFinalized encounter\nSelect finalized encounter\nNo prescriptions for this selection.\nNew prescription draft\nDiagnosis\nAdvice / general instructions\nFollow-up\nNotes\nMedicines / items\nFrom catalog (optional)\nCustom / manual entry\nMedicine name\nDose\nFrequency\nDuration\nInstructions\n \nRemove\nAdd item\nSave draft"
+    },
+    {
+      "step": "amended",
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nBilling\nPHASE 3+\nReports\nPHASE 3+\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase6 Owner\nOwner\nLock now\nSign out\nEnglish\nØ§Ø±Ø¯Ùˆ\n\nEAGLENEST CLINIC\n\nPrescriptions\n\nCreate a draft from a finalized encounter, review safety warnings, finalize to an immutable snapshot, and print.\n\nNew prescription\nPrescriptions\nPatient\nSelect a patient\nFinalized encounter\nSelect finalized encounter\nNo prescriptions for this selection.\nNew prescription draft\nDiagnosis\nAdvice / general instructions\nFollow-up\nNotes\nMedicines / items\nFrom catalog (optional)\nCustom / manual entry\nMedicine name\nDose\nFrequency\nDuration\nInstructions\n \nRemove\nAdd item\nSave draft"
+    }
+  ]
+}

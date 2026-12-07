@@ -203,3 +203,87 @@ pub async fn update_security_settings(
 
     Ok(SecuritySettings { inactivity_minutes })
 }
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct PrescriptionSettings {
+    pub paper_size: String,
+    pub footer: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdatePrescriptionSettingsRequest {
+    pub paper_size: String,
+    pub footer: String,
+}
+
+pub async fn prescription_settings(pool: &SqlitePool) -> Result<PrescriptionSettings, AppError> {
+    let values =
+        settings::get_many(pool, &["prescription.paperSize", "prescription.footer"]).await?;
+    Ok(PrescriptionSettings {
+        paper_size: values
+            .get("prescription.paperSize")
+            .cloned()
+            .unwrap_or_else(|| "A5".into()),
+        footer: values
+            .get("prescription.footer")
+            .cloned()
+            .unwrap_or_default(),
+    })
+}
+
+pub async fn update_prescription_settings(
+    pool: &SqlitePool,
+    actor: &SessionUser,
+    request: UpdatePrescriptionSettingsRequest,
+    correlation_id: &str,
+) -> Result<PrescriptionSettings, AppError> {
+    let size = match request.paper_size.as_str() {
+        "A4" => "A4",
+        _ => "A5",
+    }
+    .to_string();
+    let footer = request.footer.trim().chars().take(300).collect::<String>();
+    let now_text = to_storage_timestamp(SystemClock.now_utc());
+    let mut tx = pool.begin().await?;
+    settings::set(
+        &mut tx,
+        "prescription.paperSize",
+        &size,
+        &now_text,
+        Some(&actor.id),
+        Some(correlation_id),
+    )
+    .await?;
+    settings::set(
+        &mut tx,
+        "prescription.footer",
+        &footer,
+        &now_text,
+        Some(&actor.id),
+        Some(correlation_id),
+    )
+    .await?;
+    audit::insert(
+        &mut tx,
+        &new_id(),
+        &now_text,
+        audit::NewAudit {
+            actor_user_id: Some(&actor.id),
+            actor_name: &actor.display_name,
+            action: "settings.prescription.update",
+            target_type: Some("settings"),
+            target_id: Some("prescription"),
+            outcome: "success",
+            summary: &format!("Updated prescription settings (paper {size})."),
+            correlation_id: Some(correlation_id),
+        },
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(PrescriptionSettings {
+        paper_size: size,
+        footer,
+    })
+}

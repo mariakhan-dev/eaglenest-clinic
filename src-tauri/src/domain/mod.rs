@@ -10,4 +10,5 @@ pub mod encounters;
 pub mod followups;
 pub mod ids;
 pub mod patients;
+pub mod prescriptions;
 pub mod scheduling;

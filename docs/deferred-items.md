@@ -29,3 +29,9 @@
 - Autosave conflict handling is basic error surfacing; dedicated conflict-resolution UI deferred.
 - Follow-up linkage stores source_encounter_id in schema but follow-up UI/DTO does not surface it yet.
 - Native evidence is host debug build only; clean Windows 10/11 VM + signed installer evidence still pending.
+
+## Phase 6 (2026-12-07)
+- Richer clinical safety rules (drug interactions, contraindications, pregnancy/lactation, dosing ranges) — requires vetted data source; current warning is allergy-text match only, doctor-reviewed, never auto-decision.
+- Explicit "copy previous prescription" action with mandatory review/confirmation (not built).
+- PDF-engine/font-bundled prescription export fidelity (current: HTML preview + browser print, A4/A5 setting).
+- Automated native UI evidence script should be hardened to complete a full prescription record in captured DB (backend proven by Rust integration test).

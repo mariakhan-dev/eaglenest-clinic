@@ -7,6 +7,7 @@ pub mod error;
 pub mod followups;
 pub mod guard;
 pub mod patients;
+pub mod prescriptions;
 pub mod settings;
 pub mod system;
 pub mod users;

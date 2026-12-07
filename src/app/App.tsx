@@ -8,9 +8,11 @@ import { SetupWizard } from '../features/auth/SetupWizard';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { AppointmentsPage } from '../features/appointments/AppointmentsPage';
 import { FollowUpsPage } from '../features/followups/FollowUpsPage';
+import { EncountersPage } from '../features/encounters/EncountersPage';
 import { PatientsPage } from '../features/patients/PatientsPage';
 import { QueuePage } from '../features/queue/QueuePage';
 import { SettingsPage } from '../features/settings/SettingsPage';
+import { PrescriptionsPage } from '../features/prescriptions/PrescriptionsPage';
 import { UsersPage } from '../features/users/UsersPage';
 import {
   hasPermission,
@@ -26,7 +28,7 @@ import { DEFAULT_LOCALE, isRtl, translate, type Locale, type TranslationKey } fr
 
 const LOCALE_STORAGE_KEY = 'eaglenest.locale';
 
-const ROUTES = ['dashboard', 'patients', 'appointments', 'queue', 'followups', 'encounters', 'users', 'audit', 'settings'] as const;
+const ROUTES = ['dashboard', 'patients', 'appointments', 'queue', 'followups', 'encounters', 'prescriptions', 'users', 'audit', 'settings'] as const;
 type Route = (typeof ROUTES)[number];
 
 const ROUTE_PERMISSION: Record<Route, string> = {
@@ -36,6 +38,7 @@ const ROUTE_PERMISSION: Record<Route, string> = {
   queue: PERMISSIONS.queueManage,
   followups: PERMISSIONS.appointmentsManage,
   encounters: PERMISSIONS.encountersCreate,
+  prescriptions: PERMISSIONS.prescriptionsCreate,
   users: PERMISSIONS.usersManage,
   audit: PERMISSIONS.auditView,
   settings: PERMISSIONS.settingsManage,
@@ -53,7 +56,7 @@ const NAV_ITEMS: NavItem[] = [
   { key: 'nav.queue', route: 'queue' },
   { key: 'nav.followups', route: 'followups' },
   { key: 'nav.encounters' },
-  { key: 'nav.prescriptions' },
+  { key: 'nav.prescriptions', route: 'prescriptions' },
   { key: 'nav.billing' },
   { key: 'nav.reports' },
   { key: 'nav.users', route: 'users' },
@@ -402,6 +405,10 @@ export function App() {
                 <QueuePage locale={locale} />
               ) : route === 'followups' ? (
                 <FollowUpsPage locale={locale} />
+              ) : route === 'encounters' ? (
+                <EncountersPage locale={locale} />
+              ) : route === 'prescriptions' ? (
+                <PrescriptionsPage locale={locale} />
               ) : route === 'users' ? (
                 <UsersPage locale={locale} />
               ) : route === 'audit' ? (
@@ -416,4 +423,9 @@ export function App() {
     </AppErrorBoundary>
   );
 }
+
+
+
+
+
 

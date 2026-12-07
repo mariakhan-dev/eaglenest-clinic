@@ -211,6 +211,8 @@ pub fn run() {
             commands::settings::update_clinic_profile,
             commands::settings::get_security_settings,
             commands::settings::update_security_settings,
+            commands::settings::get_prescription_settings,
+            commands::settings::update_prescription_settings,
             commands::dashboard::dashboard_summary,
             commands::patients::list_patients,
             commands::patients::get_patient,
@@ -244,6 +246,15 @@ pub fn run() {
             commands::encounters::save_encounter_draft,
             commands::encounters::finalize_encounter,
             commands::encounters::amend_encounter,
+            commands::prescriptions::list_medicines,
+            commands::prescriptions::upsert_medicine,
+            commands::prescriptions::list_prescriptions,
+            commands::prescriptions::get_prescription,
+            commands::prescriptions::save_prescription_draft,
+            commands::prescriptions::finalize_prescription,
+            commands::prescriptions::amend_prescription,
+            commands::prescriptions::list_prescription_snapshots,
+            commands::prescriptions::get_prescription_print,
         ])
         .run(tauri::generate_context!())
         .expect("error while running EagleNest Clinic");

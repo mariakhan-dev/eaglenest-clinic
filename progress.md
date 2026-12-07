@@ -153,3 +153,11 @@ eschedule_appointment command.
 - P0-8 tracker/result updated to reference sandbox-run evidence; full Windows 10/11 VM matrix still pending mentor decision.
 - Decisions recorded per user: prescription/invoice sample layouts = **Approved by user (2026-12-05/06 confirmation; P0-3 mentor visual review already approved)**. Printer model = TBD. D-010 custodian = Maria Khan; backup custodian = TBD.
 
+## Phase 6 — Prescriptions & medicine catalog (completed 2026-12-07, pending-commit)
+- Delivered: data-driven medicine catalog (Settings), prescription draft linked to finalized encounter, explicit finalize with immutable snapshot + RX number, amendment with reason/new snapshot, print/PDF-ready preview (A4/A5/footer), allergy-text safety warning shown for doctor review (no auto-decision/block), permissions/audit/transactions, EN/UR UI.
+- Evidence: docs/phase-6-prescriptions.md, docs/phase-6-evidence/runtime/*, Rust test prescription_draft_finalize_amend_and_print_snapshot.
+- Gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test --all-targets PASS (42); 
+pm run lint PASS (1 pre-existing warning); 
+pm test PASS (33); 
+pm run build PASS.
+- Deferred: richer clinical safety rules/drug DB, copy-prior-prescription explicit review flow, PDF-engine/font-bundled fidelity hardening, full UI automation evidence for prescription record creation.

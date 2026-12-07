@@ -7,6 +7,7 @@ pub mod error;
 pub mod followups;
 pub mod health;
 pub mod patients;
+pub mod prescriptions;
 pub mod settings;
 #[cfg(test)]
 mod tests;

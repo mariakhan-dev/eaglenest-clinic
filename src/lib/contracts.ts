@@ -313,6 +313,8 @@ export const PERMISSIONS = {
   queueManage: 'queue.manage',
   encountersCreate: 'encounters.create',
   encountersFinalize: 'encounters.finalize',
+  prescriptionsCreate: 'prescriptions.create',
+  prescriptionsFinalize: 'prescriptions.finalize',
 } as const;
 
 export function hasPermission(user: SessionUser | null, permission: string): boolean {
@@ -409,4 +411,27 @@ export interface AmendEncounterRequest {
   followUpDate?: string | null;
   followUpReason: string;
 }
+
+
+export interface MedicineDto {
+  id: string; displayName: string; genericName: string; strength: string; form: string; route: string; defaultInstructions: string; isFavorite: boolean; isActive: boolean; notes: string;
+}
+export interface MedicineInput {
+  id?: string | null; displayName: string; genericName: string; strength: string; form: string; route: string; defaultInstructions: string; isFavorite: boolean; isActive: boolean; notes: string;
+}
+export interface PrescriptionItemDto {
+  id: string; medicineId: string | null; medicineName: string; genericName: string; strength: string; form: string; dose: string; route: string; frequency: string; duration: string; quantity: string; timing: string; instructions: string; sortOrder: number;
+}
+export interface PrescriptionItemInput {
+  medicineId?: string | null; medicineName: string; genericName: string; strength: string; form: string; dose: string; route: string; frequency: string; duration: string; quantity: string; timing: string; instructions: string;
+}
+export interface SafetyWarningDto { code: string; message: string; medicineName: string; alertText: string; }
+export interface PrescriptionDto {
+  id: string; encounterId: string; patientId: string; patientNumber: string; patientName: string; doctorId: string | null; doctorName: string | null; status: 'draft'|'finalized'|'amended'|'voided'; revision: number; prescriptionNo: string | null; diagnosisText: string; advice: string; followUpText: string; notes: string; items: PrescriptionItemDto[]; warnings: SafetyWarningDto[]; finalizedAt: string | null; finalizedBy: string | null; currentSnapshotId: string | null; createdAt: string; updatedAt: string;
+}
+export interface PrescriptionSnapshotDto { id: string; prescriptionId: string; version: number; kind: 'finalized'|'amendment'; reason: string; snapshot: PrescriptionDto; createdAt: string; authorName: string; }
+export interface SavePrescriptionDraftRequest { prescriptionId?: string | null; encounterId: string; expectedRevision?: number | null; diagnosisText: string; advice: string; followUpText: string; notes: string; items: PrescriptionItemInput[]; }
+export interface FinalizePrescriptionRequest { prescriptionId: string; expectedRevision: number; }
+export interface AmendPrescriptionRequest { prescriptionId: string; reason: string; diagnosisText: string; advice: string; followUpText: string; notes: string; items: PrescriptionItemInput[]; }
+export interface PrescriptionPrintDto { prescription: PrescriptionDto; clinicName: string; clinicPhone: string; clinicAddress: string; clinicRegistration: string; paperSize: string; footer: string; patientAge: number | null; patientGender: string; encounterDate: string | null; }
 
