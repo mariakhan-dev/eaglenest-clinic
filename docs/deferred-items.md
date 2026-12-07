@@ -41,3 +41,10 @@
 - Clinical document template placeholders/rendering + print/PDF output not wired (draft/finalize/amend snapshots exist).
 - Rich per-test structured result fields/reference ranges/trends not implemented (manual summary only).
 - Native runtime screenshot evidence for Phase 7 slice not captured in this pass (backend/integration test covers flow).
+
+## Phase 8 (2026-12-08)
+- Discount approval thresholds/override roles, tax profiles, doctor/date/category price schedules, and service applicability rules.
+- Posted invoice/payment refund/reversal/cancellation workflows (draft void exists; posted records immutable).
+- Printable invoice/receipt PDF and non-sensitive WhatsApp payment/dues message template.
+- Reconciliation/day-close reports, accounting ledger, and unapplied-advance ledger UI.
+- Native runtime screenshot evidence for Phase 8 slice not captured in this pass (backend/integration test covers flow).

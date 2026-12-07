@@ -239,7 +239,7 @@ async fn dashboard_uses_real_rows() {
     assert_eq!(summary.user_count, 1);
     assert_eq!(summary.owner_count, 1);
     assert_eq!(summary.audit_total, 1);
-    assert_eq!(summary.db_schema, 7);
+    assert_eq!(summary.db_schema, 8);
     assert_eq!(summary.recent_audit.len(), 1);
 }
 
@@ -1114,4 +1114,101 @@ async fn investigation_order_result_review_and_document_finalize_are_audited() {
         .unwrap();
     assert_eq!(docs[0].status, "amended");
     assert_eq!(docs[0].revision, 2);
+}
+
+#[tokio::test]
+async fn invoice_draft_post_payment_allocates_and_balances() {
+    let (_temp, pool, owner) = seeded_pool().await;
+    let patient = patients::create_patient(
+        &pool,
+        &owner,
+        patient_request("Hassan Billing", "03001112223"),
+        "cor-bill-p",
+    )
+    .await
+    .unwrap();
+
+    let svc = crate::application::billing::upsert_service(
+        &pool,
+        &owner,
+        crate::application::billing::ServiceInput {
+            id: None,
+            name: "Consultation".into(),
+            category: "consult".into(),
+            code: "CONS".into(),
+            default_price_minor: 150000,
+            is_active: true,
+        },
+        "cor-bill-svc",
+    )
+    .await
+    .unwrap();
+
+    let draft = crate::application::billing::save_invoice_draft(
+        &pool,
+        &owner,
+        crate::application::billing::SaveInvoiceDraftRequest {
+            invoice_id: None,
+            patient_id: patient.id.clone(),
+            encounter_id: None,
+            notes: "".into(),
+            discount_minor: 10000,
+            items: vec![crate::domain::billing::InvoiceItemInput {
+                service_id: Some(svc.id.clone()),
+                description: "Consultation".into(),
+                quantity: 1,
+                unit_price_minor: 150000,
+            }],
+        },
+        "cor-inv-save",
+    )
+    .await
+    .unwrap();
+    assert_eq!(draft.status, "draft");
+    assert_eq!(draft.subtotal_minor, 150000);
+    assert_eq!(draft.discount_minor, 10000);
+    assert_eq!(draft.total_minor, 140000);
+    assert_eq!(draft.due_minor, 140000);
+
+    let posted = crate::application::billing::post_invoice(
+        &pool,
+        &owner,
+        crate::application::billing::PostInvoiceRequest {
+            invoice_id: draft.id.clone(),
+        },
+        "cor-inv-post",
+    )
+    .await
+    .unwrap();
+    assert_eq!(posted.status, "posted");
+    assert!(posted.invoice_no.as_ref().unwrap().starts_with("INV-"));
+    assert_eq!(posted.due_minor, 140000);
+
+    let pay = crate::application::billing::receive_payment(
+        &pool,
+        &owner,
+        crate::application::billing::ReceivePaymentRequest {
+            patient_id: patient.id.clone(),
+            amount_minor: 100000,
+            method: "cash".into(),
+            notes: "".into(),
+            invoice_id: Some(posted.id.clone()),
+        },
+        "cor-pay",
+    )
+    .await
+    .unwrap();
+    assert!(pay.receipt_no.as_ref().unwrap().starts_with("RCP-"));
+    assert_eq!(pay.amount_minor, 100000);
+
+    let invoices = crate::application::billing::list_invoices(&pool, Some(patient.id.clone()))
+        .await
+        .unwrap();
+    assert_eq!(invoices[0].paid_minor, 100000);
+    assert_eq!(invoices[0].due_minor, 40000);
+
+    let balance = crate::application::billing::get_patient_balance(&pool, patient.id.clone())
+        .await
+        .unwrap();
+    assert_eq!(balance, 40000);
 }

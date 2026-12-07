@@ -139,8 +139,8 @@ mod tests {
         let (_temp, pool) = open_temp_db().await;
         let facts = read_health(&pool).await.unwrap();
 
-        assert_eq!(facts.schema, 7);
-        assert_eq!(facts.migrations_applied, 7);
+        assert_eq!(facts.schema, 8);
+        assert_eq!(facts.migrations_applied, 8);
         assert_eq!(facts.integrity, "ok");
         assert_eq!(facts.journal_mode.to_lowercase(), "wal");
         assert!(facts.foreign_keys);
@@ -151,7 +151,7 @@ mod tests {
                 .fetch_one(&pool)
                 .await
                 .unwrap();
-        assert_eq!(schema_value, "7");
+        assert_eq!(schema_value, "8");
     }
 
     #[tokio::test]
@@ -172,7 +172,7 @@ mod tests {
 
         let pool = initialize(&path).await.unwrap();
         let facts = read_health(&pool).await.unwrap();
-        assert_eq!(facts.migrations_applied, 7);
+        assert_eq!(facts.migrations_applied, 8);
 
         let owner: String = sqlx::query_scalar("SELECT value FROM app_meta WHERE key = 'owner'")
             .fetch_one(&pool)

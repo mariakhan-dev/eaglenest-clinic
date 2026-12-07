@@ -318,6 +318,8 @@ export const PERMISSIONS = {
   prescriptionsFinalize: 'prescriptions.finalize',
   investigationsManage: 'investigations.manage',
   documentsManage: 'documents.manage',
+  billingManage: 'billing.manage',
+  paymentsReceive: 'payments.receive',
 } as const;
 
 export function hasPermission(user: SessionUser | null, permission: string): boolean {
@@ -453,3 +455,17 @@ export function hasInvestigationAccess(session: SessionStatus): boolean {
 
 
 
+
+
+export interface ServiceDto { id: string; name: string; category: string; code: string; defaultPriceMinor: number; isActive: boolean; }
+export interface ServiceInput { id?: string | null; name: string; category: string; code: string; defaultPriceMinor: number; isActive: boolean; }
+export interface InvoiceItemInput { serviceId?: string | null; description: string; quantity: number; unitPriceMinor: number; }
+export interface InvoiceItemDto { id: string; serviceId: string | null; description: string; quantity: number; unitPriceMinor: number; lineTotalMinor: number; sortOrder: number; }
+export interface InvoiceDto { id: string; invoiceNo: string | null; patientId: string; patientName: string; patientNumber: string; encounterId: string | null; status: 'draft'|'posted'|'void'; notes: string; subtotalMinor: number; discountMinor: number; totalMinor: number; paidMinor: number; dueMinor: number; postedAt: string | null; voidReason: string; createdAt: string; updatedAt: string; items: InvoiceItemDto[]; }
+export interface SaveInvoiceDraftRequest { invoiceId?: string | null; patientId: string; encounterId?: string | null; notes: string; discountMinor: number; items: InvoiceItemInput[]; }
+export interface PostInvoiceRequest { invoiceId: string; }
+export interface VoidInvoiceDraftRequest { invoiceId: string; reason: string; }
+export interface PaymentDto { id: string; receiptNo: string | null; patientId: string; patientName: string; patientNumber: string; amountMinor: number; method: string; notes: string; receivedAt: string; status: string; voidReason: string; }
+export interface ReceivePaymentRequest { patientId: string; amountMinor: number; method: string; notes: string; invoiceId?: string | null; }
+
+export function canViewBilling(user: SessionUser | null): boolean { return hasPermission(user, PERMISSIONS.billingManage) || hasPermission(user, PERMISSIONS.paymentsReceive); }

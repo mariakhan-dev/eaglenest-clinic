@@ -270,6 +270,15 @@ pub fn run() {
             commands::investigations::list_referrals,
             commands::investigations::create_referral,
             commands::investigations::update_referral_status,
+            commands::billing::list_services,
+            commands::billing::upsert_service,
+            commands::billing::list_invoices,
+            commands::billing::save_invoice_draft,
+            commands::billing::post_invoice,
+            commands::billing::void_invoice_draft,
+            commands::billing::list_payments,
+            commands::billing::receive_payment,
+            commands::billing::get_patient_balance,
         ])
         .run(tauri::generate_context!())
         .expect("error while running EagleNest Clinic");

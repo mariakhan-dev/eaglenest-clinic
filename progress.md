@@ -170,3 +170,14 @@ pm run typecheck PASS;
 pm test PASS (33); 
 pm run build PASS.
 - Deferred: attachment file import/checksum workflow, document template rendering/PDF print, richer result structures/ranges, native runtime screenshot capture for this slice.
+
+
+## Phase 8 ? Billing, payments, dues (completed 2026-12-08, pending-commit)
+- Delivered: data-driven service catalog, invoice draft/post/void-draft, receipt+allocation (selected invoice or FIFO across posted unpaid invoices), patient balance, integer minor-unit money, permissions/audit/transactions, EN/UR UI.
+- Evidence: docs/phase-8-billing-payments.md; Rust integration test invoice_draft_post_payment_allocates_and_balances.
+- Gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test --all-targets PASS (44); 
+pm run lint PASS (2 pre-existing warnings); 
+pm run typecheck PASS; 
+pm test PASS (33); 
+pm run build PASS; cargo build PASS.
+- Deferred: discount-approval/tax/price schedules, posted refund/reversal workflows, printable receipt/invoice PDF+WhatsApp template, reconciliation/day-close/advance-ledger UI, native runtime screenshot capture for this slice.

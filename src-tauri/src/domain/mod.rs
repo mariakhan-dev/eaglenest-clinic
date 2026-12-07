@@ -5,6 +5,7 @@
 //! timestamps explicit.
 
 pub mod auth;
+pub mod billing;
 pub mod clock;
 pub mod encounters;
 pub mod followups;
