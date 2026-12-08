@@ -2,27 +2,27 @@
   "steps": [
     {
       "step": "setup",
-      "body": "Hmmm… can't reach this page\n\nlocalhost refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nRefresh\nMicrosoft Edge"
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nInvestigations & Docs\nBilling\nExpenses / Cash\nReports\nPHASE 3+\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase7 Owner\nOwner\nLock now\nSign out\nEnglish\nØ§Ø±Ø¯Ùˆ\n\nEAGLENEST CLINIC\n\nClinic overview\n\nLive totals from your local database.\n\nUSER ACCOUNTS\n1\nACTIVE ACCOUNTS\n1\nACTIVE OWNERS\n1\nAUDIT EVENTS (24H)\n1\nUNRE"
     },
     {
       "step": "patient_created",
-      "body": "Hmmm… can't reach this page\n\nlocalhost refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nRefresh\nMicrosoft Edge"
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nInvestigations & Docs\nBilling\nExpenses / Cash\nReports\nPHASE 3+\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase7 Owner\nOwner\nLock now\nSign out\nEnglish\nØ§Ø±Ø¯Ùˆ\n\nEAGLENEST CLINIC\n\nPatients\n\nRegister patients, search the registry, and record key alerts.\n\nRegister patient\nPatients\n0\nSearch\nShow archived\n\nNo pati"
     },
     {
       "step": "order_created",
-      "body": "Hmmm… can't reach this page\n\nlocalhost refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nRefresh\nMicrosoft Edge"
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nInvestigations & Docs\nBilling\nExpenses / Cash\nReports\nPHASE 3+\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase7 Owner\nOwner\nLock now\nSign out\nEnglish\nØ§Ø±Ø¯Ùˆ\n\nInvestigations & Documents\n\nOrder tests, record results/review, and issue documents/referrals (no hard-coded test list).\n\nInvestigation orders\nPatient\nSelect a patient\nTest / investigation name\nClinical indication\nSave to catalog\nCreate order\nNo orders.\nResults & review\n\nSelect an order to record/review results.\n\nInvestigation catalog\nNo catalog items yet.\nClinical documents\nDocument type\nReferral\nCertificate\nVisit summary\nInstruction\nCustom\nTitle\nBody (use {{patientName}} etc. before finalizing)\nSave draft\nNo documents.\nReferrals\nReferred to\nReason\nCreate referral\nNo referrals."
     },
     {
       "step": "result_added",
-      "body": "Hmmm… can't reach this page\n\nlocalhost refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nRefresh\nMicrosoft Edge"
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nInvestigations & Docs\nBilling\nExpenses / Cash\nReports\nPHASE 3+\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase7 Owner\nOwner\nLock now\nSign out\nEnglish\nØ§Ø±Ø¯Ùˆ\n\nInvestigations & Documents\n\nOrder tests, record results/review, and issue documents/referrals (no hard-coded test list).\n\nInvestigation orders\nPatient\nSelect a patient\nTest / investigation name\nClinical indication\nSave to catalog\nCreate order\nNo orders.\nResults & review\n\nSelect an order to record/review results.\n\nInvestigation catalog\nNo catalog items yet.\nClinical documents\nDocument type\nReferral\nCertificate\nVisit summary\nInstruction\nCustom\nTitle\nBody (use {{patientName}} etc. before finalizing)\nSave draft\nNo documents.\nReferrals\nReferred to\nReason\nCreate referral\nNo referrals."
     },
     {
       "step": "reviewed",
-      "body": "Hmmm… can't reach this page\n\nlocalhost refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nRefresh\nMicrosoft Edge"
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nInvestigations & Docs\nBilling\nExpenses / Cash\nReports\nPHASE 3+\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase7 Owner\nOwner\nLock now\nSign out\nEnglish\nØ§Ø±Ø¯Ùˆ\n\nInvestigations & Documents\n\nOrder tests, record results/review, and issue documents/referrals (no hard-coded test list).\n\nInvestigation orders\nPatient\nSelect a patient\nTest / investigation name\nClinical indication\nSave to catalog\nCreate order\nNo orders.\nResults & review\n\nSelect an order to record/review results.\n\nInvestigation catalog\nNo catalog items yet.\nClinical documents\nDocument type\nReferral\nCertificate\nVisit summary\nInstruction\nCustom\nTitle\nBody (use {{patientName}} etc. before finalizing)\nSave draft\nNo documents.\nReferrals\nReferred to\nReason\nCreate referral\nNo referrals."
     },
     {
       "step": "document_amended",
-      "body": "Hmmm… can't reach this page\n\nlocalhost refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nRefresh\nMicrosoft Edge"
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nInvestigations & Docs\nBilling\nExpenses / Cash\nReports\nPHASE 3+\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase7 Owner\nOwner\nLock now\nSign out\nEnglish\nØ§Ø±Ø¯Ùˆ\n\nInvestigations & Documents\n\nOrder tests, record results/review, and issue documents/referrals (no hard-coded test list).\n\nInvestigation orders\nPatient\nSelect a patient\nTest / investigation name\nClinical indication\nSave to catalog\nCreate order\nNo orders.\nResults & review\n\nSelect an order to record/review results.\n\nInvestigation catalog\nNo catalog items yet.\nClinical documents\nDocument type\nReferral\nCertificate\nVisit summary\nInstruction\nCustom\nTitle\nBody (use {{patientName}} etc. before finalizing)\nSave draft\nNo documents.\nReferrals\nReferred to\nReason\nCreate referral\nNo referrals."
     }
   ]
 }

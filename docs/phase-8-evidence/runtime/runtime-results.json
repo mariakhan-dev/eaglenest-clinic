@@ -2,15 +2,15 @@
   "steps": [
     {
       "step": "invoice_draft",
-      "body": "Hmmm… can't reach this page\n\nlocalhost refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nRefresh\nMicrosoft Edge"
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nInvestigations & Docs\nBilling\nExpenses / Cash\nReports\nPHASE 3+\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase8 Owner\nOwner\nLock now\nSign out\nEnglish\nØ§Ø±Ø¯Ùˆ\nService saved.\nBilling & Payments\n\nPost invoices, receive payments, and track dues locally.\n\nServices\nService name\nCategory\nCode\nPrice (PKR minor units)\nSave service\nConsultation CONS ? 150000 minor ? Active\nInvoices\nPatient\nSelect patient\nDiscount (minor)\nNotes\nAdd item\nDescription\nQty\nUnit price (minor)\nService\nâ€”\nConsultation\nAdd itemSave draft\n\nNo invoices yet.\n\nPayments\nAmount (minor)\nMethod\nCash\nBank\nCard\nOther\nAllocate to invoice (optional)\nAuto-allocate / advance\nNotes\nReceive\n\nNo payments yet."
     },
     {
       "step": "invoice_posted",
-      "body": "Hmmm… can't reach this page\n\nlocalhost refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nRefresh\nMicrosoft Edge"
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nInvestigations & Docs\nBilling\nExpenses / Cash\nReports\nPHASE 3+\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase8 Owner\nOwner\nLock now\nSign out\nEnglish\nØ§Ø±Ø¯Ùˆ\nService saved.\nBilling & Payments\n\nPost invoices, receive payments, and track dues locally.\n\nServices\nService name\nCategory\nCode\nPrice (PKR minor units)\nSave service\nConsultation CONS ? 150000 minor ? Active\nInvoices\nPatient\nSelect patient\nDiscount (minor)\nNotes\nAdd item\nDescription\nQty\nUnit price (minor)\nService\nâ€”\nConsultation\nAdd itemSave draft\n\nNo invoices yet.\n\nPayments\nAmount (minor)\nMethod\nCash\nBank\nCard\nOther\nAllocate to invoice (optional)\nAuto-allocate / advance\nNotes\nReceive\n\nNo payments yet."
     },
     {
       "step": "payment_received",
-      "body": "Hmmm… can't reach this page\n\nlocalhost refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nRefresh\nMicrosoft Edge"
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nInvestigations & Docs\nBilling\nExpenses / Cash\nReports\nPHASE 3+\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase8 Owner\nOwner\nLock now\nSign out\nEnglish\nØ§Ø±Ø¯Ùˆ\nService saved.\nBilling & Payments\n\nPost invoices, receive payments, and track dues locally.\n\nServices\nService name\nCategory\nCode\nPrice (PKR minor units)\nSave service\nConsultation CONS ? 150000 minor ? Active\nInvoices\nPatient\nSelect patient\nDiscount (minor)\nNotes\nAdd item\nDescription\nQty\nUnit price (minor)\nService\nâ€”\nConsultation\nAdd itemSave draft\n\nNo invoices yet.\n\nPayments\nAmount (minor)\nMethod\nCash\nBank\nCard\nOther\nAllocate to invoice (optional)\nAuto-allocate / advance\nNotes\nReceive\n\nNo payments yet."
     }
   ]
 }
