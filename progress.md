@@ -181,3 +181,10 @@ pm run typecheck PASS;
 pm test PASS (33); 
 pm run build PASS; cargo build PASS.
 - Deferred: discount-approval/tax/price schedules, posted refund/reversal workflows, printable receipt/invoice PDF+WhatsApp template, reconciliation/day-close/advance-ledger UI, native runtime screenshot capture for this slice.
+
+
+## Phase 9 - Expenses and cash (completed 2026-12-08)
+- Delivered: expense categories, posted expenses (void with reason), cash sessions (open/close with expected/counted/variance from opening + cash payments - cash expenses, minor units), permissions/audit/transactions, EN/UR UI.
+- Evidence: docs/phase-9-expenses-cash.md; Rust integration test expense_and_cash_session_close_with_variance; native runtime evidence (isolated DB) screenshots+JSON docs/phase-9-evidence/runtime/.
+- Gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test PASS (45); npm run lint PASS (3 pre-existing capture-script warnings); npm run typecheck PASS; npm test PASS (33); npm run build PASS; cargo build PASS.
+- Next: Phase 10 (WhatsApp reminders, manual send only, no automatic send path) after Phase 9 acceptance.

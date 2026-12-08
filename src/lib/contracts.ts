@@ -320,6 +320,8 @@ export const PERMISSIONS = {
   documentsManage: 'documents.manage',
   billingManage: 'billing.manage',
   paymentsReceive: 'payments.receive',
+  expensesManage: 'expenses.manage',
+  cashManage: 'cash.manage',
 } as const;
 
 export function hasPermission(user: SessionUser | null, permission: string): boolean {
@@ -469,3 +471,15 @@ export interface PaymentDto { id: string; receiptNo: string | null; patientId: s
 export interface ReceivePaymentRequest { patientId: string; amountMinor: number; method: string; notes: string; invoiceId?: string | null; }
 
 export function canViewBilling(user: SessionUser | null): boolean { return hasPermission(user, PERMISSIONS.billingManage) || hasPermission(user, PERMISSIONS.paymentsReceive); }
+
+
+export interface ExpenseCategoryDto { id:string; name:string; isActive:boolean; }
+export interface ExpenseCategoryInput { id?: string | null; name:string; isActive:boolean; }
+export interface ExpenseDto { id:string; categoryId:string; categoryName:string; amountMinor:number; paidAt:string; method:string; payee:string; reference:string; notes:string; status:string; voidReason:string; }
+export interface CreateExpenseRequest { categoryId:string; amountMinor:number; paidAt:string; method:string; payee:string; reference:string; notes:string; }
+export interface VoidExpenseRequest { expenseId:string; reason:string; }
+export interface CashSessionDto { id:string; openedAt:string; openingMinor:number; status:string; closedAt:string|null; countedMinor:number|null; expectedMinor:number|null; varianceMinor:number|null; notes:string; closeReason:string; }
+export interface OpenCashSessionRequest { openingMinor:number; notes:string; }
+export interface CloseCashSessionRequest { sessionId:string; countedMinor:number; closeReason:string; }
+export interface CashSummaryDto { openSession: CashSessionDto | null; postedPaymentsMinor:number; postedExpensesMinor:number; expectedCashMinor:number; }
+export function canViewExpenses(user: SessionUser | null): boolean { return hasPermission(user, PERMISSIONS.expensesManage) || hasPermission(user, PERMISSIONS.cashManage); }

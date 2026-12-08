@@ -8,6 +8,7 @@ pub mod appointments;
 pub mod audit;
 pub mod billing;
 pub mod encounters;
+pub mod expenses;
 pub mod followups;
 pub mod investigations;
 pub mod patients;

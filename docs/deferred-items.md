@@ -48,3 +48,10 @@
 - Printable invoice/receipt PDF and non-sensitive WhatsApp payment/dues message template.
 - Reconciliation/day-close reports, accounting ledger, and unapplied-advance ledger UI.
 - Native runtime screenshot evidence for Phase 8 slice not captured in this pass (backend/integration test covers flow).
+
+
+## Phase 9 (Expenses and cash)
+- Expense receipt attachments, vendors/cost centers/recurrence, draft expenses, refund/expense linkage to specific invoice beyond cash summary.
+- Cash session reopen (requires elevated permission + reason) and manual cash movement lines.
+- Financial reports (day/doctor/service/method, aging, ledger, net summary) beyond the cash-session expected/variance summary.
+- Printable/exportable reports.

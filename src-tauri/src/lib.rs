@@ -279,6 +279,14 @@ pub fn run() {
             commands::billing::list_payments,
             commands::billing::receive_payment,
             commands::billing::get_patient_balance,
+            commands::expenses::list_expense_categories,
+            commands::expenses::upsert_expense_category,
+            commands::expenses::list_expenses,
+            commands::expenses::create_expense,
+            commands::expenses::void_expense,
+            commands::expenses::open_cash_session,
+            commands::expenses::get_cash_summary,
+            commands::expenses::close_cash_session,
         ])
         .run(tauri::generate_context!())
         .expect("error while running EagleNest Clinic");

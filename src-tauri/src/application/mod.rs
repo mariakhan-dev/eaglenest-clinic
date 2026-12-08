@@ -5,6 +5,7 @@ pub mod billing;
 pub mod dashboard;
 pub mod encounters;
 pub mod error;
+pub mod expenses;
 pub mod followups;
 pub mod health;
 pub mod investigations;

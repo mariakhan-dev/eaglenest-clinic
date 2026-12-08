@@ -1,0 +1,109 @@
+import { useEffect, useState } from 'react';
+import { translate, type Locale } from '../../lib/i18n';
+import { hasPermission, PERMISSIONS, type CashSummaryDto, type ExpenseCategoryDto, type ExpenseDto, type SessionUser } from '../../lib/contracts';
+import { invokeCommand } from '../../lib/invoke';
+import { AppCommandError } from '../../lib/errors';
+import { ErrorNotice } from '../../components/ErrorNotice';
+
+type Props = { sessionUser: SessionUser; locale: Locale };
+export function ExpensesPage({ sessionUser, locale }: Props) {
+  const t = (k: any) => translate(locale, k);
+  const canManage = hasPermission(sessionUser, PERMISSIONS.expensesManage);
+  const canCash = hasPermission(sessionUser, PERMISSIONS.cashManage);
+  const [categories, setCategories] = useState<ExpenseCategoryDto[]>([]);
+  const [expenses, setExpenses] = useState<ExpenseDto[]>([]);
+  const [summary, setSummary] = useState<CashSummaryDto | null>(null);
+  const [catName, setCatName] = useState('');
+  const [categoryId, setCategoryId] = useState('');
+  const [amountMinor, setAmountMinor] = useState(0);
+  const [method, setMethod] = useState('cash');
+  const [payee, setPayee] = useState(''); const [reference, setReference] = useState(''); const [notes, setNotes] = useState('');
+  const [openingMinor, setOpeningMinor] = useState(0); const [openingNotes, setOpeningNotes] = useState('');
+  const [countedMinor, setCountedMinor] = useState(0); const [closeReason, setCloseReason] = useState('');
+  const [voidReason, setVoidReason] = useState('');
+  const [error, setError] = useState<AppCommandError | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  async function load() {
+    setError(null);
+    const [cats, exps, cash] = await Promise.all([
+      canManage ? invokeCommand<ExpenseCategoryDto[]>('list_expense_categories', { includeInactive: true }) : Promise.resolve([]),
+      canManage ? invokeCommand<ExpenseDto[]>('list_expenses', undefined) : Promise.resolve([]),
+      canCash ? invokeCommand<CashSummaryDto>('get_cash_summary', undefined) : Promise.resolve(null),
+    ]);
+    setCategories(cats); setExpenses(exps); setSummary(cash);
+    if (!categoryId && cats[0]) setCategoryId(cats[0].id);
+  }
+  useEffect(() => { void load().catch((e) => setError(AppCommandError.from(e))); }, []);
+
+  async function saveCategory() {
+    try { await invokeCommand('upsert_expense_category', { input: { name: catName, isActive: true } }); setCatName(''); setNotice(t('expenses.categorySaved')); await load(); }
+    catch (e) { setError(AppCommandError.from(e)); }
+  }
+  async function postExpense() {
+    try { await invokeCommand('create_expense', { request: { categoryId, amountMinor, paidAt: '', method, payee, reference, notes } }); setAmountMinor(0); setPayee(''); setReference(''); setNotes(''); setNotice(t('expenses.expenseSaved')); await load(); }
+    catch (e) { setError(AppCommandError.from(e)); }
+  }
+  async function voidExpense(id: string) {
+    try { await invokeCommand('void_expense', { request: { expenseId: id, reason: voidReason || 'Voided by user' } }); setVoidReason(''); setNotice(t('expenses.expenseVoided')); await load(); }
+    catch (e) { setError(AppCommandError.from(e)); }
+  }
+  async function openSession() {
+    try { await invokeCommand('open_cash_session', { request: { openingMinor, notes: openingNotes } }); setOpeningMinor(0); setOpeningNotes(''); setNotice(t('expenses.sessionOpen')); await load(); }
+    catch (e) { setError(AppCommandError.from(e)); }
+  }
+  async function closeSession() {
+    if (!summary?.openSession) return;
+    try { await invokeCommand('close_cash_session', { request: { sessionId: summary.openSession.id, countedMinor, closeReason } }); setCountedMinor(0); setCloseReason(''); setNotice(t('expenses.sessionClosed')); await load(); }
+    catch (e) { setError(AppCommandError.from(e)); }
+  }
+
+  return <div className="page-grid">
+    <section className="panel"><h2>{t('expenses.title')}</h2><p className="muted">{t('expenses.subtitle')}</p></section>
+    {error && <ErrorNotice error={error} locale={locale} onRetry={() => void load()} />}
+    {notice && <div className="notice notice--success">{notice}</div>}
+
+    {canManage && <section className="panel"><h3>{t('expenses.categories')}</h3>
+      <div className="form-grid">
+        <label>{t('expenses.categoryName')}<input value={catName} onChange={e=>setCatName(e.target.value)} /></label>
+      </div>
+      <div className="actions"><button className="button-primary" onClick={() => void saveCategory()} disabled={!catName.trim()}>{t('expenses.saveCategory')}</button></div>
+      <ul className="compact-list">{categories.map(c => <li key={c.id}><strong>{c.name}</strong> <span className="muted">{c.isActive ? t('billing.active') : t('common.inactive')}</span></li>)}</ul>
+    </section>}
+
+    {canManage && <section className="panel"><h3>{t('expenses.addExpense')}</h3>
+      <div className="form-grid">
+        <label>{t('expenses.category')}<select value={categoryId} onChange={e=>setCategoryId(e.target.value)}><option value="">{t('billing.selectPatient')}</option>{categories.filter(c=>c.isActive).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+        <label>{t('expenses.amountMinor')}<input type="number" min={1} value={amountMinor} onChange={e=>setAmountMinor(Number(e.target.value))} /></label>
+        <label>{t('expenses.method')}<select value={method} onChange={e=>setMethod(e.target.value)}><option value="cash">Cash</option><option value="bank">Bank</option><option value="card">Card</option><option value="other">Other</option></select></label>
+        <label>{t('expenses.payee')}<input value={payee} onChange={e=>setPayee(e.target.value)} /></label>
+        <label>{t('expenses.reference')}<input value={reference} onChange={e=>setReference(e.target.value)} /></label>
+        <label className="full-width">{t('expenses.notes')}<input value={notes} onChange={e=>setNotes(e.target.value)} /></label>
+      </div>
+      <div className="actions"><button className="button-primary" onClick={() => void postExpense()} disabled={!categoryId || amountMinor <= 0}>{t('expenses.postExpense')}</button></div>
+      <h4>{t('expenses.list')}</h4>
+      {expenses.length === 0 ? <p className="muted">{t('expenses.noExpenses')}</p> : <ul className="compact-list">{expenses.map(ex => <li key={ex.id}>
+        <strong>{ex.categoryName}</strong> ? {ex.amountMinor} minor ? {ex.method} ? {ex.status} ? {ex.payee}
+        {ex.status === 'posted' && <div className="actions"><input placeholder={t('expenses.voidReason')} value={voidReason} onChange={e=>setVoidReason(e.target.value)} /><button className="button-danger" onClick={()=>void voidExpense(ex.id)}>{t('expenses.void')}</button></div>}
+      </li>)}</ul>}
+    </section>}
+
+    {canCash && <section className="panel"><h3>{t('expenses.cash')}</h3>
+      {summary?.openSession ? <div>
+        <p><strong>{t('expenses.expected')}:</strong> {summary.expectedCashMinor} minor ({t('expenses.paymentsIn')}: {summary.postedPaymentsMinor}, {t('expenses.expensesOut')}: {summary.postedExpensesMinor}, opening: {summary.openSession.openingMinor})</p>
+        <div className="form-grid">
+          <label>{t('expenses.countedMinor')}<input type="number" min={0} value={countedMinor} onChange={e=>setCountedMinor(Number(e.target.value))} /></label>
+          <label className="full-width">{t('expenses.closeReason')}<input value={closeReason} onChange={e=>setCloseReason(e.target.value)} /></label>
+        </div>
+        <div className="actions"><button className="button-primary" onClick={() => void closeSession()} disabled={!closeReason.trim()}>{t('expenses.closeSession')}</button></div>
+      </div> : <div>
+        <p className="muted">{t('expenses.noOpenSession')}</p>
+        <div className="form-grid">
+          <label>{t('expenses.openingMinor')}<input type="number" min={0} value={openingMinor} onChange={e=>setOpeningMinor(Number(e.target.value))} /></label>
+          <label className="full-width">{t('expenses.notes')}<input value={openingNotes} onChange={e=>setOpeningNotes(e.target.value)} /></label>
+        </div>
+        <div className="actions"><button className="button-primary" onClick={() => void openSession()}>{t('expenses.openSession')}</button></div>
+      </div>}
+    </section>}
+  </div>;
+}

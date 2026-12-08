@@ -239,7 +239,7 @@ async fn dashboard_uses_real_rows() {
     assert_eq!(summary.user_count, 1);
     assert_eq!(summary.owner_count, 1);
     assert_eq!(summary.audit_total, 1);
-    assert_eq!(summary.db_schema, 8);
+    assert_eq!(summary.db_schema, 9);
     assert_eq!(summary.recent_audit.len(), 1);
 }
 
@@ -1211,4 +1211,143 @@ async fn invoice_draft_post_payment_allocates_and_balances() {
         .await
         .unwrap();
     assert_eq!(balance, 40000);
+}
+
+#[tokio::test]
+async fn expense_and_cash_session_close_with_variance() {
+    let (_temp, pool, owner) = seeded_pool().await;
+    let cat = crate::application::expenses::upsert_category(
+        &pool,
+        &owner,
+        crate::domain::expenses::ExpenseCategoryInput {
+            id: None,
+            name: "Utilities".into(),
+            is_active: true,
+        },
+        "cor-exp-cat",
+    )
+    .await
+    .unwrap();
+    let session = crate::application::expenses::open_cash_session(
+        &pool,
+        &owner,
+        crate::domain::expenses::OpenCashSessionRequest {
+            opening_minor: 50000,
+            notes: "day open".into(),
+        },
+        "cor-cash-open",
+    )
+    .await
+    .unwrap();
+    assert_eq!(session.status, "open");
+
+    let patient = patients::create_patient(
+        &pool,
+        &owner,
+        patient_request("Cash Patient", "03009998887"),
+        "cor-cash-p",
+    )
+    .await
+    .unwrap();
+    let svc = crate::application::billing::upsert_service(
+        &pool,
+        &owner,
+        crate::application::billing::ServiceInput {
+            id: None,
+            name: "Consult".into(),
+            category: "consult".into(),
+            code: "C".into(),
+            default_price_minor: 100000,
+            is_active: true,
+        },
+        "cor-cash-svc",
+    )
+    .await
+    .unwrap();
+    let draft = crate::application::billing::save_invoice_draft(
+        &pool,
+        &owner,
+        crate::application::billing::SaveInvoiceDraftRequest {
+            invoice_id: None,
+            patient_id: patient.id.clone(),
+            encounter_id: None,
+            notes: "".into(),
+            discount_minor: 0,
+            items: vec![crate::domain::billing::InvoiceItemInput {
+                service_id: Some(svc.id),
+                description: "Consult".into(),
+                quantity: 1,
+                unit_price_minor: 100000,
+            }],
+        },
+        "cor-cash-inv",
+    )
+    .await
+    .unwrap();
+    let posted = crate::application::billing::post_invoice(
+        &pool,
+        &owner,
+        crate::application::billing::PostInvoiceRequest {
+            invoice_id: draft.id.clone(),
+        },
+        "cor-cash-post",
+    )
+    .await
+    .unwrap();
+    crate::application::billing::receive_payment(
+        &pool,
+        &owner,
+        crate::application::billing::ReceivePaymentRequest {
+            patient_id: patient.id.clone(),
+            amount_minor: 100000,
+            method: "cash".into(),
+            notes: "".into(),
+            invoice_id: Some(posted.id),
+        },
+        "cor-cash-pay",
+    )
+    .await
+    .unwrap();
+
+    let exp = crate::application::expenses::create_expense(
+        &pool,
+        &owner,
+        crate::domain::expenses::CreateExpenseRequest {
+            category_id: cat.id.clone(),
+            amount_minor: 20000,
+            paid_at: "".into(),
+            method: "cash".into(),
+            payee: "WAPDA".into(),
+            reference: "".into(),
+            notes: "".into(),
+        },
+        "cor-exp-create",
+    )
+    .await
+    .unwrap();
+    assert_eq!(exp.status, "posted");
+
+    let summary = crate::application::expenses::get_cash_summary(&pool)
+        .await
+        .unwrap();
+    assert_eq!(summary.posted_payments_minor, 100000);
+    assert_eq!(summary.posted_expenses_minor, 20000);
+    assert_eq!(summary.expected_cash_minor, 130000); // 50000 opening + 100000 - 20000
+
+    let closed = crate::application::expenses::close_cash_session(
+        &pool,
+        &owner,
+        crate::domain::expenses::CloseCashSessionRequest {
+            session_id: session.id.clone(),
+            counted_minor: 129000,
+            close_reason: "End of day".into(),
+        },
+        "cor-cash-close",
+    )
+    .await
+    .unwrap();
+    assert_eq!(closed.status, "closed");
+    assert_eq!(closed.expected_minor, Some(130000));
+    assert_eq!(closed.counted_minor, Some(129000));
+    assert_eq!(closed.variance_minor, Some(-1000));
 }

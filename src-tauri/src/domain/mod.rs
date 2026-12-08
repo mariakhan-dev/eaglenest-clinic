@@ -8,6 +8,7 @@ pub mod auth;
 pub mod billing;
 pub mod clock;
 pub mod encounters;
+pub mod expenses;
 pub mod followups;
 pub mod ids;
 pub mod investigations;
