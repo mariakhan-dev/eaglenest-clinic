@@ -26,3 +26,10 @@ pm run build PASS; cargo build PASS.
 - Money stored as integer minor units; no float money math.
 - Posted invoices/payments are not edited/deleted by this slice; draft void requires reason.
 - All writes are local SQLite transactions with audit rows.
+
+
+## Native runtime evidence (2026-12-08)
+- Isolated DB: `docs/phase-8-evidence/runtime/data/clinic.db` (launched with `EAGLENEST_DB_PATH`).
+- Screenshots: `docs/phase-8-evidence/runtime/01-setup.png`..`06-payment-received.png`.
+- JSON: `docs/phase-8-evidence/runtime/runtime-results.json`.
+- Covered by real Tauri UI flow: setup/login, patient create, service save, invoice draft save, post invoice (INV number), receive payment (RCP number), due/balance updated (total 140000, paid 100000, due 40000).

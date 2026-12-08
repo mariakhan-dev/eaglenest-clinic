@@ -1,0 +1,28 @@
+{
+  "steps": [
+    {
+      "step": "setup",
+      "body": "Hmmm… can't reach this page\n\nlocalhost refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nRefresh\nMicrosoft Edge"
+    },
+    {
+      "step": "patient_created",
+      "body": "Hmmm… can't reach this page\n\nlocalhost refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nRefresh\nMicrosoft Edge"
+    },
+    {
+      "step": "order_created",
+      "body": "Hmmm… can't reach this page\n\nlocalhost refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nRefresh\nMicrosoft Edge"
+    },
+    {
+      "step": "result_added",
+      "body": "Hmmm… can't reach this page\n\nlocalhost refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nRefresh\nMicrosoft Edge"
+    },
+    {
+      "step": "reviewed",
+      "body": "Hmmm… can't reach this page\n\nlocalhost refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nRefresh\nMicrosoft Edge"
+    },
+    {
+      "step": "document_amended",
+      "body": "Hmmm… can't reach this page\n\nlocalhost refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nRefresh\nMicrosoft Edge"
+    }
+  ]
+}

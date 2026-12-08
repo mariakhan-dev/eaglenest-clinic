@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "step": "invoice_draft",
+      "body": "Hmmm… can't reach this page\n\nlocalhost refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nRefresh\nMicrosoft Edge"
+    },
+    {
+      "step": "invoice_posted",
+      "body": "Hmmm… can't reach this page\n\nlocalhost refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nRefresh\nMicrosoft Edge"
+    },
+    {
+      "step": "payment_received",
+      "body": "Hmmm… can't reach this page\n\nlocalhost refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nRefresh\nMicrosoft Edge"
+    }
+  ]
+}

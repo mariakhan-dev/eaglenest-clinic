@@ -29,3 +29,10 @@ pm run build PASS.
 - No automatic interpretation of results; abnormal flag is manual label only.
 - Document finalize is explicit; amendments require reason and preserve snapshot/revision history.
 - All writes are local SQLite transactions with audit rows.
+
+
+## Native runtime evidence (2026-12-08)
+- Isolated DB: `docs/phase-7-evidence/runtime/data/clinic.db` (launched with `EAGLENEST_DB_PATH`).
+- Screenshots: `docs/phase-7-evidence/runtime/01-setup.png`..`09-doc-amended.png`.
+- JSON: `docs/phase-7-evidence/runtime/runtime-results.json`.
+- Covered by real Tauri UI flow: setup/login, patient create, investigation catalog + order create, result save, mark reviewed, clinical document draft/finalize/amend. UI text confirms order status `reviewed` and document status `amended` (revision 2).
