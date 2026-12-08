@@ -15,3 +15,4 @@ pub mod settings;
 #[cfg(test)]
 mod tests;
 pub mod users;
+pub mod whatsapp;

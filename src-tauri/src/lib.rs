@@ -140,6 +140,7 @@ fn log_directory(app: &tauri::App) -> PathBuf {
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let logger = match Logger::new(log_directory(app)) {
                 Ok(logger) => logger,
@@ -287,6 +288,13 @@ pub fn run() {
             commands::expenses::open_cash_session,
             commands::expenses::get_cash_summary,
             commands::expenses::close_cash_session,
+            commands::whatsapp::list_whatsapp_templates,
+            commands::whatsapp::upsert_whatsapp_template,
+            commands::whatsapp::list_reminders_v2,
+            commands::whatsapp::prepare_reminder_message,
+            commands::whatsapp::mark_communication,
+            commands::whatsapp::list_communication_log,
+            commands::whatsapp_open::open_whatsapp_url,
         ])
         .run(tauri::generate_context!())
         .expect("error while running EagleNest Clinic");

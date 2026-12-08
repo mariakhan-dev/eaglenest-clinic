@@ -15,3 +15,4 @@ pub mod investigations;
 pub mod patients;
 pub mod prescriptions;
 pub mod scheduling;
+pub mod whatsapp;

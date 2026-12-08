@@ -4,6 +4,7 @@ import { hasPermission, PERMISSIONS, type CashSummaryDto, type ExpenseCategoryDt
 import { invokeCommand } from '../../lib/invoke';
 import { AppCommandError } from '../../lib/errors';
 import { ErrorNotice } from '../../components/ErrorNotice';
+import { formatMoneyMinor } from '../../lib/format';
 
 type Props = { sessionUser: SessionUser; locale: Locale };
 export function ExpensesPage({ sessionUser, locale }: Props) {
@@ -58,51 +59,57 @@ export function ExpensesPage({ sessionUser, locale }: Props) {
     catch (e) { setError(AppCommandError.from(e)); }
   }
 
-  return <div className="page-grid">
-    <section className="panel"><h2>{t('expenses.title')}</h2><p className="muted">{t('expenses.subtitle')}</p></section>
+  return <div className="page page--wide">
+    <header className="page__header">
+      <div>
+        <p className="eyebrow">{translate(locale, 'app.name')}</p>
+        <h1>{t('expenses.title')}</h1>
+        <p className="page__lede">{t('expenses.subtitle')}</p>
+      </div>
+    </header>
     {error && <ErrorNotice error={error} locale={locale} onRetry={() => void load()} />}
     {notice && <div className="notice notice--success">{notice}</div>}
 
-    {canManage && <section className="panel"><h3>{t('expenses.categories')}</h3>
+    {canManage && <section className="card"><h3>{t('expenses.categories')}</h3>
       <div className="form-grid">
         <label>{t('expenses.categoryName')}<input value={catName} onChange={e=>setCatName(e.target.value)} /></label>
       </div>
-      <div className="actions"><button className="button-primary" onClick={() => void saveCategory()} disabled={!catName.trim()}>{t('expenses.saveCategory')}</button></div>
+      <div className="actions"><button className="button button--primary" onClick={() => void saveCategory()} disabled={!catName.trim()}>{t('expenses.saveCategory')}</button></div>
       <ul className="compact-list">{categories.map(c => <li key={c.id}><strong>{c.name}</strong> <span className="muted">{c.isActive ? t('billing.active') : t('common.inactive')}</span></li>)}</ul>
     </section>}
 
-    {canManage && <section className="panel"><h3>{t('expenses.addExpense')}</h3>
+    {canManage && <section className="card"><h3>{t('expenses.addExpense')}</h3>
       <div className="form-grid">
-        <label>{t('expenses.category')}<select value={categoryId} onChange={e=>setCategoryId(e.target.value)}><option value="">{t('billing.selectPatient')}</option>{categories.filter(c=>c.isActive).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+        <label>{t('expenses.category')}<select value={categoryId} onChange={e=>setCategoryId(e.target.value)}><option value="">{t('common.none')}</option>{categories.filter(c=>c.isActive).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <label>{t('expenses.amountMinor')}<input type="number" min={1} value={amountMinor} onChange={e=>setAmountMinor(Number(e.target.value))} /></label>
         <label>{t('expenses.method')}<select value={method} onChange={e=>setMethod(e.target.value)}><option value="cash">Cash</option><option value="bank">Bank</option><option value="card">Card</option><option value="other">Other</option></select></label>
         <label>{t('expenses.payee')}<input value={payee} onChange={e=>setPayee(e.target.value)} /></label>
         <label>{t('expenses.reference')}<input value={reference} onChange={e=>setReference(e.target.value)} /></label>
         <label className="full-width">{t('expenses.notes')}<input value={notes} onChange={e=>setNotes(e.target.value)} /></label>
       </div>
-      <div className="actions"><button className="button-primary" onClick={() => void postExpense()} disabled={!categoryId || amountMinor <= 0}>{t('expenses.postExpense')}</button></div>
+      <div className="actions"><button className="button button--primary" onClick={() => void postExpense()} disabled={!categoryId || amountMinor <= 0}>{t('expenses.postExpense')}</button></div>
       <h4>{t('expenses.list')}</h4>
       {expenses.length === 0 ? <p className="muted">{t('expenses.noExpenses')}</p> : <ul className="compact-list">{expenses.map(ex => <li key={ex.id}>
-        <strong>{ex.categoryName}</strong> ? {ex.amountMinor} minor ? {ex.method} ? {ex.status} ? {ex.payee}
-        {ex.status === 'posted' && <div className="actions"><input placeholder={t('expenses.voidReason')} value={voidReason} onChange={e=>setVoidReason(e.target.value)} /><button className="button-danger" onClick={()=>void voidExpense(ex.id)}>{t('expenses.void')}</button></div>}
+        <strong>{ex.categoryName}</strong> ? {formatMoneyMinor(ex.amountMinor)} ? {ex.method} ? {ex.status} ? {ex.payee}
+        {ex.status === 'posted' && <div className="actions"><input className="input--narrow" placeholder={t('expenses.voidReason')} value={voidReason} onChange={e=>setVoidReason(e.target.value)} /><button className="button button--danger" onClick={()=>void voidExpense(ex.id)}>{t('expenses.void')}</button></div>}
       </li>)}</ul>}
     </section>}
 
-    {canCash && <section className="panel"><h3>{t('expenses.cash')}</h3>
+    {canCash && <section className="card"><h3>{t('expenses.cash')}</h3>
       {summary?.openSession ? <div>
-        <p><strong>{t('expenses.expected')}:</strong> {summary.expectedCashMinor} minor ({t('expenses.paymentsIn')}: {summary.postedPaymentsMinor}, {t('expenses.expensesOut')}: {summary.postedExpensesMinor}, opening: {summary.openSession.openingMinor})</p>
+        <p><strong>{t('expenses.expected')}:</strong> {formatMoneyMinor(summary.expectedCashMinor)} ({t('expenses.paymentsIn')}: {formatMoneyMinor(summary.postedPaymentsMinor)}, {t('expenses.expensesOut')}: {formatMoneyMinor(summary.postedExpensesMinor)}, opening: {formatMoneyMinor(summary.openSession.openingMinor)})</p>
         <div className="form-grid">
           <label>{t('expenses.countedMinor')}<input type="number" min={0} value={countedMinor} onChange={e=>setCountedMinor(Number(e.target.value))} /></label>
           <label className="full-width">{t('expenses.closeReason')}<input value={closeReason} onChange={e=>setCloseReason(e.target.value)} /></label>
         </div>
-        <div className="actions"><button className="button-primary" onClick={() => void closeSession()} disabled={!closeReason.trim()}>{t('expenses.closeSession')}</button></div>
+        <div className="actions"><button className="button button--primary" onClick={() => void closeSession()} disabled={!closeReason.trim()}>{t('expenses.closeSession')}</button></div>
       </div> : <div>
         <p className="muted">{t('expenses.noOpenSession')}</p>
         <div className="form-grid">
           <label>{t('expenses.openingMinor')}<input type="number" min={0} value={openingMinor} onChange={e=>setOpeningMinor(Number(e.target.value))} /></label>
           <label className="full-width">{t('expenses.notes')}<input value={openingNotes} onChange={e=>setOpeningNotes(e.target.value)} /></label>
         </div>
-        <div className="actions"><button className="button-primary" onClick={() => void openSession()}>{t('expenses.openSession')}</button></div>
+        <div className="actions"><button className="button button--primary" onClick={() => void openSession()}>{t('expenses.openSession')}</button></div>
       </div>}
     </section>}
   </div>;

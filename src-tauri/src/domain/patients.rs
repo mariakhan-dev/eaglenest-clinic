@@ -139,7 +139,7 @@ mod tests {
     fn patient_validation_rejects_bad_input() {
         assert!(validate_patient_name(" ").is_err());
         assert!(validate_patient_name("A").is_err());
-        assert!(validate_patient_name("Ayesha Khan").is_ok());
+        assert!(validate_patient_name("Maria Khan").is_ok());
         assert!(validate_phone("12").is_err());
         assert!(validate_phone("+92 300 1234567").is_ok());
         assert!(validate_gender("robot").is_err());

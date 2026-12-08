@@ -13,7 +13,7 @@ fn setup_request() -> CompleteSetupRequest {
         clinic_phone: "+92 300 1234567".into(),
         clinic_address: "12 Mall Road, Lahore".into(),
         registration_text: "PMDC-12345".into(),
-        owner_name: "Dr Ayesha Khan".into(),
+        owner_name: "Dr Maria Khan".into(),
         username: "owner".into(),
         password: "Clinic2026!".into(),
         password_confirm: "Clinic2026!".into(),
@@ -239,7 +239,7 @@ async fn dashboard_uses_real_rows() {
     assert_eq!(summary.user_count, 1);
     assert_eq!(summary.owner_count, 1);
     assert_eq!(summary.audit_total, 1);
-    assert_eq!(summary.db_schema, 9);
+    assert_eq!(summary.db_schema, 10);
     assert_eq!(summary.recent_audit.len(), 1);
 }
 
@@ -274,7 +274,7 @@ async fn patient_registration_allocates_numbers_alerts_and_archive() {
     let first = patients::create_patient(
         &pool,
         &owner,
-        patient_request("Ayesha Bibi", "+92 300 1111111"),
+        patient_request("Maria Bibi", "+92 300 1111111"),
         "cor-patient-1",
     )
     .await
@@ -292,7 +292,7 @@ async fn patient_registration_allocates_numbers_alerts_and_archive() {
     .unwrap();
     assert_eq!(second.patient_number, "P-1002");
 
-    let matches = patients::list_patients(&pool, Some("Ayesha"), false, 50)
+    let matches = patients::list_patients(&pool, Some("Maria"), false, 50)
         .await
         .unwrap();
     assert_eq!(matches.len(), 1);
@@ -540,7 +540,7 @@ async fn patient_update_changes_details_and_writes_audit() {
     let created = patients::create_patient(
         &pool,
         &owner,
-        patient_request("Ayesha Bibi", "+92 300 1111111"),
+        patient_request("Maria Bibi", "+92 300 1111111"),
         "cor-create",
     )
     .await
@@ -551,7 +551,7 @@ async fn patient_update_changes_details_and_writes_audit() {
         &owner,
         &created.id,
         patients::CreatePatientRequest {
-            full_name: "Ayesha Khan".into(),
+            full_name: "Maria Khan".into(),
             phone: "+92 300 9999999".into(),
             gender: "female".into(),
             date_of_birth: "1990-04-12".into(),
@@ -564,7 +564,7 @@ async fn patient_update_changes_details_and_writes_audit() {
     .await
     .unwrap();
 
-    assert_eq!(updated.full_name, "Ayesha Khan");
+    assert_eq!(updated.full_name, "Maria Khan");
     assert_eq!(updated.phone.as_deref(), Some("+92 300 9999999"));
     assert_eq!(updated.guardian_name.as_deref(), Some("Imran Khan"));
 
@@ -1350,4 +1350,85 @@ async fn expense_and_cash_session_close_with_variance() {
     assert_eq!(closed.expected_minor, Some(130000));
     assert_eq!(closed.counted_minor, Some(129000));
     assert_eq!(closed.variance_minor, Some(-1000));
+}
+
+#[tokio::test]
+async fn whatsapp_reminder_prepare_and_manual_outcome_is_logged() {
+    let (_temp, pool, owner) = seeded_pool().await;
+    // create patient with phone
+    let patient = patients::create_patient(
+        &pool,
+        &owner,
+        patient_request("Reminder Patient", "03001234567"),
+        "cor-wa-p",
+    )
+    .await
+    .unwrap();
+    // create follow-up -> creates pending reminder
+    let _fu = crate::application::followups::create_follow_up(
+        &pool,
+        &owner,
+        crate::application::followups::CreateFollowUpRequest {
+            patient_id: patient.id.clone(),
+            doctor_id: None,
+            due_date: "2030-01-20".into(),
+            reason: "Checkup".into(),
+            priority: "normal".into(),
+            notes: "".into(),
+        },
+        "cor-wa-fu",
+    )
+    .await
+    .unwrap();
+    let reminders = crate::application::whatsapp::list_reminders(&pool, Some("pending"))
+        .await
+        .unwrap();
+    assert!(!reminders.is_empty());
+    let reminder_id = reminders[0]["id"].as_str().unwrap().to_string();
+
+    let prepared = crate::application::whatsapp::prepare_reminder_message(
+        &pool,
+        &owner,
+        crate::domain::whatsapp::PrepareReminderRequest {
+            reminder_id: reminder_id.clone(),
+            template_id: None,
+        },
+        "cor-wa-prep",
+    )
+    .await
+    .unwrap();
+    assert!(prepared.message.contains("Reminder Patient"));
+    assert!(prepared.wa_url.starts_with("https://wa.me/92"));
+    assert!(!prepared.message.contains("{{"));
+
+    // mark manually sent (explicit human outcome; no automatic send)
+    crate::application::whatsapp::mark_communication(
+        &pool,
+        &owner,
+        crate::domain::whatsapp::MarkCommunicationRequest {
+            reminder_id: Some(reminder_id.clone()),
+            patient_id: Some(patient.id.clone()),
+            template_id: prepared.template_id.clone(),
+            phone: prepared.phone.clone(),
+            rendered_message: prepared.message.clone(),
+            status: "manually_sent".into(),
+            reason: "".into(),
+        },
+        "cor-wa-mark",
+    )
+    .await
+    .unwrap();
+    let log = crate::application::whatsapp::list_communication_log(&pool)
+        .await
+        .unwrap();
+    assert!(log.iter().any(|c| c.status == "prepared"));
+    assert!(log.iter().any(|c| c.status == "manually_sent"));
+    let reminders_after = crate::application::whatsapp::list_reminders(&pool, None)
+        .await
+        .unwrap();
+    let r = reminders_after
+        .iter()
+        .find(|x| x["id"].as_str() == Some(&reminder_id))
+        .unwrap();
+    assert_eq!(r["status"].as_str(), Some("manually_sent"));
 }

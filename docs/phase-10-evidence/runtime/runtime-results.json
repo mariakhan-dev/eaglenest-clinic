@@ -1,0 +1,47 @@
+{
+  "steps": [
+    {
+      "step": "create_patient",
+      "result": "{\"ok\":true,\"value\":{\"id\":\"01a25758-cb46-7391-a696-bde67c268b18\",\"patientNumber\":\"P-1001\",\"fullName\":\"Reminder Patient\",\"phone\":\"03001234567\",\"gender\":\"male\",\"dateOfBirth\":\"1990-01-01\",\"age\":36,\"guardianName\":null,\"address\":null,\"notes\":\"\",\"isArchived\":false,\"lastVisitDate\":null,\"nextAppointmentDate\":null,\"alertCount\":0,\"createdAt\":\"2026-12-08T20:29:26.726Z\"}}"
+    },
+    {
+      "step": "create_follow_up",
+      "result": "{\"ok\":true,\"value\":{\"id\":\"01a25758-cb55-7389-968f-752548d1f462\",\"patientId\":\"01a25758-cb46-7391-a696-bde67c268b18\",\"patientNumber\":\"P-1001\",\"patientName\":\"Reminder Patient\",\"doctorId\":null,\"doctorName\":null,\"dueDate\":\"2030-01-20\",\"reason\":\"Checkup\",\"priority\":\"normal\",\"status\":\"due\",\"notes\":\"\",\"createdAt\":\"2026-12-08T20:29:26.741Z\"}}"
+    },
+    {
+      "step": "queue",
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nInvestigations & Docs\nBilling\nExpenses / Cash\nReminders / WhatsApp\nReports\nPHASE 3+\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase10 Owner\nOwner\nLock now\nSign out\nEnglish\n????\n\nEAGLENEST CLINIC\n\nReminders & WhatsApp (manual)\n\nPrepare messages and open WhatsApp yourself. Nothing is sent automatically.\n\nReminder queue\nReminder Patient (P-1001) ? 2030-01-20T09:00:00+05:00 ? Status: pending\n03001234567\nPrepare message\nTemplates\nTemplate name\nPurpose\nappointment_reminder\nfollow_up\nLanguage\nen\nur\nMessage body\n\nVariables: {{patientName}} {{clinicName}} {{clinicPhone}} {{appointmentDate}} {{appointmentTime}} {{followUpDate}}\n\nSave template\nAppointment reminder ? appointment_reminder ? en ? active\nAppointment reminder ? appointment_reminder ? ur ? active\nFollow-up reminder ? follow_up ? en ? active\nCommunication log\n\nNo communication yet."
+    },
+    {
+      "step": "save_template",
+      "action": "CLICKED:Save template"
+    },
+    {
+      "step": "prepare",
+      "action": "CLICKED:Prepare message"
+    },
+    {
+      "step": "prepared_state",
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nInvestigations & Docs\nBilling\nExpenses / Cash\nReminders / WhatsApp\nReports\nPHASE 3+\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase10 Owner\nOwner\nLock now\nSign out\nEnglish\n????\n\nEAGLENEST CLINIC\n\nReminders & WhatsApp (manual)\n\nPrepare messages and open WhatsApp yourself. Nothing is sent automatically.\n\nMessage prepared (not sent).\nReminder queue\nReminder Patient (P-1001) ? 2030-01-20T09:00:00+05:00 ? Status: prepared\n03001234567\nPrepare message\nMessage preview\n\nReminder Patient ? Phone: 03001234567\n\nLink: https://wa.me/923001234567?text=Hello%20Reminder%20Patient%2C%20this%20is%20EagleNest%20Clinic.%20Please%20visit%20on%202030-01-20.%20%2B92%20300%201234567\n\nOpen WhatsApp (manual)\nMark manually sent\nMark skipped\nMark failed\nCopy message\n\nPrepare messages and open WhatsApp yourself. Nothing is sent automatically.\n\nTemplates\nTemplate name\nPurpose\nappointment_reminder\nfollow_up\nLanguage\nen\nur\nMessage body\n\nVariables: {{patientName}} {{clinicName}} {{clinicPhone}} {{appointmentDate}} {{appointmentTime}} {{followUpDate}}\n\nSave template\nAppointment reminder ? appointment_reminder ? en ? active\nAppointment reminder ? appointment_reminder ? ur ? active\nFollow up EN ? follow_up ? en ? active\nFollow-up reminder ? follow_up ? en ? active\nCommunication log\nprepared ? 03001234567 ? 2026-12-08T20:29:30.575Z",
+      "preview": "Hello Reminder Patient, this is EagleNest Clinic. Please visit on 2030-01-20. +92 300 1234567",
+      "link": "https://wa.me/923001234567?text=Hello%20Reminder%20Patient%2C%20this%20is%20EagleNest%20Clinic.%20Please%20visit%20on%202030-01-20.%20%2B92%20300%201234567"
+    },
+    {
+      "step": "mark_sent",
+      "action": "CLICKED:Mark manually sent"
+    },
+    {
+      "step": "marked_sent",
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nInvestigations & Docs\nBilling\nExpenses / Cash\nReminders / WhatsApp\nReports\nPHASE 3+\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase10 Owner\nOwner\nLock now\nSign out\nEnglish\n????\n\nEAGLENEST CLINIC\n\nReminders & WhatsApp (manual)\n\nPrepare messages and open WhatsApp yourself. Nothing is sent automatically.\n\nOutcome recorded.\nReminder queue\nReminder Patient (P-1001) ? 2030-01-20T09:00:00+05:00 ? Status: manually_sent\n03001234567\nPrepare message\nMessage preview\n\nReminder Patient ? Phone: 03001234567\n\nLink: https://wa.me/923001234567?text=Hello%20Reminder%20Patient%2C%20this%20is%20EagleNest%20Clinic.%20Please%20visit%20on%202030-01-20.%20%2B92%20300%201234567\n\nOpen WhatsApp (manual)\nMark manually sent\nMark skipped\nMark failed\nCopy message\n\nPrepare messages and open WhatsApp yourself. Nothing is sent automatically.\n\nTemplates\nTemplate name\nPurpose\nappointment_reminder\nfollow_up\nLanguage\nen\nur\nMessage body\n\nVariables: {{patientName}} {{clinicName}} {{clinicPhone}} {{appointmentDate}} {{appointmentTime}} {{followUpDate}}\n\nSave template\nAppointment reminder ? appointment_reminder ? en ? active\nAppointment reminder ? appointment_reminder ? ur ? active\nFollow up EN ? follow_up ? en ? active\nFollow-up reminder ? follow_up ? en ? active\nCommunication log\nmanually_sent ? 03001234567 ? 2026-12-08T20:29:32.597Z\nprepared ? 03001234567 ? 2026-12-08T20:29:30.575Z"
+    }
+  ],
+  "assertions": {
+    "previewHasName": true,
+    "previewHasClinic": true,
+    "noUnresolvedPlaceholders": true,
+    "waLink": "https://wa.me/923001234567?text=Hello%20Reminder%20Patient%2C%20this%20is%20EagleNest%20Clinic.%20Please%20visit%20on%202030-01-20.%20%2B92%20300%201234567",
+    "waLinkIsWaMe": true,
+    "hasManualOpenButton": true,
+    "manualOnlyNote": true
+  }
+}

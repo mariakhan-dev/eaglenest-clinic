@@ -322,6 +322,8 @@ export const PERMISSIONS = {
   paymentsReceive: 'payments.receive',
   expensesManage: 'expenses.manage',
   cashManage: 'cash.manage',
+  remindersManage: 'reminders.manage',
+  templatesManage: 'templates.manage',
 } as const;
 
 export function hasPermission(user: SessionUser | null, permission: string): boolean {
@@ -483,3 +485,11 @@ export interface OpenCashSessionRequest { openingMinor:number; notes:string; }
 export interface CloseCashSessionRequest { sessionId:string; countedMinor:number; closeReason:string; }
 export interface CashSummaryDto { openSession: CashSessionDto | null; postedPaymentsMinor:number; postedExpensesMinor:number; expectedCashMinor:number; }
 export function canViewExpenses(user: SessionUser | null): boolean { return hasPermission(user, PERMISSIONS.expensesManage) || hasPermission(user, PERMISSIONS.cashManage); }
+
+
+export interface WhatsappTemplateDto { id:string; name:string; purpose:string; language:string; body:string; isActive:boolean; isDefault:boolean; }
+export interface UpsertTemplateRequest { id?: string | null; name:string; purpose:string; language:string; body:string; isActive:boolean; isDefault:boolean; }
+export interface ReminderQueueDto { id:string; sourceType:string; patientId:string; patientName:string; patientNumber:string; phone:string; dueAt:string; status:string; messageHint:string; whatsappConsent:boolean; whatsappOptOut:boolean; }
+export interface PreparedMessageDto { reminderId:string; patientId:string; patientName:string; phone:string; message:string; templateId:string|null; waUrl:string; }
+export interface CommunicationLogDto { id:string; patientId:string|null; reminderId:string|null; templateId:string|null; phone:string; status:string; reason:string; createdAt:string; }
+export function canViewReminders(user: SessionUser | null): boolean { return hasPermission(user, PERMISSIONS.remindersManage) || hasPermission(user, PERMISSIONS.templatesManage); }

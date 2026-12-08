@@ -15,3 +15,4 @@ pub mod patients;
 pub mod prescriptions;
 pub mod settings;
 pub mod users;
+pub mod whatsapp;

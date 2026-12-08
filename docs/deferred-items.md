@@ -55,3 +55,6 @@
 - Cash session reopen (requires elevated permission + reason) and manual cash movement lines.
 - Financial reports (day/doctor/service/method, aging, ledger, net summary) beyond the cash-session expected/variance summary.
 - Printable/exportable reports.
+
+| D-030 | Phase 10 | P1 | WhatsApp open action not clicked in automated runtime evidence (to avoid opening real external app); manual-open verified by approved-host command allowlist and prepared wa.me link | Phase 10 native runtime evidence captured; see docs/phase-10-whatsapp-reminders.md | Manual QA on test machine | Maria Khan | 2026-12-09 | Open |
+| D-031 | Phase 10 | P2 | Patient WhatsApp opt-out editor UI, appointment-reminder end-to-end UI flow evidence, delivery/read receipt integration, bulk broadcast, and message gateway integration | Manual-only Phase 10 slice delivered; opt-in columns exist | Future reminder phase | Maria Khan | 2026-12-09 | Open |

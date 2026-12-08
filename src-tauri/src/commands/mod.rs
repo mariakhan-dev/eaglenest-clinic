@@ -14,3 +14,5 @@ pub mod prescriptions;
 pub mod settings;
 pub mod system;
 pub mod users;
+pub mod whatsapp;
+pub mod whatsapp_open;

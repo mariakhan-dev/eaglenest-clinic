@@ -188,3 +188,10 @@ pm run build PASS; cargo build PASS.
 - Evidence: docs/phase-9-expenses-cash.md; Rust integration test expense_and_cash_session_close_with_variance; native runtime evidence (isolated DB) screenshots+JSON docs/phase-9-evidence/runtime/.
 - Gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test PASS (45); npm run lint PASS (3 pre-existing capture-script warnings); npm run typecheck PASS; npm test PASS (33); npm run build PASS; cargo build PASS.
 - Next: Phase 10 (WhatsApp reminders, manual send only, no automatic send path) after Phase 9 acceptance.
+
+## Phase 10 - WhatsApp reminders (manual only) (completed 2026-12-09, pending-commit)
+- Delivered: reminder queue (follow-up/appointment jobs), WhatsApp templates (EN/UR), manual message prepare/render with strict placeholder handling, wa.me link generation, approved-host-only opener command, manual outcome recording (prepared/opened/manually_sent/skipped/failed), communication log, patient WhatsApp opt-in/opt-out fields, permissions/audit/transactions, EN/UR UI. No automatic sending.
+- Evidence: docs/phase-10-whatsapp-reminders.md; docs/phase-10-evidence/runtime/* (isolated DB native runtime capture; manual Open WhatsApp click not automated to avoid opening real external app).
+- Gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test --all-targets PASS (46); npm run lint PASS (pre-existing capture-script warnings only); npm run typecheck PASS; npm test PASS (33); npm run build PASS; cargo build PASS.
+- UI fixes in same slice: aligned Billing/Expenses/Reminders screens to existing styles, fixed broken separators, formatted money as PKR, clarified Appointments subtitle as clinic-staff workflow, fixed garbled top-bar/lock Urdu strings.
+- Next: Phase 11 (reports/printing hardening) per plan; then write/maintain user test guide (created).

@@ -17,7 +17,7 @@ const mockedInvoke = vi.mocked(invokeCommand);
 const owner: SessionUser = {
   id: 'user-owner',
   username: 'owner',
-  displayName: 'Dr Ayesha Khan',
+  displayName: 'Dr Maria Khan',
   roleKey: 'owner',
   roleName: 'Owner',
   isOwner: true,
@@ -119,7 +119,7 @@ describe('App flows', () => {
       target: { value: 'EagleNest Clinic' },
     });
     fireEvent.change(screen.getByLabelText('Owner full name'), {
-      target: { value: 'Dr Ayesha Khan' },
+      target: { value: 'Dr Maria Khan' },
     });
     fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'owner' } });
     fireEvent.change(screen.getByLabelText('Password'), {
@@ -205,7 +205,7 @@ describe('App flows', () => {
 
     render(<App />);
 
-    expect(await screen.findByText('Locked for your privacy')).toBeInTheDocument();
+    expect(await screen.findByText('Clinic is locked')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Password'), {
       target: { value: 'Clinic2026!' },
     });
