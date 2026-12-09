@@ -287,3 +287,170 @@ pub async fn update_prescription_settings(
         footer,
     })
 }
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct PrintBlockSettings {
+    pub paper: String,
+    pub margin_mm: String,
+    pub footer: String,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct PrintSettings {
+    pub invoice: PrintBlockSettings,
+    pub receipt: PrintBlockSettings,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdatePrintSettingsRequest {
+    pub invoice_paper: String,
+    pub invoice_margin_mm: String,
+    pub invoice_footer: String,
+    pub receipt_paper: String,
+    pub receipt_margin_mm: String,
+    pub receipt_footer: String,
+}
+
+fn normalize_paper(value: &str, default: &str) -> String {
+    match value.trim().to_uppercase().as_str() {
+        "A4" => "A4".into(),
+        "A5" => "A5".into(),
+        "LETTER" => "Letter".into(),
+        "THERMAL80" | "THERMAL 80" | "80MM" => "Thermal80".into(),
+        _ => default.into(),
+    }
+}
+
+fn normalize_margin(value: &str, default: &str) -> String {
+    let t = value.trim();
+    if t.is_empty() {
+        return default.into();
+    }
+    let n: i64 = t.parse().unwrap_or(-1);
+    if (3..=30).contains(&n) {
+        n.to_string()
+    } else {
+        default.into()
+    }
+}
+
+pub async fn print_settings(pool: &SqlitePool) -> Result<PrintSettings, AppError> {
+    let values = settings::get_many(
+        pool,
+        &[
+            "print.invoice.paper",
+            "print.invoice.marginMm",
+            "print.invoice.footer",
+            "print.receipt.paper",
+            "print.receipt.marginMm",
+            "print.receipt.footer",
+        ],
+    )
+    .await?;
+    Ok(PrintSettings {
+        invoice: PrintBlockSettings {
+            paper: values
+                .get("print.invoice.paper")
+                .cloned()
+                .unwrap_or_else(|| "A4".into()),
+            margin_mm: values
+                .get("print.invoice.marginMm")
+                .cloned()
+                .unwrap_or_else(|| "12".into()),
+            footer: values
+                .get("print.invoice.footer")
+                .cloned()
+                .unwrap_or_default(),
+        },
+        receipt: PrintBlockSettings {
+            paper: values
+                .get("print.receipt.paper")
+                .cloned()
+                .unwrap_or_else(|| "A5".into()),
+            margin_mm: values
+                .get("print.receipt.marginMm")
+                .cloned()
+                .unwrap_or_else(|| "10".into()),
+            footer: values
+                .get("print.receipt.footer")
+                .cloned()
+                .unwrap_or_default(),
+        },
+    })
+}
+
+pub async fn update_print_settings(
+    pool: &SqlitePool,
+    actor: &SessionUser,
+    request: UpdatePrintSettingsRequest,
+    correlation_id: &str,
+) -> Result<PrintSettings, AppError> {
+    let invoice_paper = normalize_paper(&request.invoice_paper, "A4");
+    let invoice_margin_mm = normalize_margin(&request.invoice_margin_mm, "12");
+    let invoice_footer = request
+        .invoice_footer
+        .trim()
+        .chars()
+        .take(300)
+        .collect::<String>();
+    let receipt_paper = normalize_paper(&request.receipt_paper, "A5");
+    let receipt_margin_mm = normalize_margin(&request.receipt_margin_mm, "10");
+    let receipt_footer = request
+        .receipt_footer
+        .trim()
+        .chars()
+        .take(300)
+        .collect::<String>();
+    let now_text = to_storage_timestamp(SystemClock.now_utc());
+    let mut tx = pool.begin().await?;
+    for (k, v) in [
+        ("print.invoice.paper", invoice_paper.as_str()),
+        ("print.invoice.marginMm", invoice_margin_mm.as_str()),
+        ("print.invoice.footer", invoice_footer.as_str()),
+        ("print.receipt.paper", receipt_paper.as_str()),
+        ("print.receipt.marginMm", receipt_margin_mm.as_str()),
+        ("print.receipt.footer", receipt_footer.as_str()),
+    ] {
+        settings::set(
+            &mut tx,
+            k,
+            v,
+            &now_text,
+            Some(&actor.id),
+            Some(correlation_id),
+        )
+        .await?;
+    }
+    audit::insert(
+        &mut tx,
+        &new_id(),
+        &now_text,
+        audit::NewAudit {
+            actor_user_id: Some(&actor.id),
+            actor_name: &actor.display_name,
+            action: "settings.print.update",
+            target_type: Some("settings"),
+            target_id: Some("print"),
+            outcome: "success",
+            summary: "Updated print settings.",
+            correlation_id: Some(correlation_id),
+        },
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(PrintSettings {
+        invoice: PrintBlockSettings {
+            paper: invoice_paper,
+            margin_mm: invoice_margin_mm,
+            footer: invoice_footer,
+        },
+        receipt: PrintBlockSettings {
+            paper: receipt_paper,
+            margin_mm: receipt_margin_mm,
+            footer: receipt_footer,
+        },
+    })
+}

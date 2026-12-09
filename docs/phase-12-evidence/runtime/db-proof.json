@@ -1,0 +1,133 @@
+{
+  "invoices": [],
+  "payments": [],
+  "expenses": [
+    {
+      "id": "01a25950-c533-74c1-9434-8577474a65cf",
+      "category_id": "01a25950-c06b-7007-ab27-0f1d99e0c130",
+      "amount_minor": 20000,
+      "paid_at": "2026-12-09T05:39:55.315Z",
+      "method": "cash",
+      "payee": "WAPDA",
+      "reference": "",
+      "notes": "",
+      "status": "posted",
+      "void_reason": "",
+      "created_by": "01a25950-82e2-74eb-a08a-3d3f8ad25042",
+      "created_at": "2026-12-09T05:39:55.315Z",
+      "updated_at": "2026-12-09T05:39:55.315Z"
+    }
+  ],
+  "expense_categories": [
+    {
+      "id": "01a25950-c06b-7007-ab27-0f1d99e0c130",
+      "name": "Utilities",
+      "is_active": 1,
+      "created_at": "2026-12-09T05:39:54.091Z",
+      "updated_at": "2026-12-09T05:39:54.091Z"
+    }
+  ],
+  "patients": [],
+  "service_catalog": [
+    {
+      "id": "01a25950-9f66-70f8-a039-e4e7830d447e",
+      "name": "Consultation",
+      "category": "consult",
+      "code": "CONS",
+      "default_price_minor": 150000,
+      "is_active": 1,
+      "created_at": "2026-12-09T05:39:45.638Z",
+      "updated_at": "2026-12-09T05:39:45.638Z"
+    }
+  ],
+  "audit_log": [
+    {
+      "id": "01a25950-e0d8-726a-921e-4d731f57cf92",
+      "occurred_at": "2026-12-09T05:40:02.392Z",
+      "actor_user_id": "01a25950-82e2-74eb-a08a-3d3f8ad25042",
+      "actor_name": "Phase12 Owner",
+      "action": "reports.export",
+      "target_type": "report",
+      "target_id": "appointments",
+      "outcome": "success",
+      "summary": "Exported appointments report (2026-11-09 to 2026-12-09, 0 rows).",
+      "correlation_id": "cor-01a25950-e0d6-724b-93be-e59d7e714d2e"
+    },
+    {
+      "id": "01a25950-e0c9-7714-91dd-5a3dad2a8518",
+      "occurred_at": "2026-12-09T05:40:02.376Z",
+      "actor_user_id": "01a25950-82e2-74eb-a08a-3d3f8ad25042",
+      "actor_name": "Phase12 Owner",
+      "action": "reports.export",
+      "target_type": "report",
+      "target_id": "payments",
+      "outcome": "success",
+      "summary": "Exported payments report (2026-11-09 to 2026-12-09, 0 rows).",
+      "correlation_id": "cor-01a25950-e0c5-72ec-b8ec-c4459742f801"
+    },
+    {
+      "id": "01a25950-c534-767a-81f8-b1641869a228",
+      "occurred_at": "2026-12-09T05:39:55.315Z",
+      "actor_user_id": "01a25950-82e2-74eb-a08a-3d3f8ad25042",
+      "actor_name": "Phase12 Owner",
+      "action": "expenses.expense.create",
+      "target_type": "expense",
+      "target_id": "01a25950-c533-74c1-9434-8577474a65cf",
+      "outcome": "success",
+      "summary": "Posted expense 20000 minor.",
+      "correlation_id": "cor-01a25950-c532-701e-9744-3c8c2753fcf4"
+    },
+    {
+      "id": "01a25950-c06f-7427-91ed-c4aeba0cbb27",
+      "occurred_at": "2026-12-09T05:39:54.091Z",
+      "actor_user_id": "01a25950-82e2-74eb-a08a-3d3f8ad25042",
+      "actor_name": "Phase12 Owner",
+      "action": "expenses.category.upsert",
+      "target_type": "expense_category",
+      "target_id": "01a25950-c06b-7007-ab27-0f1d99e0c130",
+      "outcome": "success",
+      "summary": "Saved expense category Utilities.",
+      "correlation_id": "cor-01a25950-c06b-7007-ab27-0f1c133d4cbe"
+    },
+    {
+      "id": "01a25950-9f68-764e-994c-8dfba0faf457",
+      "occurred_at": "2026-12-09T05:39:45.638Z",
+      "actor_user_id": "01a25950-82e2-74eb-a08a-3d3f8ad25042",
+      "actor_name": "Phase12 Owner",
+      "action": "billing.service.upsert",
+      "target_type": "service_catalog",
+      "target_id": "01a25950-9f66-70f8-a039-e4e7830d447e",
+      "outcome": "success",
+      "summary": "Saved service Consultation.",
+      "correlation_id": "cor-01a25950-9f66-70f8-a039-e4e6d58804e4"
+    },
+    {
+      "id": "01a25950-887a-7192-8035-030974700fc5",
+      "occurred_at": "2026-12-09T05:39:38.338Z",
+      "actor_user_id": "01a25950-82e2-74eb-a08a-3d3f8ad25042",
+      "actor_name": "Phase12 Owner",
+      "action": "setup.complete",
+      "target_type": "clinic",
+      "target_id": "01a25950-82e2-74eb-a08a-3d3f8ad25042",
+      "outcome": "success",
+      "summary": "Clinic profile and owner account created.",
+      "correlation_id": "cor-01a25950-82b5-76f3-b4a8-bbf964735084"
+    }
+  ],
+  "report_export_audit": [
+    {
+      "occurred_at": "2026-12-09T05:40:02.392Z",
+      "action": "reports.export",
+      "outcome": "success",
+      "summary": "Exported appointments report (2026-11-09 to 2026-12-09, 0 rows).",
+      "correlation_id": "cor-01a25950-e0d6-724b-93be-e59d7e714d2e"
+    },
+    {
+      "occurred_at": "2026-12-09T05:40:02.376Z",
+      "action": "reports.export",
+      "outcome": "success",
+      "summary": "Exported payments report (2026-11-09 to 2026-12-09, 0 rows).",
+      "correlation_id": "cor-01a25950-e0c5-72ec-b8ec-c4459742f801"
+    }
+  ]
+}

@@ -324,6 +324,9 @@ export const PERMISSIONS = {
   cashManage: 'cash.manage',
   remindersManage: 'reminders.manage',
   templatesManage: 'templates.manage',
+  reportsView: 'reports.view',
+  reportsExport: 'reports.export',
+  reportsFinance: 'reports.finance',
 } as const;
 
 export function hasPermission(user: SessionUser | null, permission: string): boolean {
@@ -493,3 +496,14 @@ export interface ReminderQueueDto { id:string; sourceType:string; patientId:stri
 export interface PreparedMessageDto { reminderId:string; patientId:string; patientName:string; phone:string; message:string; templateId:string|null; waUrl:string; }
 export interface CommunicationLogDto { id:string; patientId:string|null; reminderId:string|null; templateId:string|null; phone:string; status:string; reason:string; createdAt:string; }
 export function canViewReminders(user: SessionUser | null): boolean { return hasPermission(user, PERMISSIONS.remindersManage) || hasPermission(user, PERMISSIONS.templatesManage); }
+
+export interface ReportRangeDto { from: string; to: string; timezone: string; }
+export interface OpsKpisDto { appointments: number; completed: number; cancelled: number; noShow: number; newPatients: number; followupsDue: number; remindersPending: number; }
+export interface MoneyKpisDto { postedInvoiceCount: number; invoicedMinor: number; collectedMinor: number; outstandingDueMinor: number; expenseCount: number; expensesMinor: number; operationalNetMinor: number; }
+export interface ReportsSummaryDto { schemaVersion: number; generatedAt: string; clinicName: string; range: ReportRangeDto; ops: OpsKpisDto; finance: MoneyKpisDto | null; financeBasis: string; }
+export interface ReportRowDto { id: string; date: string; kind: string; reference: string; patient: string; description: string; amountMinor: number; status: string; }
+export interface ReportExportDto { filename: string; csv: string; }
+export interface PrintSettingsDto { paper: string; marginMm: string; footer: string; }
+export interface InvoicePrintSettingsDto { invoice: PrintSettingsDto; receipt: PrintSettingsDto; }
+export function canViewReports(user: SessionUser | null): boolean { return hasPermission(user, PERMISSIONS.dashboardView) || hasPermission(user, 'reports.view') || hasPermission(user, 'reports.finance'); }
+

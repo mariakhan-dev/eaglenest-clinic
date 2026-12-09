@@ -3,6 +3,7 @@ import { FormField } from '../../components/FormField';
 import { ErrorNotice } from '../../components/ErrorNotice';
 import type {
   ClinicProfile,
+  InvoicePrintSettingsDto,
   MedicineDto,
   MedicineInput,
   SecuritySettings,
@@ -74,6 +75,7 @@ export function SettingsPage({ locale }: Props) {
           <ClinicProfileCard locale={locale} initial={state.profile} />
           <SecurityCard locale={locale} initial={state.security} />
           <PrescriptionSettingsCard locale={locale} />
+          <PrintSettingsCard locale={locale} />
           <MedicineCatalogCard locale={locale} />
           <PasswordCard locale={locale} />
         </>
@@ -392,6 +394,41 @@ function PrescriptionSettingsCard({ locale }: { locale: Locale }) {
       <label className="field field--full"><span className="field__label">{translate(locale,'prescriptionSettings.footer')}</span><input value={footer} onChange={(e)=>setFooter(e.target.value)} /></label>
     </div>
     <div className="button-row"><button type="submit" className="button button--primary" disabled={busy}>{busy?translate(locale,'common.saving'):translate(locale,'common.save')}</button></div>
+  </form>;
+}
+
+function PrintSettingsCard({ locale }: { locale: Locale }) {
+  const [form, setForm] = useState({
+    invoicePaper: 'A4', invoiceMarginMm: '12', invoiceFooter: '',
+    receiptPaper: 'A5', receiptMarginMm: '10', receiptFooter: '',
+  });
+  const [busy, setBusy] = useState(false); const [saved, setSaved] = useState(false); const [error, setError] = useState<AppCommandError | null>(null);
+  useEffect(() => { (async () => {
+    try {
+      const r = await invokeCommand<InvoicePrintSettingsDto>('get_print_settings');
+      setForm({ invoicePaper: r.invoice.paper, invoiceMarginMm: r.invoice.marginMm, invoiceFooter: r.invoice.footer, receiptPaper: r.receipt.paper, receiptMarginMm: r.receipt.marginMm, receiptFooter: r.receipt.footer });
+    } catch (e) { setError(AppCommandError.from(e)); }
+  })(); }, []);
+  async function submit(e: FormEvent) {
+    e.preventDefault(); setBusy(true); setSaved(false); setError(null);
+    try { await invokeCommand('update_print_settings', { request: form }); setSaved(true); }
+    catch (err) { setError(AppCommandError.from(err)); } finally { setBusy(false); }
+  }
+  function set<K extends keyof typeof form>(k: K, v: string) { setForm(c => ({ ...c, [k]: v })); setSaved(false); }
+  return <form className="card" onSubmit={submit}>
+    <h2>{translate(locale, 'printSettings.title')}</h2>
+    <p className="muted">{translate(locale, 'printSettings.subtitle')}</p>
+    {error && <div className="inline-alert" role="alert"><strong>{error.message}</strong></div>}
+    {saved && <p className="success-note" role="status">{translate(locale, 'printSettings.saved')}</p>}
+    <div className="form-grid">
+      <label className="field"><span className="field__label">{translate(locale, 'printSettings.invoicePaper')}</span><select value={form.invoicePaper} onChange={e=>set('invoicePaper', e.target.value)}><option value="A4">A4</option><option value="A5">A5</option><option value="Letter">Letter</option></select></label>
+      <label className="field"><span className="field__label">{translate(locale, 'printSettings.marginMm')}</span><input value={form.invoiceMarginMm} onChange={e=>set('invoiceMarginMm', e.target.value)} /></label>
+      <label className="field field--full"><span className="field__label">{translate(locale, 'printSettings.invoiceFooter')}</span><input value={form.invoiceFooter} onChange={e=>set('invoiceFooter', e.target.value)} /></label>
+      <label className="field"><span className="field__label">{translate(locale, 'printSettings.receiptPaper')}</span><select value={form.receiptPaper} onChange={e=>set('receiptPaper', e.target.value)}><option value="A5">A5</option><option value="A4">A4</option><option value="Thermal80">Thermal 80mm</option></select></label>
+      <label className="field"><span className="field__label">{translate(locale, 'printSettings.marginMm')}</span><input value={form.receiptMarginMm} onChange={e=>set('receiptMarginMm', e.target.value)} /></label>
+      <label className="field field--full"><span className="field__label">{translate(locale, 'printSettings.receiptFooter')}</span><input value={form.receiptFooter} onChange={e=>set('receiptFooter', e.target.value)} /></label>
+    </div>
+    <div className="button-row"><button type="submit" className="button button--primary" disabled={busy}>{busy ? translate(locale,'common.saving') : translate(locale,'common.save')}</button></div>
   </form>;
 }
 

@@ -13,6 +13,7 @@ pub mod followups;
 pub mod investigations;
 pub mod patients;
 pub mod prescriptions;
+pub mod reports;
 pub mod settings;
 pub mod users;
 pub mod whatsapp;

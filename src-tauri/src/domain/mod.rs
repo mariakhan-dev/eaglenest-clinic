@@ -14,5 +14,6 @@ pub mod ids;
 pub mod investigations;
 pub mod patients;
 pub mod prescriptions;
+pub mod reports;
 pub mod scheduling;
 pub mod whatsapp;

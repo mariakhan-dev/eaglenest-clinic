@@ -11,6 +11,7 @@ pub mod health;
 pub mod investigations;
 pub mod patients;
 pub mod prescriptions;
+pub mod reports;
 pub mod settings;
 #[cfg(test)]
 mod tests;

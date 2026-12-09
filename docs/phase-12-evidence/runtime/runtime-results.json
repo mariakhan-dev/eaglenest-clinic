@@ -1,0 +1,169 @@
+{
+  "steps": [
+    {
+      "step": "setup_fill",
+      "create": "CLICKED:Create clinic"
+    },
+    {
+      "step": "nav_patients",
+      "nav": "CLICKED"
+    },
+    {
+      "step": "save_patient",
+      "click": "NOT_FOUND:Save patient"
+    },
+    {
+      "step": "nav_billing",
+      "nav": "CLICKED"
+    },
+    {
+      "step": "save_service",
+      "click": "CLICKED:Save service"
+    },
+    {
+      "step": "select_patient",
+      "r": "NO_OPT:Select patient"
+    },
+    {
+      "step": "save_draft",
+      "click": "CLICKED:Save draft"
+    },
+    {
+      "step": "post_invoice",
+      "click": "NOT_FOUND:Post"
+    },
+    {
+      "step": "allocate",
+      "r": "noopt"
+    },
+    {
+      "step": "receive_payment",
+      "click": "CLICKED:Receive"
+    },
+    {
+      "step": "billing_body",
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nInvestigations & Docs\nBilling\nExpenses / Cash\nReminders / WhatsApp\nReports\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase12 Owner\nOwner\nLock now\nSign out\nEnglish\nاردو\n\nEAGLENEST CLINIC\n\nBilling & Payments\n\nPost invoices, receive payments, and track dues locally.\n\nService saved.\n\nServices\nService name\nCategory\nCode\nPrice (PKR minor units)\nSave service\nConsultation CONS ? PKR 1,500.00 ? Active\nInvoices\nPatient\nSelect patient\nDiscount (minor)\nNotes\nAdd item\nDescription\nQty\nUnit price (minor)\nService name\nâ€”\nConsultation\nAdd item\nSave draft\n\nNo invoices yet.\n\nPayments\nAmount (minor)\nMethod\nCash\nBank\nCard\nOther\nAllocate to invoice (optional)\nAuto-allocate / advance\nNotes\nReceive\n\nNo payments yet."
+    },
+    {
+      "step": "nav_expenses",
+      "nav": "CLICKED"
+    },
+    {
+      "step": "save_category",
+      "click": "CLICKED:Save category"
+    },
+    {
+      "step": "select_category",
+      "r": "NO_SELECT"
+    },
+    {
+      "step": "post_expense",
+      "click": "CLICKED:Post expense"
+    },
+    {
+      "step": "nav_reports",
+      "nav": "CLICKED"
+    },
+    {
+      "step": "reports_summary_body",
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nInvestigations & Docs\nBilling\nExpenses / Cash\nReminders / WhatsApp\nReports\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase12 Owner\nOwner\nLock now\nSign out\nEnglish\nاردو\n\nEAGLENEST CLINIC\n\nReports & Exports\n\nOperational and finance summaries from local records. Exports include filters and timestamps.\n\nFilters\nFrom\nTo\nDetails\nAppointments\nInvoices\nPayments\nExpenses\nRefresh\nExport CSV\nPrint report\n\nFinance is based on posted local records only (invoices/payments/expenses). Operational net is not accounting profit.\n\nOperational summary\n\nEagleNest Clinic ? Generated: 12/9/2026, 10:39:56 AM ? Timezone: Asia/Karachi ? Range: 2026-11-09 ? 2026-12-09\n\nAppointments\n0\nCompleted\n0\nCancelled / no-show\n0\nNew patients\n0\nFollow-ups due\n0\nReminders pending\n0\nFinance summary\n\nOperational net = posted collections minus posted expenses in selected range. Outstanding dues are all posted unpaid invoices (not range-limited). Not accounting profit.\n\nInvoiced\nPKR 0.00\n0 posted invoices\nCollected\nPKR 0.00\nExpenses\nPKR 200.00\n1 posted expenses\nOperational net\n-PKR 200.00\nOutstanding dues\nPKR 0.00\nAll posted unpaid dues (not range-limited)\nDetails ? Appointments\n\nNo rows in this date range."
+    },
+    {
+      "step": "kind_payments",
+      "r": "OK:Payments"
+    },
+    {
+      "step": "reports_payments_body",
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nInvestigations & Docs\nBilling\nExpenses / Cash\nReminders / WhatsApp\nReports\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase12 Owner\nOwner\nLock now\nSign out\nEnglish\nاردو\n\nEAGLENEST CLINIC\n\nReports & Exports\n\nOperational and finance summaries from local records. Exports include filters and timestamps.\n\nFilters\nFrom\nTo\nDetails\nAppointments\nInvoices\nPayments\nExpenses\nRefresh\nExport CSV\nPrint report\n\nFinance is based on posted local records only (invoices/payments/expenses). Operational net is not accounting profit.\n\nOperational summary\n\nEagleNest Clinic ? Generated: 12/9/2026, 10:39:56 AM ? Timezone: Asia/Karachi ? Range: 2026-11-09 ? 2026-12-09\n\nAppointments\n0\nCompleted\n0\nCancelled / no-show\n0\nNew patients\n0\nFollow-ups due\n0\nReminders pending\n0\nFinance summary\n\nOperational net = posted collections minus posted expenses in selected range. Outstanding dues are all posted unpaid invoices (not range-limited). Not accounting profit.\n\nInvoiced\nPKR 0.00\n0 posted invoices\nCollected\nPKR 0.00\nExpenses\nPKR 200.00\n1 posted expenses\nOperational net\n-PKR 200.00\nOutstanding dues\nPKR 0.00\nAll posted unpaid dues (not range-limited)\nDetails ? Payments\n\nNo rows in this date range."
+    },
+    {
+      "step": "kind_expenses",
+      "r": "OK:Expenses"
+    },
+    {
+      "step": "reports_expenses_body",
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nInvestigations & Docs\nBilling\nExpenses / Cash\nReminders / WhatsApp\nReports\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase12 Owner\nOwner\nLock now\nSign out\nEnglish\nاردو\n\nEAGLENEST CLINIC\n\nReports & Exports\n\nOperational and finance summaries from local records. Exports include filters and timestamps.\n\nFilters\nFrom\nTo\nDetails\nAppointments\nInvoices\nPayments\nExpenses\nRefresh\nExport CSV\nPrint report\n\nFinance is based on posted local records only (invoices/payments/expenses). Operational net is not accounting profit.\n\nOperational summary\n\nEagleNest Clinic ? Generated: 12/9/2026, 10:39:56 AM ? Timezone: Asia/Karachi ? Range: 2026-11-09 ? 2026-12-09\n\nAppointments\n0\nCompleted\n0\nCancelled / no-show\n0\nNew patients\n0\nFollow-ups due\n0\nReminders pending\n0\nFinance summary\n\nOperational net = posted collections minus posted expenses in selected range. Outstanding dues are all posted unpaid invoices (not range-limited). Not accounting profit.\n\nInvoiced\nPKR 0.00\n0 posted invoices\nCollected\nPKR 0.00\nExpenses\nPKR 200.00\n1 posted expenses\nOperational net\n-PKR 200.00\nOutstanding dues\nPKR 0.00\nAll posted unpaid dues (not range-limited)\nDetails ? Expenses\nDATE\tREFERENCE\tPATIENT / PAYEE\tDESCRIPTION\tAMOUNT\tSTATUS\n2026-12-09\tUtilities\tWAPDA\t\tPKR 200.00\tposted"
+    },
+    {
+      "step": "kind_invoices",
+      "r": "OK:Invoices"
+    },
+    {
+      "step": "nav_settings",
+      "nav": "CLICKED"
+    },
+    {
+      "step": "settings_body",
+      "body": "EN\n\nEagleNest Clinic\n\nOffline-first clinic management\n\nDashboard\nPatients\nAppointments\nQueue\nFollow-ups\nEncounters\nPHASE 3+\nPrescriptions\nInvestigations & Docs\nBilling\nExpenses / Cash\nReminders / WhatsApp\nReports\nUsers & roles\nAudit log\nClinic settings\nBackup\nPHASE 3+\nHelp\nPHASE 3+\nWorks without internet\nP\nPhase12 Owner\nOwner\nLock now\nSign out\nEnglish\nاردو\n\nEAGLENEST CLINIC\n\nClinic settings\n\nUpdate clinic identity, session security, and your own password.\n\nClinic profile\nClinic name\nPhone\nAddress\nRegistration / licence text\nSave clinic profile\nSession security\nLock after inactivity (minutes)\n\nBetween 1 and 120 minutes. The screen locks automatically.\n\nSave security setting\nPrescription print settings\nPaper size\nA5\nA4\nFooter text\nSave\nPrint settings\n\nDefault paper and margins for invoices and receipts. Final layout is confirmed by print preview before printing.\n\nInvoice paper\nA4\nA5\nLetter\nMargin (mm)\nInvoice footer\nReceipt paper\nA5\nA4\nThermal 80mm\nMargin (mm)\nReceipt footer\nSave\nMedicine catalog\n\nData-driven medicines used by prescriptions (no hard-coded clinic list).\n\nDisplay name\nGeneric name\nStrength\nForm\nRoute\nDefault instructions\nFavorite\nActive\nAdd medicine\nYour password\nCurrent password\nNew password\n\nAt least 10 characters, including letters and a digit.\n\nConfirm new password\nChange password"
+    }
+  ],
+  "capturedAt": "2026-12-09T05:39:34.719Z",
+  "exportMeta": {
+    "filename": "eaglenest-payments-2026-11-09-to-2026-12-09.csv",
+    "bytes": 230,
+    "firstLines": [
+      "Clinic,EagleNest Clinic",
+      "Report,payments",
+      "From,2026-11-09",
+      "To,2026-12-09",
+      "Timezone,Asia/Karachi",
+      "Generated at,2026-12-09T05:40:02.376Z",
+      "Generated by,Phase12 Owner",
+      ""
+    ],
+    "hasFormulaEscaping": true
+  },
+  "exportAppointmentsMeta": {
+    "filename": "eaglenest-appointments-2026-11-09-to-2026-12-09.csv",
+    "bytes": 234,
+    "firstLines": [
+      "Clinic,EagleNest Clinic",
+      "Report,appointments",
+      "From,2026-11-09",
+      "To,2026-12-09",
+      "Timezone,Asia/Karachi",
+      "Generated at,2026-12-09T05:40:02.392Z"
+    ]
+  },
+  "printSettings": {
+    "invoice": {
+      "paper": "A4",
+      "marginMm": "12",
+      "footer": ""
+    },
+    "receipt": {
+      "paper": "A5",
+      "marginMm": "10",
+      "footer": ""
+    }
+  },
+  "summaryProof": {
+    "schemaVersion": 1,
+    "generatedAt": "2026-12-09T05:40:04.123Z",
+    "clinicName": "EagleNest Clinic",
+    "range": {
+      "from": "2026-01-01",
+      "to": "2026-12-31",
+      "timezone": "Asia/Karachi"
+    },
+    "ops": {
+      "appointments": 0,
+      "completed": 0,
+      "cancelled": 0,
+      "noShow": 0,
+      "newPatients": 0,
+      "followupsDue": 0,
+      "remindersPending": 0
+    },
+    "finance": {
+      "postedInvoiceCount": 0,
+      "invoicedMinor": 0,
+      "collectedMinor": 0,
+      "outstandingDueMinor": 0,
+      "expenseCount": 1,
+      "expensesMinor": 20000,
+      "operationalNetMinor": -20000
+    },
+    "financeBasis": "Operational net = posted collections minus posted expenses in selected range. Outstanding dues are all posted unpaid invoices (not range-limited). Not accounting profit."
+  }
+}

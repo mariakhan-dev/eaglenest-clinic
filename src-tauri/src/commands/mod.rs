@@ -11,6 +11,7 @@ pub mod guard;
 pub mod investigations;
 pub mod patients;
 pub mod prescriptions;
+pub mod reports;
 pub mod settings;
 pub mod system;
 pub mod users;

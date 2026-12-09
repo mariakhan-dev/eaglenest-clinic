@@ -194,4 +194,11 @@ pm run build PASS; cargo build PASS.
 - Evidence: docs/phase-10-whatsapp-reminders.md; docs/phase-10-evidence/runtime/* (isolated DB native runtime capture; manual Open WhatsApp click not automated to avoid opening real external app).
 - Gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test --all-targets PASS (46); npm run lint PASS (pre-existing capture-script warnings only); npm run typecheck PASS; npm test PASS (33); npm run build PASS; cargo build PASS.
 - UI fixes in same slice: aligned Billing/Expenses/Reminders screens to existing styles, fixed broken separators, formatted money as PKR, clarified Appointments subtitle as clinic-staff workflow, fixed garbled top-bar/lock Urdu strings.
-- Next: Phase 11 (reports/printing hardening) per plan; then write/maintain user test guide (created).
+- Next: Phase 12 (reports/printing hardening) completed below. User chose to skip Phase 11 optional inventory for now.
+
+## Phase 12 - Reports, printing, exports (completed 2026-12-09, pending-commit)
+- Delivered: real local Reports screen (EN/UR) with date-range filters, operational KPIs + drill-down rows, and permission-gated finance KPIs (posted invoiced/collected/expenses/operational net/outstanding dues) with explicit basis labels. CSV export audited and spreadsheet-safe (escapes leading = + - @) with clinic/range/timezone/generated-at/by metadata. Print hardening: DB-backed invoice/receipt print settings + Settings UI, report print view, printable posted invoice/receipt from Billing. No auto WhatsApp/send path.
+- Evidence: docs/phase-12-reports-printing-export.md; docs/phase-12-evidence/runtime/* (isolated DB native runtime capture + exported CSVs + db-proof.json with reports.export audit rows).
+- Gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test --all-targets PASS (48); npm run lint PASS (pre-existing capture-script warnings only); npm run typecheck PASS; npm test -- --run PASS (33); npm run build PASS; cargo build PASS.
+- Defaults recorded: CSV omits note/description text by default (safer); print-settings read allowed for billing/reports/settings users, update requires settings.manage.
+- Next: Phase 13 (Backup, Restore, Disaster Recovery) per plan (Phase 11 inventory skipped by user decision).

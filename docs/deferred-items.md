@@ -58,3 +58,8 @@
 
 | D-030 | Phase 10 | P1 | WhatsApp open action not clicked in automated runtime evidence (to avoid opening real external app); manual-open verified by approved-host command allowlist and prepared wa.me link | Phase 10 native runtime evidence captured; see docs/phase-10-whatsapp-reminders.md | Manual QA on test machine | Maria Khan | 2026-12-09 | Open |
 | D-031 | Phase 10 | P2 | Patient WhatsApp opt-out editor UI, appointment-reminder end-to-end UI flow evidence, delivery/read receipt integration, bulk broadcast, and message gateway integration | Manual-only Phase 10 slice delivered; opt-in columns exist | Future reminder phase | Maria Khan | 2026-12-09 | Open |
+
+## Phase 12 (reports / printing / exports)
+| D-032 | Phase 12 | P2 | Invoice/receipt/report print preview not auto-click-captured in headless runtime evidence (avoid print dialog blocking); manual printer/PDF QA still needed on Windows target printer | Runtime evidence captured for report screen/export/settings; print code uses local print window | Phase 13 / QA pass | Maria Khan | 2026-12-09 | Open |
+| D-033 | Phase 12 | P2 | CSV export omits note/description text by default (privacy/safety). Add explicit opt-in if clinic needs notes in exports. | Safer default chosen | Future reports hardening | Maria Khan | 2026-12-09 | Open |
+| D-034 | Phase 12 | P3 | Add focused Rust integration test for report summary finance totals + permission gating (schema/date/csv tests exist; full report totals not directly asserted). | Gates green; runtime/db evidence captured | Next test pass | Maria Khan | 2026-12-09 | Open |

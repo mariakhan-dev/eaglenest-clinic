@@ -17,6 +17,7 @@ import { InvestigationsPage } from '../features/investigations/InvestigationsPag
 import { BillingPage } from '../features/billing/BillingPage';
 import { ExpensesPage } from '../features/expenses/ExpensesPage';
 import { RemindersPage } from '../features/reminders/RemindersPage';
+import { ReportsPage } from '../features/reports/ReportsPage';
 import { UsersPage } from '../features/users/UsersPage';
 import {
   canViewBilling,
@@ -35,7 +36,7 @@ import { DEFAULT_LOCALE, isRtl, translate, type Locale, type TranslationKey } fr
 
 const LOCALE_STORAGE_KEY = 'eaglenest.locale';
 
-const ROUTES = ['dashboard', 'patients', 'appointments', 'queue', 'followups', 'encounters', 'prescriptions', 'investigations', 'billing', 'expenses', 'reminders', 'users', 'audit', 'settings'] as const;
+const ROUTES = ['dashboard', 'patients', 'appointments', 'queue', 'followups', 'encounters', 'prescriptions', 'investigations', 'billing', 'expenses', 'reminders', 'reports', 'users', 'audit', 'settings'] as const;
 type Route = (typeof ROUTES)[number];
 
 const ROUTE_PERMISSION: Record<Route, string> = {
@@ -50,10 +51,21 @@ const ROUTE_PERMISSION: Record<Route, string> = {
   billing: PERMISSIONS.billingManage,
   expenses: PERMISSIONS.expensesManage,
   reminders: PERMISSIONS.remindersManage,
+  reports: 'reports.view',
   users: PERMISSIONS.usersManage,
   audit: PERMISSIONS.auditView,
   settings: PERMISSIONS.settingsManage,
 };
+
+function canAccessRoute(user: SessionUser | null, route: Route): boolean {
+  if (!user) return false;
+  if (route === 'billing') return canViewBilling(user);
+  if (route === 'expenses') return canViewExpenses(user);
+  if (route === 'reminders') return canViewReminders(user);
+  if (route === 'reports') return hasPermission(user, 'reports.view') || hasPermission(user, 'reports.finance');
+  return hasPermission(user, ROUTE_PERMISSION[route]);
+}
+
 
 interface NavItem {
   key: TranslationKey;
@@ -72,7 +84,7 @@ const NAV_ITEMS: NavItem[] = [
   { key: 'nav.billing', route: 'billing' },
   { key: 'nav.expenses', route: 'expenses' },
   { key: 'nav.reminders', route: 'reminders' },
-  { key: 'nav.reports' },
+  { key: 'nav.reports', route: 'reports' },
   { key: 'nav.users', route: 'users' },
   { key: 'nav.audit', route: 'audit' },
   { key: 'nav.settings', route: 'settings' },
@@ -233,7 +245,8 @@ export function App() {
       user: result.session,
       inactivityMinutes: result.inactivityMinutes,
     });
-    if (!hasPermission(result.session, ROUTE_PERMISSION[readRoute()])) {
+    const r = readRoute();
+    if (!canAccessRoute(result.session, r)) {
       navigate('dashboard');
     }
   }
@@ -322,9 +335,7 @@ export function App() {
 
             <nav className="nav" aria-label={translate(locale, 'app.name')}>
               {NAV_ITEMS.map((item) => {
-                const allowed =
-                  item.route !== undefined &&
-                  (item.route === 'billing' ? canViewBilling(gate.user) : item.route === 'expenses' ? canViewExpenses(gate.user) : item.route === 'reminders' ? canViewReminders(gate.user) : hasPermission(gate.user, ROUTE_PERMISSION[item.route]));
+                const allowed = item.route !== undefined && canAccessRoute(gate.user, item.route);
                 if (!allowed) {
                   return (
                     <span key={item.key} className="nav__item nav__item--planned">
@@ -404,7 +415,7 @@ export function App() {
             </header>
 
             <main className="content">
-              {!(route === 'billing' ? canViewBilling(gate.user) : route === 'expenses' ? canViewExpenses(gate.user) : route === 'reminders' ? canViewReminders(gate.user) : hasPermission(gate.user, ROUTE_PERMISSION[route])) ? (
+              {!canAccessRoute(gate.user, route) ? (
                 <section className="card">
                   <h1>{translate(locale, 'error.permissionTitle')}</h1>
                   <p className="muted">{translate(locale, 'error.permissionBody')}</p>
@@ -431,6 +442,8 @@ export function App() {
                 <ExpensesPage sessionUser={gate.user} locale={locale} />
               ) : route === 'reminders' ? (
                 <RemindersPage sessionUser={gate.user} locale={locale} />
+              ) : route === 'reports' ? (
+                <ReportsPage sessionUser={gate.user} locale={locale} />
               ) : route === 'users' ? (
                 <UsersPage locale={locale} />
               ) : route === 'audit' ? (

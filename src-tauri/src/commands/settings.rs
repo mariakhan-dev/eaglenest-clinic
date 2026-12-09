@@ -94,3 +94,37 @@ pub async fn update_prescription_settings(
     .await
     .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
 }
+
+#[tauri::command]
+pub async fn get_print_settings(
+    state: State<'_, AppState>,
+) -> Result<crate::application::settings::PrintSettings, CommandError> {
+    let correlation_id = new_correlation_id();
+    guard::require_any(
+        &state,
+        &[
+            "settings.manage",
+            "reports.view",
+            "reports.finance",
+            "billing.manage",
+        ],
+        &correlation_id,
+    )?;
+    let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::settings::print_settings(pool)
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
+}
+
+#[tauri::command]
+pub async fn update_print_settings(
+    state: State<'_, AppState>,
+    request: crate::application::settings::UpdatePrintSettingsRequest,
+) -> Result<crate::application::settings::PrintSettings, CommandError> {
+    let correlation_id = new_correlation_id();
+    let actor = guard::require(&state, Some("settings.manage"), &correlation_id)?;
+    let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::settings::update_print_settings(pool, &actor, request, &correlation_id)
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
+}
