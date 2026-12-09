@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ErrorNotice } from '../../components/ErrorNotice';
 import type { Locale } from '../../lib/i18n';
-import type { InvoicePrintSettingsDto } from '../../lib/contracts';
 import { translate } from '../../lib/i18n';
 import { invokeCommand } from '../../lib/invoke';
 import { AppCommandError } from '../../lib/errors';
 import { formatMoneyMinor } from '../../lib/format';
-import type { ReportExportDto, ReportRowDto, ReportsSummaryDto, SessionUser } from '../../lib/contracts';
+import type { InvoicePrintSettingsDto, ReportExportDto, ReportRowDto, ReportsSummaryDto, SessionUser } from '../../lib/contracts';
 import { hasPermission } from '../../lib/contracts';
 
 type Props = { sessionUser: SessionUser; locale: Locale };
@@ -89,11 +88,10 @@ export function ReportsPage({ sessionUser, locale }: Props) {
     if (!win) return;
     const paper = printSettings?.invoice.paper ?? 'A4';
     const margin = printSettings?.invoice.marginMm ?? '12';
-        const html = '<!doctype html><html><head><meta charset="utf-8"><title>' + t('reports.title') + '</title>'
+    const html = '<!doctype html><html><head><meta charset="utf-8"><title>' + t('reports.title') + '</title>'
       + '<style>body{font-family:Arial,sans-serif;margin:' + margin + 'mm;color:#111;} h1{margin:0 0 4px;font-size:20px;} .muted{color:#555;font-size:12px;} table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px;} th,td{border:1px solid #ccc;padding:6px;text-align:left;vertical-align:top;} .kpis{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;} .kpi{border:1px solid #ddd;padding:8px 10px;min-width:140px;} .kpi strong{display:block;font-size:16px;} @media print{@page{size:' + paper + ';margin:' + margin + 'mm;}}</style>'
       + '</head><body>' + el.innerHTML + '</body></html>';
-    win.document.write(html);
-    win.document.close(); win.focus(); setTimeout(() => { win.print(); win.close(); }, 300);
+    win.document.write(html); win.document.close(); win.focus(); setTimeout(() => { win.print(); win.close(); }, 300);
   }
 
   const finance = summary?.finance ?? null;
@@ -108,10 +106,20 @@ export function ReportsPage({ sessionUser, locale }: Props) {
     </header>
 
     {error && <ErrorNotice error={error} locale={locale} onRetry={() => void load()} />}
-    {notice && <p className="notice">{notice}</p>}
+    {notice && <div className="notice notice--success">{notice}</div>}
 
     <section className="card">
-      <h3>{t('reports.filters')}</h3>
+      <div className="card__header">
+        <div>
+          <h3>{t('reports.filters')}</h3>
+          <p className="section-note">{t('reports.filtersHint')}</p>
+        </div>
+        <div className="actions">
+          <button className="button button--primary" onClick={() => void load()} disabled={loading}>{t('reports.refresh')}</button>
+          {canExport && <button className="button button--secondary" onClick={() => void exportCsv()} disabled={loading}>{t('reports.exportCsv')}</button>}
+          <button className="button button--secondary" onClick={printReport} disabled={loading || !summary}>{t('reports.print')}</button>
+        </div>
+      </div>
       <div className="form-grid">
         <label>{t('reports.from')}<input type="date" value={from} onChange={e => setFrom(e.target.value)} /></label>
         <label>{t('reports.to')}<input type="date" value={to} onChange={e => setTo(e.target.value)} /></label>
@@ -119,20 +127,19 @@ export function ReportsPage({ sessionUser, locale }: Props) {
           {kinds.filter(k => !k.finance || canFinance || summary?.finance).map(k => <option key={k.key} value={k.key}>{k.label}</option>)}
         </select></label>
       </div>
-      <div className="actions">
-        <button className="button button--primary" onClick={() => void load()} disabled={loading}>{t('reports.refresh')}</button>
-        {canExport && <button className="button button--secondary" onClick={() => void exportCsv()} disabled={loading}>{t('reports.exportCsv')}</button>}
-        <button className="button button--secondary" onClick={printReport} disabled={loading || !summary}>{t('reports.print')}</button>
-      </div>
-      <p className="muted">{t('reports.basis')}</p>
+      <p className="section-note">{t('reports.basis')}</p>
     </section>
 
-    {loading && <p className="muted" role="status">{t('common.loading')}</p>}
+    {loading && <section className="card"><p className="muted" role="status">{t('common.loading')}</p></section>}
 
-    {summary && <div id="report-print-area">
+    {summary && <div id="report-print-area" className="stack">
       <section className="card">
-        <h3>{t('reports.summary')}</h3>
-        <p className="muted">{summary.clinicName || translate(locale, 'app.name')} ? {t('reports.generatedAt')}: {new Date(summary.generatedAt).toLocaleString()} ? {t('reports.timezone')}: {summary.range.timezone} ? {t('reports.range')}: {summary.range.from} ? {summary.range.to}</p>
+        <div className="card__header">
+          <div>
+            <h3>{t('reports.summary')}</h3>
+            <p className="section-note">{summary.clinicName || translate(locale, 'app.name')} | {t('reports.generatedAt')}: {new Date(summary.generatedAt).toLocaleString()} | {t('reports.timezone')}: {summary.range.timezone} | {t('reports.range')}: {summary.range.from} to {summary.range.to}</p>
+          </div>
+        </div>
         <div className="kpi-grid">
           <div className="card kpi-card"><span className="muted">{t('reports.kpi.appointments')}</span><strong>{summary.ops.appointments}</strong></div>
           <div className="card kpi-card"><span className="muted">{t('reports.kpi.completed')}</span><strong>{summary.ops.completed}</strong></div>
@@ -144,8 +151,12 @@ export function ReportsPage({ sessionUser, locale }: Props) {
       </section>
 
       {finance && <section className="card">
-        <h3>{t('reports.finance')}</h3>
-        <p className="muted">{summary.financeBasis}</p>
+        <div className="card__header">
+          <div>
+            <h3>{t('reports.finance')}</h3>
+            <p className="section-note">{summary.financeBasis}</p>
+          </div>
+        </div>
         <div className="kpi-grid">
           <div className="card kpi-card"><span className="muted">{t('reports.kpi.invoiced')}</span><strong>{formatMoneyMinor(finance.invoicedMinor)}</strong><span className="muted">{finance.postedInvoiceCount} {t('reports.postedInvoices')}</span></div>
           <div className="card kpi-card"><span className="muted">{t('reports.kpi.collected')}</span><strong>{formatMoneyMinor(finance.collectedMinor)}</strong></div>
@@ -156,12 +167,21 @@ export function ReportsPage({ sessionUser, locale }: Props) {
       </section>}
 
       <section className="card">
-        <h3>{t('reports.details')} ? {kinds.find(k=>k.key===kind)?.label}</h3>
-        {rows.length === 0 ? <p className="muted">{t('reports.noRows')}</p> : <div className="table-wrap"><table className="data-table">
+        <div className="card__header">
+          <div>
+            <h3>{t('reports.details')}: {kinds.find(k=>k.key===kind)?.label}</h3>
+            <p className="section-note">{t('reports.details')}</p>
+          </div>
+        </div>
+        {rows.length === 0 ? <div className="empty-state">{t('reports.noRows')}</div> : <div className="table-wrap"><table className="data-table">
           <thead><tr><th>{t('reports.col.date')}</th><th>{t('reports.col.reference')}</th><th>{t('reports.col.patient')}</th><th>{t('reports.col.description')}</th><th>{t('reports.col.amount')}</th><th>{t('reports.col.status')}</th></tr></thead>
           <tbody>{rows.map(r => <tr key={r.id}>
-            <td>{r.date}</td><td>{r.reference}</td><td>{r.patient}</td><td>{r.description}</td>
-            <td>{r.kind === 'appointment' ? '?' : formatMoneyMinor(r.amountMinor)}</td><td>{r.status}</td>
+            <td>{r.date ? new Date(r.date).toLocaleString() : '-'}</td>
+            <td>{r.reference || '-'}</td>
+            <td>{r.patient || '-'}</td>
+            <td>{r.description || '-'}</td>
+            <td>{r.kind === 'appointment' ? '-' : formatMoneyMinor(r.amountMinor)}</td>
+            <td>{r.status || '-'}</td>
           </tr>)}</tbody>
         </table></div>}
       </section>
