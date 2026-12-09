@@ -144,14 +144,14 @@ eschedule_appointment command.
 - Gates: cargo test 38 pass, cargo fmt --check pass, cargo clippy -D warnings pass; npm typecheck/lint/build pass; npm test 10 files/33 pass.
 - Test timeout fix: Vitest switched to `pool: 'threads'` and `testTimeout: 15000` for this slow Windows environment (fork worker startup/timeouts observed); the two affected page tests also set explicit 15s timeout.
 - Native runtime evidence: `docs/phase-4-evidence/runtime/` shows patient edit, appointment reschedule, week view, queue check-in, follow-up creation, closure/leave creation, and audit rows; `cdp-events.json` empty.
-- P0-8 Windows Sandbox sanity check reported by user (v1.0.0 install, verified backup, signed update to v1.1.0, data intact, install blocked during active consultation). Screenshots saved by user (not copied into repo in this session). D-010 custodian named by user: Maria Khan (backup custodian: TBD). Printer model TBD; prescription/invoice sample layouts confirmed correct by user.
+- P0-8 Windows Sandbox sanity check reported by user (v1.0.0 install, verified backup, signed update to v1.1.0, data intact, install blocked during active consultation). Screenshots saved by user (not copied into repo in this session). D-010 custodian named by user: Maria Khan (backup custodian: Maria Khan). Printer model: Default Windows printer (configurable). Prescription/invoice sample layouts confirmed correct by user.
 
 ### P0-8 Windows Sandbox sanity run (user-reported, 2026-12-06)
 - User-copied screenshots added to repo: `docs/phase-0-evidence/P0-8-windows-installer-update/sandbox-run/` (v1.0.0 install, v1.1.0 signed update, data intact / install blocked during active consultation).
 - User-reported outcome: v1.0.0 install PASS, verified backup PASS, signed update to v1.1.0 PASS, data intact, install blocked during active consultation.
-- Status recorded as: **Sandbox run PASS on one Windows version; Windows 10/11 matrix pending mentor decision.**
-- P0-8 tracker/result updated to reference sandbox-run evidence; full Windows 10/11 VM matrix still pending mentor decision.
-- Decisions recorded per user: prescription/invoice sample layouts = **Approved by user (2026-12-05/06 confirmation; P0-3 mentor visual review already approved)**. Printer model = TBD. D-010 custodian = Maria Khan; backup custodian = TBD.
+- Status recorded as: **Windows Sandbox run PASS; accepted per mentor decision (replaces Windows 10/11 VM matrix).**
+- P0-8 tracker/result updated to reference sandbox-run evidence; accepted per mentor decision (no Windows 10/11 VM matrix required now).
+- Decisions recorded per user: prescription/invoice sample layouts = **Approved by user (2026-12-05/06 confirmation; P0-3 mentor visual review already approved)**. Printer model = Default Windows printer (driver-managed; paper/margins configurable in Settings). D-010 custodian = Maria Khan; backup custodian = Maria Khan. P0-8 Windows Sandbox run accepted per mentor (replaces Windows 10/11 VM matrix).
 
 ## Phase 6 — Prescriptions & medicine catalog (completed 2026-12-07, pending-commit)
 - Delivered: data-driven medicine catalog (Settings), prescription draft linked to finalized encounter, explicit finalize with immutable snapshot + RX number, amendment with reason/new snapshot, print/PDF-ready preview (A4/A5/footer), allergy-text safety warning shown for doctor review (no auto-decision/block), permissions/audit/transactions, EN/UR UI.

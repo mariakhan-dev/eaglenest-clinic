@@ -5,8 +5,8 @@
 - D-010 signing/update key custodian: Maria Khan named as custodian. Backup custodian: TBD.
 
 ## Product decisions (recorded)
-- Printer model: TBD for now.
-- Prescription and invoice sample layouts: **Approved by user** (user confirmed layouts are correct; P0-3 mentor visual review approved 2026-12-05; explicit approval recorded 2026-12-06). If this changes, treat as pending and re-review before print rollout.
+- Printer model: Default Windows printer (driver-managed). Paper/margins configurable in Settings (A4/A5/Thermal80); record a specific clinic printer later only if needed.
+- Prescription and invoice sample layouts: **Approved by user** (P0-3 mentor visual review approved 2026-12-05; explicit user confirmation recorded 2026-12-06). Re-review before print rollout if changed.
 
 ## Deferred by plan/scope
 - Phase 5 Encounter vertical slice (not started in this session).
