@@ -19,6 +19,8 @@ const KEY_DEST: &str = "backup.destinationDir";
 const KEY_AUTO_CLOSE: &str = "backup.autoOnClose";
 const KEY_RETENTION: &str = "backup.retentionCount";
 const KEY_LAST_HASH: &str = "backup.lastPackageHash";
+const KEY_INTERVAL_MINUTES: &str = "backup.intervalMinutes";
+const KEY_LAST_AUTO_AT: &str = "backup.lastAutoAt";
 
 fn now_text() -> String {
     to_storage_timestamp(SystemClock.now_utc())
@@ -87,10 +89,12 @@ pub async fn get_settings(pool: &SqlitePool) -> Result<BackupSettingsDto, AppErr
         .unwrap_or_else(|| "true".into())
         == "true";
     let retention = settings::get_i64(pool, KEY_RETENTION, 10).await?;
+    let interval_minutes = settings::get_i64(pool, KEY_INTERVAL_MINUTES, 0).await?;
     Ok(BackupSettingsDto {
         destination_dir: dest,
         auto_on_close: auto,
         retention_count: retention.clamp(1, 100),
+        interval_minutes: interval_minutes.clamp(0, 24 * 60),
     })
 }
 
@@ -105,6 +109,7 @@ pub async fn update_settings(
         ensure_local_dir(Path::new(&dest))?;
     }
     let retention = req.retention_count.clamp(1, 100);
+    let interval_minutes = req.interval_minutes.clamp(0, 24 * 60);
     let now = now_text();
     let mut tx = pool.begin().await?;
     settings::set(
@@ -134,6 +139,15 @@ pub async fn update_settings(
         Some(correlation_id),
     )
     .await?;
+    settings::set(
+        &mut tx,
+        KEY_INTERVAL_MINUTES,
+        &interval_minutes.to_string(),
+        &now,
+        Some(&actor.id),
+        Some(correlation_id),
+    )
+    .await?;
     audit::insert(
         &mut tx,
         &new_id(),
@@ -155,6 +169,7 @@ pub async fn update_settings(
         destination_dir: dest,
         auto_on_close: req.auto_on_close,
         retention_count: retention,
+        interval_minutes,
     })
 }
 
@@ -249,6 +264,11 @@ pub async fn create_backup(
     fs::rename(&tmp_dir, &pkg_dir)
         .map_err(|e| AppError::internal(format!("finalize backup package: {e}")))?;
 
+    let actor_id = if actor.id == "system" {
+        None
+    } else {
+        Some(actor.id.as_str())
+    };
     let backup = BackupHistoryDto {
         id: new_id(),
         kind: kind.to_string(),
@@ -260,7 +280,7 @@ pub async fn create_backup(
         schema_version,
         app_version: app_version.to_string(),
         created_at: created_at.clone(),
-        created_by: Some(actor.id.clone()),
+        created_by: actor_id.map(|s| s.to_string()),
         verified_at: Some(created_at.clone()),
         error_message: None,
     };
@@ -273,7 +293,7 @@ pub async fn create_backup(
         KEY_LAST_HASH,
         &db_hash,
         &created_at,
-        Some(&actor.id),
+        actor_id,
         Some(correlation_id),
     )
     .await?;
@@ -282,7 +302,7 @@ pub async fn create_backup(
         &new_id(),
         &created_at,
         audit::NewAudit {
-            actor_user_id: Some(&actor.id),
+            actor_user_id: actor_id,
             actor_name: &actor.display_name,
             action: "backup.create",
             target_type: Some("backup"),
@@ -326,6 +346,50 @@ async fn apply_retention(pool: &SqlitePool, dest_root: &Path, keep: i64, keep_id
 
 pub async fn list_backups(pool: &SqlitePool) -> Result<Vec<BackupHistoryDto>, AppError> {
     Ok(backups::list(pool, 100).await?)
+}
+
+pub async fn maybe_run_scheduled_backup(
+    pool: &SqlitePool,
+    app_version: &str,
+) -> Result<Option<BackupOperationResult>, AppError> {
+    let settings = get_settings(pool).await?;
+    if settings.interval_minutes <= 0 || settings.destination_dir.trim().is_empty() {
+        return Ok(None);
+    }
+    let last = settings::get(pool, KEY_LAST_AUTO_AT).await?;
+    let now = SystemClock.now_utc();
+    if let Some(last) = last {
+        if let Ok(last_dt) = chrono::DateTime::parse_from_rfc3339(&last)
+            .map(|d| d.with_timezone(&chrono::Utc))
+            .or_else(|_| {
+                chrono::NaiveDateTime::parse_from_str(&last, "%Y-%m-%d %H:%M:%S").map(|n| {
+                    chrono::DateTime::<chrono::Utc>::from_naive_utc_and_offset(n, chrono::Utc)
+                })
+            })
+        {
+            let due = last_dt + chrono::Duration::minutes(settings.interval_minutes);
+            if now < due {
+                return Ok(None);
+            }
+        }
+    }
+    // System actor is for unattended local scheduler only; no user session required.
+    // created_by is stored as NULL to avoid FK conflicts and keep audit honest.
+    let actor = SessionUser {
+        id: "system".into(),
+        username: "system".into(),
+        display_name: "System".into(),
+        role_key: "owner".into(),
+        role_name: "Owner".into(),
+        is_owner: true,
+        permissions: vec!["settings.manage".into()],
+    };
+    let result = create_backup(pool, &actor, "scheduled", "scheduled-backup", app_version).await?;
+    let now_s = to_storage_timestamp(now);
+    let mut tx = pool.begin().await?;
+    settings::set(&mut tx, KEY_LAST_AUTO_AT, &now_s, &now_s, None, None).await?;
+    tx.commit().await?;
+    Ok(Some(result))
 }
 
 pub async fn verify_backup(

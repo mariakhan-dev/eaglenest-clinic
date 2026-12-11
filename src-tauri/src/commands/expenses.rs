@@ -26,6 +26,9 @@ pub async fn upsert_expense_category(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("expenses.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     expenses::upsert_category(pool, &actor, input, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -49,6 +52,9 @@ pub async fn create_expense(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("expenses.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     expenses::create_expense(pool, &actor, request, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -61,6 +67,9 @@ pub async fn void_expense(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("expenses.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     expenses::void_expense(pool, &actor, request, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))

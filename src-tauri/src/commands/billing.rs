@@ -25,6 +25,9 @@ pub async fn upsert_service(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("settings.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     billing::upsert_service(pool, &actor, input, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -49,6 +52,9 @@ pub async fn save_invoice_draft(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("billing.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     billing::save_invoice_draft(pool, &actor, request, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -73,6 +79,9 @@ pub async fn void_invoice_draft(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("billing.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     billing::void_invoice_draft(pool, &actor, request, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))

@@ -31,6 +31,9 @@ pub async fn create_follow_up(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("appointments.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     followups::create_follow_up(pool, &actor, request, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -72,6 +75,9 @@ pub async fn add_closure(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("settings.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     followups::add_closure(pool, &actor, request, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -99,6 +105,9 @@ pub async fn add_leave(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("settings.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     followups::add_leave(pool, &actor, request, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -125,6 +134,9 @@ pub async fn delete_closure(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("settings.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     followups::delete_closure(pool, &actor, &closure_id, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -138,6 +150,9 @@ pub async fn delete_leave(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("settings.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     followups::delete_leave(pool, &actor, &leave_id, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))

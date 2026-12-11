@@ -49,6 +49,9 @@ pub async fn create_patient(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("patients.create"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     patients::create_patient(pool, &actor, request, &correlation_id)
         .await
         .map_err(|error| CommandError::from_app(error, correlation_id, state.logger()))
@@ -63,6 +66,9 @@ pub async fn add_patient_alert(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("patients.create"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     patients::add_patient_alert(pool, &actor, &patient_id, request, &correlation_id)
         .await
         .map_err(|error| CommandError::from_app(error, correlation_id, state.logger()))
@@ -77,6 +83,9 @@ pub async fn update_patient(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("patients.create"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     patients::update_patient(pool, &actor, &patient_id, request, &correlation_id)
         .await
         .map_err(|error| CommandError::from_app(error, correlation_id, state.logger()))

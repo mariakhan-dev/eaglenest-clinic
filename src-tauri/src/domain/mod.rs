@@ -13,6 +13,7 @@ pub mod expenses;
 pub mod followups;
 pub mod ids;
 pub mod investigations;
+pub mod license;
 pub mod patients;
 pub mod prescriptions;
 pub mod reports;

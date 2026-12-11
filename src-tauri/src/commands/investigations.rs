@@ -25,6 +25,9 @@ pub async fn upsert_investigation_catalog(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("settings.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     investigations::upsert_catalog(pool, &actor, input, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -49,6 +52,9 @@ pub async fn create_investigation_order(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("investigations.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     investigations::create_order(pool, &actor, request, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -61,6 +67,9 @@ pub async fn add_investigation_result(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("investigations.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     investigations::add_result(pool, &actor, request, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -96,6 +105,9 @@ pub async fn upsert_document_template(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("settings.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     investigations::upsert_template(pool, &actor, input, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -120,6 +132,9 @@ pub async fn create_clinical_document(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("documents.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     investigations::create_document(pool, &actor, request, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -132,6 +147,9 @@ pub async fn finalize_clinical_document(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("documents.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     investigations::finalize_document(pool, &actor, request, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -168,6 +186,9 @@ pub async fn create_referral(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("documents.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     investigations::create_referral(pool, &actor, request, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -180,6 +201,9 @@ pub async fn update_referral_status(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("documents.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     investigations::update_referral_status(pool, &actor, request, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))

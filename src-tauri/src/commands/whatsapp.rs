@@ -25,6 +25,9 @@ pub async fn upsert_whatsapp_template(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("templates.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     whatsapp::upsert_template(pool, &actor, request, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -61,6 +64,9 @@ pub async fn mark_communication(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("reminders.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     whatsapp::mark_communication(pool, &actor, request, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))

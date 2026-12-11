@@ -30,6 +30,9 @@ pub async fn upsert_medicine(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("settings.manage"), &correlation_id)?; // catalog admin in Settings
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     prescriptions::upsert_medicine(pool, &actor, input, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -70,6 +73,9 @@ pub async fn save_prescription_draft(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("prescriptions.create"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     prescriptions::save_prescription_draft(pool, &actor, request, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -83,6 +89,9 @@ pub async fn finalize_prescription(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("prescriptions.finalize"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     prescriptions::finalize_prescription(pool, &actor, request, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))

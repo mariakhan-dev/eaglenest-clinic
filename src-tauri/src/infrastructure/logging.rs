@@ -10,10 +10,11 @@ use serde_json::json;
 use std::fs::{File, OpenOptions};
 use std::io::Write;
 use std::path::PathBuf;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
+#[derive(Clone)]
 pub struct Logger {
-    file: Mutex<Option<File>>,
+    file: Arc<Mutex<Option<File>>>,
 }
 
 impl Logger {
@@ -24,13 +25,13 @@ impl Logger {
             .append(true)
             .open(dir.join("app.log"))?;
         Ok(Self {
-            file: Mutex::new(Some(file)),
+            file: Arc::new(Mutex::new(Some(file))),
         })
     }
 
     pub fn disabled() -> Self {
         Self {
-            file: Mutex::new(None),
+            file: Arc::new(Mutex::new(None)),
         }
     }
 

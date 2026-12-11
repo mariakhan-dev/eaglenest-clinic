@@ -35,6 +35,9 @@ pub async fn create_user(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("users.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     users::create_user(pool, &actor, request, &correlation_id)
         .await
         .map_err(|error| CommandError::from_app(error, correlation_id, state.logger()))

@@ -24,6 +24,7 @@ pub struct BackupSettingsDto {
     pub destination_dir: String,
     pub auto_on_close: bool,
     pub retention_count: i64,
+    pub interval_minutes: i64,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -32,6 +33,7 @@ pub struct UpdateBackupSettingsRequest {
     pub destination_dir: String,
     pub auto_on_close: bool,
     pub retention_count: i64,
+    pub interval_minutes: i64,
 }
 
 #[derive(Debug, Clone, Deserialize)]

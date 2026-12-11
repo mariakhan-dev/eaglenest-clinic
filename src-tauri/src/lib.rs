@@ -191,7 +191,8 @@ pub fn run() {
                 ),
             );
 
-            app.manage(AppState::new(
+            let scheduler_logger = logger.clone();
+            let state = AppState::new(
                 pool,
                 db_error,
                 Mutex::new(None),
@@ -201,7 +202,36 @@ pub fn run() {
                 identifier,
                 logger,
                 log_dir,
-            ));
+            );
+            let scheduler_pool = state.pool().cloned();
+            let scheduler_version = state.app_version().to_string();
+            app.manage(state);
+
+            if let Some(pool) = scheduler_pool {
+                std::thread::spawn(move || loop {
+                    std::thread::sleep(std::time::Duration::from_secs(60));
+                    let pool = pool.clone();
+                    let version = scheduler_version.clone();
+                    let logger = scheduler_logger.clone();
+                    tauri::async_runtime::block_on(async move {
+                        match crate::application::backup::maybe_run_scheduled_backup(
+                            &pool, &version,
+                        )
+                        .await
+                        {
+                            Ok(Some(_)) => logger.info(
+                                "backup_scheduled_created",
+                                None,
+                                "scheduled backup created",
+                            ),
+                            Ok(None) => {}
+                            Err(e) => {
+                                logger.warn("backup_scheduled_failed", None, &format!("{e:?}"))
+                            }
+                        }
+                    });
+                });
+            }
 
             Ok(())
         })
@@ -284,6 +314,8 @@ pub fn run() {
             commands::backup::verify_backup,
             commands::backup::restore_backup,
             commands::backup::create_support_bundle,
+            commands::license::get_license_status,
+            commands::license::import_license,
             commands::dashboard::dashboard_summary,
             commands::reports::get_reports_summary,
             commands::reports::list_report_rows,

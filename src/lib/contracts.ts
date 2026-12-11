@@ -505,7 +505,7 @@ export interface ReportRowDto { id: string; date: string; kind: string; referenc
 export interface ReportExportDto { filename: string; csv: string; }
 export interface PrintSettingsDto { paper: string; marginMm: string; footer: string; }
 export interface InvoicePrintSettingsDto { invoice: PrintSettingsDto; receipt: PrintSettingsDto; }
-export interface BackupSettingsDto { destinationDir: string; autoOnClose: boolean; retentionCount: number; }
+export interface BackupSettingsDto { destinationDir: string; autoOnClose: boolean; retentionCount: number; intervalMinutes: number; }
 export interface BackupHistoryDto { id: string; kind: string; status: string; destinationPath: string; packageName: string; checksumSha256: string; bytesTotal: number; schemaVersion: number; appVersion: string; createdAt: string; createdBy: string | null; verifiedAt: string | null; errorMessage: string | null; }
 export interface BackupOperationResultDto { backup: BackupHistoryDto; verified: boolean; message: string; }
 export interface SupportBundleResultDto { path: string; message: string; }
@@ -517,5 +517,24 @@ export interface DiagnosticsInfoDto {
   dbPath: string;
   restorePending: boolean;
 }
+
+export interface LicenseStatusDto {
+  state: string;
+  productId: string;
+  installationId: string;
+  deviceHash: string;
+  requestCode: string;
+  customerName?: string | null;
+  licenseId?: string | null;
+  issuedAt?: string | null;
+  validFrom?: string | null;
+  expiresAt?: string | null;
+  issuerId?: string | null;
+  note?: string | null;
+  lastError?: string | null;
+  canWrite: boolean;
+  message: string;
+}
+
 export function canViewReports(user: SessionUser | null): boolean { return hasPermission(user, PERMISSIONS.dashboardView) || hasPermission(user, 'reports.view') || hasPermission(user, 'reports.finance'); }
 

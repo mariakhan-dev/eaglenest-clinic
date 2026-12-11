@@ -14,6 +14,7 @@ import type {
   SecuritySettings,
   SupportBundleResultDto,
   UpdateClinicProfileRequest,
+  LicenseStatusDto,
 } from '../../lib/contracts';
 import { AppCommandError } from '../../lib/errors';
 import { invokeCommand } from '../../lib/invoke';
@@ -81,6 +82,7 @@ export function SettingsPage({ locale }: Props) {
           <ClinicProfileCard locale={locale} initial={state.profile} />
           <SecurityCard locale={locale} initial={state.security} />
           <PrescriptionSettingsCard locale={locale} />
+          <LicenseCard locale={locale} />
           <DiagnosticsCard locale={locale} />
           <PrintSettingsCard locale={locale} />
           <MedicineCatalogCard locale={locale} />
@@ -272,6 +274,59 @@ function SecurityCard({ locale, initial }: { locale: Locale; initial: SecuritySe
 
 
 
+function LicenseCard({ locale }: { locale: Locale }) {
+  const [status, setStatus] = useState<LicenseStatusDto | null>(null);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<AppCommandError | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  async function load() { setError(null); try { setStatus(await invokeCommand<LicenseStatusDto>('get_license_status')); } catch (e) { setError(AppCommandError.from(e)); } }
+  useEffect(() => { void load(); }, []);
+  async function copyRequest() {
+    if (!status?.requestCode) return;
+    try { await navigator.clipboard.writeText(status.requestCode); setNotice(translate(locale,'license.copied')); }
+    catch { setNotice(status.requestCode); }
+  }
+  async function importNow() {
+    setBusy(true); setError(null); setNotice(null);
+    try {
+      const r = await invokeCommand<LicenseStatusDto>('import_license', { request: { licenseText: text } });
+      setStatus(r); setText(''); setNotice(translate(locale,'license.imported'));
+    } catch (e) { setError(AppCommandError.from(e)); } finally { setBusy(false); }
+  }
+  const tone = status?.state === 'active' || status?.state === 'trial' ? 'notice--success' : status?.state === 'expired' ? 'notice--warn' : 'notice--danger';
+  return (
+    <article className="card">
+      <div className="card__header">
+        <div>
+          <p className="eyebrow">{translate(locale, 'license.eyebrow')}</p>
+          <h2 className="card__title">{translate(locale, 'license.title')}</h2>
+          <p className="section-note">{translate(locale, 'license.note')}</p>
+        </div>
+        <div className="actions">
+          <button type="button" className="button button--secondary" onClick={() => void copyRequest()} disabled={!status?.requestCode}>{translate(locale,'license.copyRequest')}</button>
+        </div>
+      </div>
+      {error && <ErrorNotice error={error} locale={locale} onRetry={() => void load()} />}
+      {notice && <div className="notice notice--success">{notice}</div>}
+      {status && <div className={`notice ${tone}`} style={{marginBottom:12}}><strong>{status.state.toUpperCase()}</strong> ? {status.message}</div>}
+      <div className="settings-grid">
+        <div><p className="field-label">{translate(locale,'license.customer')}</p><p className="field-value">{status?.customerName || '?'}</p></div>
+        <div><p className="field-label">{translate(locale,'license.expiresAt')}</p><p className="field-value">{status?.expiresAt ? new Date(status.expiresAt).toLocaleString() : '?'}</p></div>
+        <div style={{gridColumn:'1 / -1'}}><p className="field-label">{translate(locale,'license.installationId')}</p><p className="field-value mono">{status?.installationId || '?'}</p></div>
+        <div style={{gridColumn:'1 / -1'}}><p className="field-label">{translate(locale,'license.requestCode')}</p><p className="field-value mono" style={{wordBreak:'break-all'}}>{status?.requestCode || '?'}</p></div>
+      </div>
+      <div className="divider" />
+      <FormField label={translate(locale,'license.importLabel')} htmlFor="license-text" hint={translate(locale,'license.importHint')}>
+        <textarea id="license-text" className="input" rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder={translate(locale,'license.importPlaceholder')} />
+      </FormField>
+      <div className="button-row" style={{marginTop:12}}>
+        <button type="button" className="button button--primary" disabled={busy || !text.trim()} onClick={() => void importNow()}>{busy ? translate(locale,'common.saving') : translate(locale,'license.importAction')}</button>
+      </div>
+    </article>
+  );
+}
+
 function DiagnosticsCard({ locale }: { locale: Locale }) {
   const [health, setHealth] = useState<HealthSnapshot | null>(null);
   const [diag, setDiag] = useState<DiagnosticsInfoDto | null>(null);
@@ -316,7 +371,7 @@ function DiagnosticsCard({ locale }: { locale: Locale }) {
 }
 
 function BackupCard({ locale }: { locale: Locale }) {
-  const [settings, setSettings] = useState<BackupSettingsDto>({ destinationDir: '', autoOnClose: true, retentionCount: 10 });
+  const [settings, setSettings] = useState<BackupSettingsDto>({ destinationDir: '', autoOnClose: true, retentionCount: 10, intervalMinutes: 0 });
   const [history, setHistory] = useState<BackupHistoryDto[]>([]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -372,6 +427,7 @@ function BackupCard({ locale }: { locale: Locale }) {
           <p className="eyebrow">{translate(locale, 'backup.eyebrow')}</p>
           <h2 className="card__title">{translate(locale, 'backup.title')}</h2>
           <p className="section-note">{translate(locale, 'backup.note')}</p>
+          <p className="section-note">{translate(locale, 'backup.scheduleNote')}</p>
         </div>
         <div className="actions">
           <button type="button" className="button button--primary" disabled={busy} onClick={() => void createNow()}>{busy ? translate(locale, 'common.saving') : translate(locale, 'backup.createNow')}</button>
@@ -386,6 +442,9 @@ function BackupCard({ locale }: { locale: Locale }) {
         </FormField>
         <FormField label={translate(locale, 'backup.retention')} htmlFor="backup-retention">
           <input id="backup-retention" className="input input--narrow" type="number" min={1} max={100} value={settings.retentionCount} onChange={(e) => setSettings({ ...settings, retentionCount: Number(e.target.value || 10) })} />
+        </FormField>
+        <FormField label={translate(locale, 'backup.intervalMinutes')} htmlFor="backup-interval">
+          <input id="backup-interval" className="input input--narrow" type="number" min={0} max={1440} value={settings.intervalMinutes} onChange={(e) => setSettings({ ...settings, intervalMinutes: Number(e.target.value || 0) })} />
         </FormField>
         <label className="checkbox-row">
           <input type="checkbox" checked={settings.autoOnClose} onChange={(e) => setSettings({ ...settings, autoOnClose: e.target.checked })} />

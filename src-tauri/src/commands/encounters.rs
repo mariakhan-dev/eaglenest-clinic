@@ -55,6 +55,9 @@ pub async fn save_encounter_draft(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("encounters.create"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     encounters::save_encounter_draft(pool, &actor, request, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -68,6 +71,9 @@ pub async fn finalize_encounter(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("encounters.finalize"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    crate::application::license::require_writable(pool, state.app_version())
+        .await
+        .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
     encounters::finalize_encounter(pool, &actor, request, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
