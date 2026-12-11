@@ -253,6 +253,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::system::app_health,
             commands::system::app_info,
+            commands::system::diagnostics_info,
+            commands::system::exit_app,
             commands::auth::setup_status,
             commands::auth::complete_setup,
             commands::auth::login,

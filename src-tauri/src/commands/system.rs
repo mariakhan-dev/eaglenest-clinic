@@ -1,5 +1,6 @@
 use crate::application::health::{self, HealthSnapshot};
 use crate::commands::error::CommandError;
+use crate::commands::guard;
 use crate::domain::ids::new_correlation_id;
 use crate::infrastructure::db;
 use crate::AppState;
@@ -73,4 +74,50 @@ pub fn app_info(state: State<'_, AppState>) -> AppInfo {
         started_at: state.started_at().to_string(),
         target_os: std::env::consts::OS.to_string(),
     }
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct DiagnosticsInfo {
+    pub schema_version: u32,
+    pub correlation_id: String,
+    pub log_dir: String,
+    pub db_path: String,
+    pub restore_pending: bool,
+}
+
+#[tauri::command]
+pub async fn diagnostics_info(state: State<'_, AppState>) -> Result<DiagnosticsInfo, CommandError> {
+    let correlation_id = new_correlation_id();
+    guard::require(&state, Some("settings.manage"), &correlation_id).map_err(|e| e)?;
+    let pool = guard::pool(&state, &correlation_id)?;
+    // db path
+    let row = sqlx::query("PRAGMA database_list")
+        .fetch_one(pool)
+        .await
+        .map_err(|_e| {
+            CommandError::new(
+                "DATABASE_UNAVAILABLE",
+                "Could not read diagnostics info.",
+                true,
+                correlation_id.clone(),
+            )
+        })?;
+    use sqlx::Row;
+    let db_path: String = row.try_get::<String, _>(2).unwrap_or_default();
+    let restore_pending = std::path::PathBuf::from(&db_path)
+        .with_extension("restore-pending.json")
+        .exists();
+    Ok(DiagnosticsInfo {
+        schema_version: 1,
+        correlation_id,
+        log_dir: state.log_dir().to_string_lossy().to_string(),
+        db_path,
+        restore_pending,
+    })
+}
+
+#[tauri::command]
+pub fn exit_app(app: tauri::AppHandle) {
+    app.exit(0);
 }

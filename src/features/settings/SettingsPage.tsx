@@ -6,6 +6,8 @@ import type {
   BackupOperationResultDto,
   BackupSettingsDto,
   ClinicProfile,
+  DiagnosticsInfoDto,
+  HealthSnapshot,
   InvoicePrintSettingsDto,
   MedicineDto,
   MedicineInput,
@@ -79,6 +81,7 @@ export function SettingsPage({ locale }: Props) {
           <ClinicProfileCard locale={locale} initial={state.profile} />
           <SecurityCard locale={locale} initial={state.security} />
           <PrescriptionSettingsCard locale={locale} />
+          <DiagnosticsCard locale={locale} />
           <PrintSettingsCard locale={locale} />
           <MedicineCatalogCard locale={locale} />
           <BackupCard locale={locale} />
@@ -269,6 +272,49 @@ function SecurityCard({ locale, initial }: { locale: Locale; initial: SecuritySe
 
 
 
+function DiagnosticsCard({ locale }: { locale: Locale }) {
+  const [health, setHealth] = useState<HealthSnapshot | null>(null);
+  const [diag, setDiag] = useState<DiagnosticsInfoDto | null>(null);
+  const [error, setError] = useState<AppCommandError | null>(null);
+  async function load() {
+    setError(null);
+    try {
+      const [h, d] = await Promise.all([
+        invokeCommand<HealthSnapshot>('app_health'),
+        invokeCommand<DiagnosticsInfoDto>('diagnostics_info'),
+      ]);
+      setHealth(h); setDiag(d);
+    } catch (e) { setError(AppCommandError.from(e)); }
+  }
+  useEffect(() => { void load(); }, []);
+  return (
+    <article className="card">
+      <div className="card__header">
+        <div>
+          <p className="eyebrow">{translate(locale, 'diagnostics.eyebrow')}</p>
+          <h2 className="card__title">{translate(locale, 'diagnostics.title')}</h2>
+          <p className="section-note">{translate(locale, 'diagnostics.note')}</p>
+        </div>
+        <div className="actions">
+          <button type="button" className="button button--secondary" onClick={() => void load()}>{translate(locale, 'reports.refresh')}</button>
+        </div>
+      </div>
+      {error && <ErrorNotice error={error} locale={locale} onRetry={() => void load()} />}
+      {diag?.restorePending && <div className="notice notice--warn">{translate(locale, 'diagnostics.restorePending')}</div>}
+      <div className="settings-grid">
+        <div><p className="field-label">{translate(locale, 'diagnostics.appVersion')}</p><p className="field-value">{health?.appVersion ?? '?'}</p></div>
+        <div><p className="field-label">{translate(locale, 'diagnostics.dbStatus')}</p><p className="field-value">{health ? (health.database.ready ? translate(locale,'diagnostics.ready') : translate(locale,'diagnostics.notReady')) : '?'}</p></div>
+        <div><p className="field-label">{translate(locale, 'diagnostics.schema')}</p><p className="field-value">{health?.database.schema ?? '?'}</p></div>
+        <div><p className="field-label">{translate(locale, 'diagnostics.integrity')}</p><p className="field-value">{health?.database.integrity ?? '?'}</p></div>
+        <div><p className="field-label">{translate(locale, 'diagnostics.journal')}</p><p className="field-value">{health?.database.journalMode ?? '?'}</p></div>
+        <div><p className="field-label">{translate(locale, 'diagnostics.foreignKeys')}</p><p className="field-value">{health ? (health.database.foreignKeys ? 'ON' : 'OFF') : '?'}</p></div>
+        <div style={{gridColumn:'1 / -1'}}><p className="field-label">{translate(locale, 'diagnostics.dbPath')}</p><p className="field-value mono">{diag?.dbPath || '?'}</p></div>
+        <div style={{gridColumn:'1 / -1'}}><p className="field-label">{translate(locale, 'diagnostics.logDir')}</p><p className="field-value mono">{diag?.logDir || '?'}</p></div>
+      </div>
+    </article>
+  );
+}
+
 function BackupCard({ locale }: { locale: Locale }) {
   const [settings, setSettings] = useState<BackupSettingsDto>({ destinationDir: '', autoOnClose: true, retentionCount: 10 });
   const [history, setHistory] = useState<BackupHistoryDto[]>([]);
@@ -363,6 +409,7 @@ function BackupCard({ locale }: { locale: Locale }) {
       <div className="button-row">
         <button type="button" className="button button--secondary" disabled={busy || !verifyPath.trim()} onClick={() => void verify()}>{translate(locale, 'backup.verify')}</button>
         <button type="button" className="button button--danger" disabled={busy || !restorePath.trim()} onClick={() => void restore()}>{translate(locale, 'backup.restore')}</button>
+        <button type="button" className="button button--secondary" onClick={() => void invokeCommand('exit_app').catch(() => window.close())}>{translate(locale, 'backup.restartNow')}</button>
       </div>
 
       <div className="divider" />
