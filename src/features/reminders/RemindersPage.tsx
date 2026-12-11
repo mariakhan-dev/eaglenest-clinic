@@ -113,8 +113,9 @@ export function RemindersPage({ sessionUser, locale }: Props) {
             <strong>{r.patientName}</strong>
             <div className="list-row__meta">{r.patientNumber} | {new Date(r.dueAt).toLocaleString()} | {t('reminders.status')}: {r.status}</div>
             <div className="list-row__meta">{t('reminders.phone')}: {r.phone || t('reminders.noPhone')} {r.whatsappOptOut ? <span className="badge badge--warn" style={{marginInlineStart:8}}>{t('reminders.optedOut')}</span> : null}</div>
+            {!r.phone && <div className="list-row__meta muted">{t('reminders.needPhone')}</div>}
           </div>
-          <div className="list-row__actions"><button className="button button--primary" disabled={busy || !r.phone || r.whatsappOptOut} onClick={() => void prepare(r.id)}>{t('reminders.prepare')}</button></div>
+          <div className="list-row__actions"><button type="button" className="button button--primary" disabled={busy || !r.phone || r.whatsappOptOut} onClick={() => void prepare(r.id)}>{t('reminders.prepare')}</button></div>
         </div>
       </li>)}</ul>}
     </section>
@@ -145,7 +146,7 @@ export function RemindersPage({ sessionUser, locale }: Props) {
         <label className="full-width">{t('reminders.manualMessage')}<textarea rows={4} value={manualMessage} onChange={e=>setManualMessage(e.target.value)} placeholder={t('reminders.manualMessage')} /></label>
       </div>
       <p className="section-note">{t('reminders.manualTip')}</p>
-      <div className="actions"><button className="button button--secondary" disabled={busy} onClick={() => void openManualWhatsApp()}>{t('reminders.manualOpen')}</button></div>
+      <div className="actions"><button type="button" className="button button--secondary" disabled={busy} onClick={() => void openManualWhatsApp()}>{t('reminders.manualOpen')}</button></div>
     </section>
 
     {canTemplates && <section className="card">

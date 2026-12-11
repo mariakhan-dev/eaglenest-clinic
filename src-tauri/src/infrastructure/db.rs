@@ -62,6 +62,20 @@ pub async fn initialize(path: &Path) -> Result<SqlitePool, DbError> {
         std::fs::create_dir_all(parent)?;
     }
 
+    // Best-effort local safety copy before migrations/open for existing DBs.
+    // Never blocks fresh install; copy is local-only (path already validated as safe/local).
+    if path.exists() {
+        let stamp = chrono::Utc::now().format("%Y%m%d-%H%M%S").to_string();
+        let base = path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("clinic");
+        let backup_path = path.with_file_name(format!("{base}.pre-migration-{stamp}.bak"));
+        if !backup_path.exists() {
+            let _ = std::fs::copy(path, &backup_path);
+        }
+    }
+
     let options = SqliteConnectOptions::new()
         .filename(path)
         .create_if_missing(true)
@@ -139,8 +153,8 @@ mod tests {
         let (_temp, pool) = open_temp_db().await;
         let facts = read_health(&pool).await.unwrap();
 
-        assert_eq!(facts.schema, 11);
-        assert_eq!(facts.migrations_applied, 11);
+        assert_eq!(facts.schema, 12);
+        assert_eq!(facts.migrations_applied, 12);
         assert_eq!(facts.integrity, "ok");
         assert_eq!(facts.journal_mode.to_lowercase(), "wal");
         assert!(facts.foreign_keys);
@@ -151,7 +165,7 @@ mod tests {
                 .fetch_one(&pool)
                 .await
                 .unwrap();
-        assert_eq!(schema_value, "11");
+        assert_eq!(schema_value, "12");
     }
 
     #[tokio::test]
@@ -172,7 +186,7 @@ mod tests {
 
         let pool = initialize(&path).await.unwrap();
         let facts = read_health(&pool).await.unwrap();
-        assert_eq!(facts.migrations_applied, 11);
+        assert_eq!(facts.migrations_applied, 12);
 
         let owner: String = sqlx::query_scalar("SELECT value FROM app_meta WHERE key = 'owner'")
             .fetch_one(&pool)

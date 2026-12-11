@@ -1,6 +1,7 @@
 pub mod appointments;
 pub mod audit;
 pub mod auth;
+pub mod backup;
 pub mod billing;
 pub mod dashboard;
 pub mod encounters;

@@ -30,6 +30,7 @@ pub struct AppState {
     app_version: String,
     identifier: String,
     logger: Logger,
+    log_dir: PathBuf,
 }
 
 impl AppState {
@@ -43,6 +44,7 @@ impl AppState {
         app_version: String,
         identifier: String,
         logger: Logger,
+        log_dir: PathBuf,
     ) -> Self {
         Self {
             pool,
@@ -53,6 +55,7 @@ impl AppState {
             app_version,
             identifier,
             logger,
+            log_dir,
         }
     }
 
@@ -67,6 +70,7 @@ impl AppState {
             app_version: "0.1.0".to_string(),
             identifier: "com.eaglenest.clinic".to_string(),
             logger,
+            log_dir: std::env::temp_dir(),
         }
     }
 
@@ -105,6 +109,10 @@ impl AppState {
     pub fn logger(&self) -> &Logger {
         &self.logger
     }
+
+    pub fn log_dir(&self) -> &Path {
+        &self.log_dir
+    }
 }
 
 fn open_database(path: &Path) -> Result<SqlitePool, DbError> {
@@ -142,7 +150,8 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
-            let logger = match Logger::new(log_directory(app)) {
+            let log_dir = log_directory(app);
+            let logger = match Logger::new(log_dir.clone()) {
                 Ok(logger) => logger,
                 Err(error) => {
                     eprintln!("EagleNest file logging unavailable: {error}");
@@ -156,13 +165,17 @@ pub fn run() {
             let identifier = app.config().identifier.clone();
 
             let (pool, db_error) = match database_path(app) {
-                Ok(path) => match open_database(&path) {
-                    Ok(pool) => (Some(pool), None),
-                    Err(error) => {
-                        logger.error("database_init_failed", None, &format!("{error}"));
-                        (None, Some(format!("{error}")))
+                Ok(path) => {
+                    // Apply a previously staged, verified restore before opening DB.
+                    crate::application::backup::apply_pending_restore_if_any(&path, &logger);
+                    match open_database(&path) {
+                        Ok(pool) => (Some(pool), None),
+                        Err(error) => {
+                            logger.error("database_init_failed", None, &format!("{error}"));
+                            (None, Some(format!("{error}")))
+                        }
                     }
-                },
+                }
                 Err(error) => {
                     logger.error("app_data_dir_failed", None, &error);
                     (None, Some(error))
@@ -187,9 +200,55 @@ pub fn run() {
                 app_version,
                 identifier,
                 logger,
+                log_dir,
             ));
 
             Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                let state = window.state::<AppState>();
+                let Some(pool) = state.pool().cloned() else {
+                    return;
+                };
+                let actor = {
+                    let guard = state.session();
+                    guard.as_ref().and_then(|s| {
+                        if s.user.permissions.iter().any(|p| p == "settings.manage") {
+                            Some(s.user.clone())
+                        } else {
+                            None
+                        }
+                    })
+                };
+                let Some(actor) = actor else {
+                    return;
+                };
+                // Always decide asynchronously; prevent close only when we will actually back up.
+                let app_handle = window.app_handle().clone();
+                let app_version = state.app_version().to_string();
+                // Peek setting synchronously via blocking task is avoided; use prevent_close then decide.
+                // But to keep UX simple: prevent close, then either backup+exit or exit.
+                api.prevent_close();
+                tauri::async_runtime::spawn(async move {
+                    let should_backup = match crate::application::backup::get_settings(&pool).await
+                    {
+                        Ok(s) => s.auto_on_close && !s.destination_dir.trim().is_empty(),
+                        Err(_) => false,
+                    };
+                    if should_backup {
+                        let _ = crate::application::backup::create_backup(
+                            &pool,
+                            &actor,
+                            "on_close",
+                            "close-backup",
+                            &app_version,
+                        )
+                        .await;
+                    }
+                    app_handle.exit(0);
+                });
+            }
         })
         .invoke_handler(tauri::generate_handler![
             commands::system::app_health,
@@ -216,6 +275,13 @@ pub fn run() {
             commands::settings::update_prescription_settings,
             commands::settings::get_print_settings,
             commands::settings::update_print_settings,
+            commands::backup::get_backup_settings,
+            commands::backup::update_backup_settings,
+            commands::backup::list_backups,
+            commands::backup::create_backup,
+            commands::backup::verify_backup,
+            commands::backup::restore_backup,
+            commands::backup::create_support_bundle,
             commands::dashboard::dashboard_summary,
             commands::reports::get_reports_summary,
             commands::reports::list_report_rows,

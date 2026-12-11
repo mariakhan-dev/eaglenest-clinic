@@ -2,11 +2,15 @@
 import { FormField } from '../../components/FormField';
 import { ErrorNotice } from '../../components/ErrorNotice';
 import type {
+  BackupHistoryDto,
+  BackupOperationResultDto,
+  BackupSettingsDto,
   ClinicProfile,
   InvoicePrintSettingsDto,
   MedicineDto,
   MedicineInput,
   SecuritySettings,
+  SupportBundleResultDto,
   UpdateClinicProfileRequest,
 } from '../../lib/contracts';
 import { AppCommandError } from '../../lib/errors';
@@ -77,6 +81,7 @@ export function SettingsPage({ locale }: Props) {
           <PrescriptionSettingsCard locale={locale} />
           <PrintSettingsCard locale={locale} />
           <MedicineCatalogCard locale={locale} />
+          <BackupCard locale={locale} />
           <PasswordCard locale={locale} />
         </>
       )}
@@ -262,6 +267,115 @@ function SecurityCard({ locale, initial }: { locale: Locale; initial: SecuritySe
   );
 }
 
+
+
+function BackupCard({ locale }: { locale: Locale }) {
+  const [settings, setSettings] = useState<BackupSettingsDto>({ destinationDir: '', autoOnClose: true, retentionCount: 10 });
+  const [history, setHistory] = useState<BackupHistoryDto[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<AppCommandError | null>(null);
+  const [verifyPath, setVerifyPath] = useState('');
+  const [restorePath, setRestorePath] = useState('');
+
+  async function load() {
+    const [s, h] = await Promise.all([
+      invokeCommand<BackupSettingsDto>('get_backup_settings'),
+      invokeCommand<BackupHistoryDto[]>('list_backups'),
+    ]);
+    setSettings(s); setHistory(h);
+  }
+  useEffect(() => { void load().catch((e) => setError(AppCommandError.from(e))); }, []);
+
+  async function save() {
+    setBusy(true); setError(null); setNotice(null);
+    try { const s = await invokeCommand<BackupSettingsDto>('update_backup_settings', { request: settings }); setSettings(s); setNotice(translate(locale, 'backup.saved')); }
+    catch (e) { setError(AppCommandError.from(e)); }
+    finally { setBusy(false); }
+  }
+  async function createNow() {
+    setBusy(true); setError(null); setNotice(null);
+    try { const r = await invokeCommand<BackupOperationResultDto>('create_backup', { request: { kind: 'manual' } }); setNotice(r.message); await load(); }
+    catch (e) { setError(AppCommandError.from(e)); }
+    finally { setBusy(false); }
+  }
+  async function verify() {
+    setBusy(true); setError(null); setNotice(null);
+    try { const r = await invokeCommand<BackupOperationResultDto>('verify_backup', { request: { packagePath: verifyPath } }); setNotice(r.message); await load(); }
+    catch (e) { setError(AppCommandError.from(e)); }
+    finally { setBusy(false); }
+  }
+  async function restore() {
+    if (!window.confirm(translate(locale, 'backup.restoreConfirm'))) return;
+    setBusy(true); setError(null); setNotice(null);
+    try { const r = await invokeCommand<BackupOperationResultDto>('restore_backup', { request: { packagePath: restorePath } }); setNotice(r.message); }
+    catch (e) { setError(AppCommandError.from(e)); }
+    finally { setBusy(false); }
+  }
+  async function supportBundle() {
+    setBusy(true); setError(null); setNotice(null);
+    try { const r = await invokeCommand<SupportBundleResultDto>('create_support_bundle'); setNotice(`${r.message} (${r.path})`); }
+    catch (e) { setError(AppCommandError.from(e)); }
+    finally { setBusy(false); }
+  }
+
+  return (
+    <article className="card">
+      <div className="card__header">
+        <div>
+          <p className="eyebrow">{translate(locale, 'backup.eyebrow')}</p>
+          <h2 className="card__title">{translate(locale, 'backup.title')}</h2>
+          <p className="section-note">{translate(locale, 'backup.note')}</p>
+        </div>
+        <div className="actions">
+          <button type="button" className="button button--primary" disabled={busy} onClick={() => void createNow()}>{busy ? translate(locale, 'common.saving') : translate(locale, 'backup.createNow')}</button>
+          <button type="button" className="button button--secondary" disabled={busy} onClick={() => void supportBundle()}>{translate(locale, 'backup.supportBundle')}</button>
+        </div>
+      </div>
+      {error && <ErrorNotice error={error} locale={locale} onRetry={() => void load().catch((e) => setError(AppCommandError.from(e)))} />}
+      {notice && <div className="notice notice--success">{notice}</div>}
+      <div className="form-grid">
+        <FormField label={translate(locale, 'backup.destination')} htmlFor="backup-dest">
+          <input id="backup-dest" className="input" value={settings.destinationDir} onChange={(e) => setSettings({ ...settings, destinationDir: e.target.value })} placeholder="C:\\EagleNestBackups" />
+        </FormField>
+        <FormField label={translate(locale, 'backup.retention')} htmlFor="backup-retention">
+          <input id="backup-retention" className="input input--narrow" type="number" min={1} max={100} value={settings.retentionCount} onChange={(e) => setSettings({ ...settings, retentionCount: Number(e.target.value || 10) })} />
+        </FormField>
+        <label className="checkbox-row">
+          <input type="checkbox" checked={settings.autoOnClose} onChange={(e) => setSettings({ ...settings, autoOnClose: e.target.checked })} />
+          <span>{translate(locale, 'backup.autoOnClose')}</span>
+        </label>
+      </div>
+      <div className="button-row" style={{ marginTop: 12 }}>
+        <button type="button" className="button button--secondary" disabled={busy} onClick={() => void save()}>{translate(locale, 'backup.save')}</button>
+      </div>
+
+      <div className="divider" />
+      <h3 className="card__title">{translate(locale, 'backup.verifyRestoreTitle')}</h3>
+      <p className="section-note">{translate(locale, 'backup.verifyRestoreNote')}</p>
+      <div className="form-grid">
+        <div className="full-width">
+          <FormField label={translate(locale, 'backup.packagePath')} htmlFor="backup-verify">
+            <input id="backup-verify" className="input" value={verifyPath} onChange={(e) => { setVerifyPath(e.target.value); setRestorePath(e.target.value); }} placeholder={translate(locale, 'backup.packagePlaceholder')} />
+          </FormField>
+        </div>
+      </div>
+      <div className="button-row">
+        <button type="button" className="button button--secondary" disabled={busy || !verifyPath.trim()} onClick={() => void verify()}>{translate(locale, 'backup.verify')}</button>
+        <button type="button" className="button button--danger" disabled={busy || !restorePath.trim()} onClick={() => void restore()}>{translate(locale, 'backup.restore')}</button>
+      </div>
+
+      <div className="divider" />
+      <h3 className="card__title">{translate(locale, 'backup.history')}</h3>
+      {history.length === 0 ? <p className="muted">{translate(locale, 'backup.noHistory')}</p> : (
+        <div className="table-wrap"><table className="data-table">
+          <thead><tr><th>{translate(locale, 'backup.when')}</th><th>{translate(locale, 'backup.kind')}</th><th>{translate(locale, 'backup.status')}</th><th>{translate(locale, 'backup.package')}</th></tr></thead>
+          <tbody>{history.map((b) => <tr key={b.id}><td>{new Date(b.createdAt).toLocaleString()}</td><td>{b.kind}</td><td><span className={`badge ${b.status === 'failed' ? 'badge--danger' : 'badge--ok'}`}>{b.status}</span></td><td className="mono" style={{wordBreak:'break-all'}}>{b.packageName}</td></tr>)}</tbody>
+        </table></div>
+      )}
+    </article>
+  );
+}
 function PasswordCard({ locale }: { locale: Locale }) {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');

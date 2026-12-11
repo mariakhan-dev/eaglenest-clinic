@@ -6,6 +6,7 @@
 pub mod app_meta;
 pub mod appointments;
 pub mod audit;
+pub mod backups;
 pub mod billing;
 pub mod encounters;
 pub mod expenses;

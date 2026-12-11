@@ -863,3 +863,35 @@ code,
 .form-grid + .form-grid { margin-top: var(--space-3); }
 .card > h4 { margin: 0; font-size: 14px; }
 .table-wrap { overflow-x: auto; }
+
+/* Backup/settings + responsive polish */
+.divider { height: 1px; background: var(--color-border); margin: var(--space-4) 0; border: 0; }
+.mono { word-break: break-all; }
+.checkbox-row input[type="checkbox"] { width: 18px; height: 18px; }
+.card__header .actions { margin-left: auto; }
+.table-wrap .data-table { min-width: 640px; }
+
+@media (max-width: 1100px) {
+  .card__header { flex-direction: column; align-items: stretch; }
+  .card__header .actions { margin-left: 0; }
+}
+
+@media (max-width: 860px) {
+  .page__header { flex-direction: column; align-items: stretch; }
+  .header-actions { width: 100%; flex-wrap: wrap; }
+  .content { padding: var(--space-3); }
+  .card { padding: var(--space-4); }
+  .stat-value { font-size: 24px; }
+  .actions, .button-row, .list-row__actions { width: 100%; }
+  .actions > .button, .button-row > .button, .list-row__actions > .button { flex: 1 1 160px; }
+  .input--narrow { max-width: 100%; }
+  .table-wrap .data-table { min-width: 520px; }
+}
+
+@media (max-width: 560px) {
+  .nav-item { padding: 10px 8px; font-size: 13px; }
+  .button, .button-primary, .button-secondary, .button-danger { width: 100%; justify-content: center; }
+  .actions > .button, .button-row > .button, .list-row__actions > .button { flex-basis: 100%; }
+  .filter-bar { flex-direction: column; align-items: stretch; }
+  .filter-bar input { min-width: 0; width: 100%; }
+}
