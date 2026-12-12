@@ -113,7 +113,7 @@ export function DashboardPage({ locale }: Props) {
                     <div className="activity__body">
                       <strong>{entry.summary}</strong>
                       <span className="muted">
-                        {entry.actorName} · {entry.action}
+                        {entry.actorName} ? {entry.action}
                       </span>
                     </div>
                     <span className="muted mono activity__time">

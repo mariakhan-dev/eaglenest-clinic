@@ -46,7 +46,7 @@ export function ExpensesPage({ sessionUser, locale }: Props) {
     catch (e) { setError(AppCommandError.from(e)); }
   }
   async function voidExpense(id: string) {
-    try { await invokeCommand('void_expense', { request: { expenseId: id, reason: voidReason || 'Voided by user' } }); setVoidReason(''); setNotice(t('expenses.expenseVoided')); await load(); }
+    try { await invokeCommand('void_expense', { request: { expenseId: id, reason: voidReason || t('billing.voidDefaultReason') } }); setVoidReason(''); setNotice(t('expenses.expenseVoided')); await load(); }
     catch (e) { setError(AppCommandError.from(e)); }
   }
   async function openSession() {

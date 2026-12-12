@@ -295,6 +295,17 @@ function LicenseCard({ locale }: { locale: Locale }) {
     } catch (e) { setError(AppCommandError.from(e)); } finally { setBusy(false); }
   }
   const tone = status?.state === 'active' || status?.state === 'trial' ? 'notice--success' : status?.state === 'expired' ? 'notice--warn' : 'notice--danger';
+  const stateLabel = !status
+    ? '—'
+    : status.state === 'active'
+      ? translate(locale, 'license.active')
+      : status.state === 'trial'
+        ? translate(locale, 'license.trial')
+        : status.state === 'grace'
+          ? translate(locale, 'license.grace')
+          : status.state === 'expired'
+            ? translate(locale, 'license.expired')
+            : translate(locale, 'license.notActivated');
   return (
     <article className="card">
       <div className="card__header">
@@ -309,12 +320,17 @@ function LicenseCard({ locale }: { locale: Locale }) {
       </div>
       {error && <ErrorNotice error={error} locale={locale} onRetry={() => void load()} />}
       {notice && <div className="notice notice--success">{notice}</div>}
-      {status && <div className={`notice ${tone}`} style={{marginBottom:12}}><strong>{status.state.toUpperCase()}</strong> ? {status.message}</div>}
+      {status && (
+        <div className={`notice ${tone}`}>
+          <strong>{stateLabel}</strong>
+          <div>{status.message}</div>
+        </div>
+      )}
       <div className="settings-grid">
-        <div><p className="field-label">{translate(locale,'license.customer')}</p><p className="field-value">{status?.customerName || '?'}</p></div>
-        <div><p className="field-label">{translate(locale,'license.expiresAt')}</p><p className="field-value">{status?.expiresAt ? new Date(status.expiresAt).toLocaleString() : '?'}</p></div>
-        <div style={{gridColumn:'1 / -1'}}><p className="field-label">{translate(locale,'license.installationId')}</p><p className="field-value mono">{status?.installationId || '?'}</p></div>
-        <div style={{gridColumn:'1 / -1'}}><p className="field-label">{translate(locale,'license.requestCode')}</p><p className="field-value mono" style={{wordBreak:'break-all'}}>{status?.requestCode || '?'}</p></div>
+        <div><p className="field-label">{translate(locale,'license.customer')}</p><p className="field-value">{status?.customerName || '—'}</p></div>
+        <div><p className="field-label">{translate(locale,'license.expiresAt')}</p><p className="field-value">{status?.expiresAt ? new Date(status.expiresAt).toLocaleString() : '—'}</p></div>
+        <div className="settings-grid__full"><p className="field-label">{translate(locale,'license.installationId')}</p><p className="field-value mono">{status?.installationId || '—'}</p></div>
+        <div className="settings-grid__full"><p className="field-label">{translate(locale,'license.requestCode')}</p><p className="field-value mono">{status?.requestCode || '—'}</p><p className="field__hint">{translate(locale, 'license.requestHint')}</p></div>
       </div>
       <div className="divider" />
       <FormField label={translate(locale,'license.importLabel')} htmlFor="license-text" hint={translate(locale,'license.importHint')}>
@@ -357,14 +373,14 @@ function DiagnosticsCard({ locale }: { locale: Locale }) {
       {error && <ErrorNotice error={error} locale={locale} onRetry={() => void load()} />}
       {diag?.restorePending && <div className="notice notice--warn">{translate(locale, 'diagnostics.restorePending')}</div>}
       <div className="settings-grid">
-        <div><p className="field-label">{translate(locale, 'diagnostics.appVersion')}</p><p className="field-value">{health?.appVersion ?? '?'}</p></div>
-        <div><p className="field-label">{translate(locale, 'diagnostics.dbStatus')}</p><p className="field-value">{health ? (health.database.ready ? translate(locale,'diagnostics.ready') : translate(locale,'diagnostics.notReady')) : '?'}</p></div>
-        <div><p className="field-label">{translate(locale, 'diagnostics.schema')}</p><p className="field-value">{health?.database.schema ?? '?'}</p></div>
-        <div><p className="field-label">{translate(locale, 'diagnostics.integrity')}</p><p className="field-value">{health?.database.integrity ?? '?'}</p></div>
-        <div><p className="field-label">{translate(locale, 'diagnostics.journal')}</p><p className="field-value">{health?.database.journalMode ?? '?'}</p></div>
-        <div><p className="field-label">{translate(locale, 'diagnostics.foreignKeys')}</p><p className="field-value">{health ? (health.database.foreignKeys ? 'ON' : 'OFF') : '?'}</p></div>
-        <div style={{gridColumn:'1 / -1'}}><p className="field-label">{translate(locale, 'diagnostics.dbPath')}</p><p className="field-value mono">{diag?.dbPath || '?'}</p></div>
-        <div style={{gridColumn:'1 / -1'}}><p className="field-label">{translate(locale, 'diagnostics.logDir')}</p><p className="field-value mono">{diag?.logDir || '?'}</p></div>
+        <div><p className="field-label">{translate(locale, 'diagnostics.appVersion')}</p><p className="field-value">{health?.appVersion ?? '—'}</p></div>
+        <div><p className="field-label">{translate(locale, 'diagnostics.dbStatus')}</p><p className="field-value">{health ? (health.database.ready ? translate(locale,'diagnostics.ready') : translate(locale,'diagnostics.notReady')) : '—'}</p></div>
+        <div><p className="field-label">{translate(locale, 'diagnostics.schema')}</p><p className="field-value">{health?.database.schema ?? '—'}</p></div>
+        <div><p className="field-label">{translate(locale, 'diagnostics.integrity')}</p><p className="field-value">{health?.database.integrity ?? '—'}</p></div>
+        <div><p className="field-label">{translate(locale, 'diagnostics.journal')}</p><p className="field-value">{health?.database.journalMode ?? '—'}</p></div>
+        <div><p className="field-label">{translate(locale, 'diagnostics.foreignKeys')}</p><p className="field-value">{health ? (health.database.foreignKeys ? 'ON' : 'OFF') : '—'}</p></div>
+        <div className="settings-grid__full"><p className="field-label">{translate(locale, 'diagnostics.dbPath')}</p><p className="field-value mono">{diag?.dbPath || '—'}</p></div>
+        <div className="settings-grid__full"><p className="field-label">{translate(locale, 'diagnostics.logDir')}</p><p className="field-value mono">{diag?.logDir || '—'}</p></div>
       </div>
     </article>
   );
@@ -673,7 +689,7 @@ function MedicineCatalogCard({ locale }: { locale: Locale }) {
       <label className="field"><span className="field__label">{translate(locale,'medicines.favorite')}</span><input type="checkbox" checked={form.isFavorite} onChange={(e)=>setForm({...form,isFavorite:e.target.checked})} /></label>
       <label className="field"><span className="field__label">{translate(locale,'medicines.active')}</span><input type="checkbox" checked={form.isActive} onChange={(e)=>setForm({...form,isActive:e.target.checked})} /></label>
     </div><div className="button-row" style={{marginTop:8}}><button className="button button--primary" type="submit" disabled={busy}>{busy?translate(locale,'common.saving'):translate(locale,'medicines.add')}</button></div></form>
-    <ul className="list" style={{marginTop:12}}>{items.map(m=>(<li key={m.id}><button type="button" className="list__button" onClick={()=>setForm({id:m.id, displayName:m.displayName, genericName:m.genericName, strength:m.strength, form:m.form, route:m.route, defaultInstructions:m.defaultInstructions, isFavorite:m.isFavorite, isActive:m.isActive, notes:m.notes})}><span><strong>{m.displayName}</strong> <span className="muted">{m.strength} {m.form}</span></span><span className={`badge ${m.isActive?'badge--ok':'badge--warn'}`}>{m.isActive?'active':'inactive'}</span></button></li>))}</ul>
+    <ul className="list" style={{marginTop:12}}>{items.map(m=>(<li key={m.id}><button type="button" className="list__button" onClick={()=>setForm({id:m.id, displayName:m.displayName, genericName:m.genericName, strength:m.strength, form:m.form, route:m.route, defaultInstructions:m.defaultInstructions, isFavorite:m.isFavorite, isActive:m.isActive, notes:m.notes})}><span><strong>{m.displayName}</strong> <span className="muted">{m.strength} {m.form}</span></span><span className={`badge ${m.isActive?'badge--ok':'badge--warn'}`}>{m.isActive ? translate(locale, 'common.activeLabel') : translate(locale, 'common.inactiveLabel')}</span></button></li>))}</ul>
   </div>;
 }
 

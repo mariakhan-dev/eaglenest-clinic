@@ -152,14 +152,14 @@ export function RemindersPage({ sessionUser, locale }: Props) {
     {canTemplates && <section className="card">
       <div className="card__header"><div><h3>{t('reminders.templates')}</h3><p className="section-note">Templates control the default message. Use variables exactly as shown.</p></div></div>
       <div className="form-grid">
-        <label>{t('reminders.templateName')}<input value={tplName} onChange={e=>setTplName(e.target.value)} placeholder="e.g. Follow-up reminder" /></label>
+        <label>{t('reminders.templateName')}<input value={tplName} onChange={e=>setTplName(e.target.value)} placeholder={t('reminders.templateNamePh')} /></label>
         <label>{t('reminders.purpose')}<select value={tplPurpose} onChange={e=>setTplPurpose(e.target.value)}><option value="appointment_reminder">appointment_reminder</option><option value="follow_up">follow_up</option></select></label>
         <label>{t('reminders.language')}<select value={tplLang} onChange={e=>setTplLang(e.target.value)}><option value="en">en</option><option value="ur">ur</option></select></label>
         <label className="full-width">{t('reminders.body')}<textarea rows={4} value={tplBody} onChange={e=>setTplBody(e.target.value)} /></label>
       </div>
       <p className="section-note">Variables: {'{{patientName}} {{clinicName}} {{clinicPhone}} {{appointmentDate}} {{appointmentTime}} {{followUpDate}}'}</p>
       <div className="actions"><button className="button button--primary" onClick={() => void saveTemplate()} disabled={!tplName.trim() || !tplBody.trim()}>{t('reminders.saveTemplate')}</button></div>
-      {templates.length === 0 ? <div className="empty-state">No templates yet.</div> : <ul className="compact-list">{templates.map(tp => <li key={tp.id}><div className="list-row"><div className="list-row__main"><strong>{tp.name}</strong><div className="list-row__meta">{tp.purpose} | {tp.language}</div></div><span className={tp.isActive ? 'badge' : 'badge badge--muted'}>{tp.isActive ? 'active' : 'inactive'}</span></div></li>)}</ul>}
+      {templates.length === 0 ? <div className="empty-state">{t('reminders.noTemplates')}</div> : <ul className="compact-list">{templates.map(tp => <li key={tp.id}><div className="list-row"><div className="list-row__main"><strong>{tp.name}</strong><div className="list-row__meta">{tp.purpose} | {tp.language}</div></div><span className={tp.isActive ? 'badge' : 'badge badge--muted'}>{tp.isActive ? t('common.activeLabel') : t('common.inactiveLabel')}</span></div></li>)}</ul>}
     </section>}
 
     <section className="card">

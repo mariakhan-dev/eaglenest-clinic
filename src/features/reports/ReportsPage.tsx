@@ -137,7 +137,7 @@ export function ReportsPage({ sessionUser, locale }: Props) {
         <div className="card__header">
           <div>
             <h3>{t('reports.summary')}</h3>
-            <p className="section-note">{summary.clinicName || translate(locale, 'app.name')} | {t('reports.generatedAt')}: {new Date(summary.generatedAt).toLocaleString()} | {t('reports.timezone')}: {summary.range.timezone} | {t('reports.range')}: {summary.range.from} to {summary.range.to}</p>
+            <p className="section-note">{summary.clinicName || translate(locale, 'app.name')} | {t('reports.generatedAt')}: {new Date(summary.generatedAt).toLocaleString()} | {t('reports.timezone')}: {summary.range.timezone} | {t('reports.range')}: {summary.range.from} — {summary.range.to}</p>
           </div>
         </div>
         <div className="kpi-grid">
