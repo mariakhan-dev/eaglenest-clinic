@@ -37,9 +37,9 @@ The generator must require authentication, rate limits, CSRF-safe server actions
 
 ## States and expiry
 
-- Trial: optional configurable initial period stored with tamper-aware anchors.
+- Trial: optional configurable initial period stored with tamper-aware anchors. Current build: 14 days from first run, no grace window.
 - Active: valid signed license.
-- Grace: short clearly stated transition period, if commercially configured.
+- Grace: short clearly stated transition period, if commercially configured. Current build: 7 days after expiry for signed licenses; new records remain allowed with a visible renewal warning. Trial expiry has no grace.
 - Expired: block creation/finalization of new operational records; keep owner access to license renewal, data view, backup, restore verification, and export. Never delete or encrypt customer data as punishment.
 - Invalid: signature/product/device/schema mismatch or detected clock manipulation; provide a support/request flow.
 

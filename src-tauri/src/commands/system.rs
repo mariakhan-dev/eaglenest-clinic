@@ -89,7 +89,7 @@ pub struct DiagnosticsInfo {
 #[tauri::command]
 pub async fn diagnostics_info(state: State<'_, AppState>) -> Result<DiagnosticsInfo, CommandError> {
     let correlation_id = new_correlation_id();
-    guard::require(&state, Some("settings.manage"), &correlation_id).map_err(|e| e)?;
+    guard::require(&state, Some("settings.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
     // db path
     let row = sqlx::query("PRAGMA database_list")

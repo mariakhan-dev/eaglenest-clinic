@@ -81,7 +81,7 @@ Daily log for EagleNest Clinic Management System.
 - Added startup endpoint policy guard (https://updates.eaglenest.example/stable/latest.json or /beta/ only; exact host, no port/userinfo/fragment) plus negative tests.
 - cargo test: 5/5 pass (guard matrix, endpoint policy, blocked outcome, verified backup + restore smoke).
 - Native runtime evidence captured through CDP in the real Tauri window: initial INSTALL_BLOCKED_NO_BACKUP, INSTALL_BLOCKED_ACTIVE_CONSULTATION, verified backup created, still blocked while active, INSTALL_ALLOWED when idle + backed up, offline update check returned a non-blocking error, and guarded install did not install anything (same network error). No stderr, no CDP exceptions.
-- Evidence: docs/phase-0-evidence/P0-8-windows-installer-update/runtime/ (screenshot, ui-text.txt, 
+- Evidence: docs/phase-0-evidence/P0-8-windows-installer-update/runtime/ (screenshot, ui-text.txt,
 untime-results.json, pp.*.log, cdp-events.json).
 - Real signed NSIS installer + updater artifact build started with a throwaway key (destroyed after run); result/hashes pending. Clean Windows 10/11 VM matrix still required for P0-8 PASS.
 
@@ -99,8 +99,8 @@ untime-results.json, pp.*.log, cdp-events.json).
 
 ### Phase 1 scaffold CLOSED (host technical gate)
 
-- 
-pm run build PASS (strict tsc + Vite, Urdu fonts emitted), 
+-
+npm run build PASS (strict tsc + Vite, Urdu fonts emitted),
 pm test PASS 20/20, oxlint PASS.
 - cargo test PASS 11/11, cargo fmt --check PASS, cargo clippy --all-targets -- -D warnings PASS.
 - Real Tauri debug window captured: schema 1, 1 migration, integrity ok, WAL, FK on, 5000 ms busy timeout; both bundled Urdu fonts load; filesystem and window-escalation probes denied.
@@ -133,7 +133,7 @@ pm test PASS 20/20, oxlint PASS.
 
 ### Phase 3 gap fixes (patient edit + reschedule UI)
 - Added Rust update_patient command/repo/application path (permission patients.create, audit patients.update) and wired it in Tauri.
-- Added Patient details Edit form (name/phone/sex/DOB/guardian/address/notes) and Appointments Reschedule action/form wired to existing 
+- Added Patient details Edit form (name/phone/sex/DOB/guardian/address/notes) and Appointments Reschedule action/form wired to existing
 eschedule_appointment command.
 - Added EN/UR labels and tests (Rust patient update audit test; frontend reschedule flow test). Gates: cargo test/fmt/clippy + npm typecheck/lint/test/build pass.
 
@@ -156,30 +156,30 @@ eschedule_appointment command.
 ## Phase 6 — Prescriptions & medicine catalog (completed 2026-12-07, pending-commit)
 - Delivered: data-driven medicine catalog (Settings), prescription draft linked to finalized encounter, explicit finalize with immutable snapshot + RX number, amendment with reason/new snapshot, print/PDF-ready preview (A4/A5/footer), allergy-text safety warning shown for doctor review (no auto-decision/block), permissions/audit/transactions, EN/UR UI.
 - Evidence: docs/phase-6-prescriptions.md, docs/phase-6-evidence/runtime/*, Rust test prescription_draft_finalize_amend_and_print_snapshot.
-- Gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test --all-targets PASS (42); 
-pm run lint PASS (1 pre-existing warning); 
-pm test PASS (33); 
-pm run build PASS.
+- Gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test --all-targets PASS (42);
+npm run lint PASS (1 pre-existing warning);
+pm test PASS (33);
+npm run build PASS.
 - Deferred: richer clinical safety rules/drug DB, copy-prior-prescription explicit review flow, PDF-engine/font-bundled fidelity hardening, full UI automation evidence for prescription record creation.
 ## Phase 7 — Investigations, documents, referrals (completed 2026-12-08, pending-commit)
 - Delivered: data-driven investigation catalog/orders/results with explicit review (manual abnormal flag only, no auto-interpretation), clinical document draft/finalize/amend with snapshot+revision+reason, referrals with status updates, permissions/audit/transactions, dashboard unreviewed-results count, EN/UR UI.
 - Evidence: docs/phase-7-investigations-documents.md; Rust integration test investigation_order_result_review_and_document_finalize_are_audited.
-- Gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test --all-targets PASS (43); 
-pm run lint PASS (2 pre-existing warnings); 
-pm run typecheck PASS; 
-pm test PASS (33); 
-pm run build PASS.
+- Gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test --all-targets PASS (43);
+npm run lint PASS (2 pre-existing warnings);
+npm run typecheck PASS;
+pm test PASS (33);
+npm run build PASS.
 - Deferred: attachment file import/checksum workflow, document template rendering/PDF print, richer result structures/ranges, native runtime screenshot capture for this slice.
 
 
-## Phase 8 ? Billing, payments, dues (completed 2026-12-08, pending-commit)
+## Phase 8 - Billing, payments, dues (completed 2026-12-08, pending-commit)
 - Delivered: data-driven service catalog, invoice draft/post/void-draft, receipt+allocation (selected invoice or FIFO across posted unpaid invoices), patient balance, integer minor-unit money, permissions/audit/transactions, EN/UR UI.
 - Evidence: docs/phase-8-billing-payments.md; Rust integration test invoice_draft_post_payment_allocates_and_balances.
-- Gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test --all-targets PASS (44); 
-pm run lint PASS (2 pre-existing warnings); 
-pm run typecheck PASS; 
-pm test PASS (33); 
-pm run build PASS; cargo build PASS.
+- Gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test --all-targets PASS (44);
+npm run lint PASS (2 pre-existing warnings);
+npm run typecheck PASS;
+pm test PASS (33);
+npm run build PASS; cargo build PASS.
 - Deferred: discount-approval/tax/price schedules, posted refund/reversal workflows, printable receipt/invoice PDF+WhatsApp template, reconciliation/day-close/advance-ledger UI, native runtime screenshot capture for this slice.
 
 
@@ -202,3 +202,15 @@ pm run build PASS; cargo build PASS.
 - Gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test --all-targets PASS (48); npm run lint PASS (pre-existing capture-script warnings only); npm run typecheck PASS; npm test -- --run PASS (33); npm run build PASS; cargo build PASS.
 - Defaults recorded: CSV omits note/description text by default (safer); print-settings read allowed for billing/reports/settings users, update requires settings.manage.
 - Next: Phase 13 (Backup, Restore, Disaster Recovery) per plan (Phase 11 inventory skipped by user decision).
+
+## Phase 13 - Licensing, backup/restore, diagnostics, help (in progress)
+- Delivered (commits bf04178, da96f55, 5d61a8a, 31cda56, plus local grace/help pass):
+  - Backup/restore: local-only destination (rejects UNC/removable-network paths), manual + scheduled backup with retention, sha256 verification, staged restore applied on next start with safety backup, `pre_migration` hook, support bundle (redacted, no patient content).
+  - Licensing: installation + device identity, request code, signed-license verify (ed25519, canonical payload, product/installation/device/schema/date checks), 14-day trial, import/status UI, clock-rollback detection, write guard wired into write commands. 7-day grace window for expired signed licenses (writes allowed with renewal warning); expired/invalid still allow view, backup/restore, export, and license import.
+  - Diagnostics: `app_health` + `diagnostics_info` (DB/schema/integrity/journal/foreign keys/paths/version) and Settings diagnostics card.
+  - Help/demo cleanup: real Help page (EN/UR) covering backup, restore/verify, license request/import, clock change/reissue, manual-only WhatsApp, no demo data, support bundle; Backup nav now opens Settings focused on backup; no demo/sample data generation exists in app.
+  - UI/i18n: settings layout stabilization and real Urdu translations (commit 31cda56); grace/blocked license hints localized.
+- Evidence: docs/26-licensing-and-license-generator.md (states updated), docs/27-backup-restore-and-data-lifecycle.md, Rust tests license grace/active/mismatch + backup/restore/diagnostics; `docs/phase-13` runtime evidence not yet captured.
+- Gates (this pass): cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test PASS (52); npm run lint PASS (pre-existing capture-script warnings only); npm run typecheck PASS; npm test -- --run PASS (33); npm run build PASS.
+- Open before Phase 13 exit: manual Tauri EN/UR smoke of settings/license/backup/diagnostics/help and a real restore drill; replace dev `PUBLIC_KEY_B64` with production public key; external generator/Vercel signing endpoint + key custody; capture phase-13 runtime evidence; guided/contextual help beyond the Help page.
+- Next: finish Phase 13 smoke/evidence, then Phase 14 (signed online updates) unless deferred.

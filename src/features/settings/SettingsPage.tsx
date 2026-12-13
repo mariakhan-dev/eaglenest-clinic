@@ -22,6 +22,7 @@ import { translate, type Locale } from '../../lib/i18n';
 
 interface Props {
   locale: Locale;
+  focus?: 'backup';
 }
 
 type LoadState =
@@ -29,9 +30,16 @@ type LoadState =
   | { kind: 'ready'; profile: ClinicProfile; security: SecuritySettings }
   | { kind: 'error'; error: AppCommandError };
 
-export function SettingsPage({ locale }: Props) {
+export function SettingsPage({ locale, focus }: Props) {
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (focus === 'backup') {
+      const el = document.getElementById('settings-backup');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [focus, state.kind]);
 
   useEffect(() => {
     let active = true;
@@ -294,7 +302,7 @@ function LicenseCard({ locale }: { locale: Locale }) {
       setStatus(r); setText(''); setNotice(translate(locale,'license.imported'));
     } catch (e) { setError(AppCommandError.from(e)); } finally { setBusy(false); }
   }
-  const tone = status?.state === 'active' || status?.state === 'trial' ? 'notice--success' : status?.state === 'expired' ? 'notice--warn' : 'notice--danger';
+  const tone = status?.state === 'active' || status?.state === 'trial' ? 'notice--success' : status?.state === 'grace' || status?.state === 'expired' ? 'notice--warn' : 'notice--danger';
   const stateLabel = !status
     ? '—'
     : status.state === 'active'
@@ -324,6 +332,12 @@ function LicenseCard({ locale }: { locale: Locale }) {
         <div className={`notice ${tone}`}>
           <strong>{stateLabel}</strong>
           <div>{status.message}</div>
+          {status.state === 'grace' && (
+            <p className="notice__hint">{translate(locale, 'license.graceHint')}</p>
+          )}
+          {!status.canWrite && status.state !== 'grace' && (
+            <p className="notice__hint">{translate(locale, 'license.blockedHint')}</p>
+          )}
         </div>
       )}
       <div className="settings-grid">
@@ -437,7 +451,7 @@ function BackupCard({ locale }: { locale: Locale }) {
   }
 
   return (
-    <article className="card">
+    <article className="card" id="settings-backup">
       <div className="card__header">
         <div>
           <p className="eyebrow">{translate(locale, 'backup.eyebrow')}</p>

@@ -121,6 +121,8 @@ fn verify_signature(signed: &SignedLicense) -> Result<(), AppError> {
     })
 }
 
+const GRACE_DAYS: i64 = 7;
+
 fn validate_payload(
     payload: &LicensePayload,
     installation_id: &str,
@@ -154,6 +156,10 @@ fn validate_payload(
         return Err(AppError::validation("This license is not active yet."));
     }
     if now >= exp {
+        let grace_end = exp + chrono::Duration::days(GRACE_DAYS);
+        if now < grace_end {
+            return Ok("grace".into());
+        }
         return Err(AppError::validation("This license has expired."));
     }
     Ok("active".into())
@@ -217,7 +223,20 @@ pub async fn get_status(
                     validate_payload(&signed.payload, &installation_id, &device_hash, now)
                 }) {
                     Ok(state) => {
-                        let msg = format!("License active until {}.", signed.payload.expires_at);
+                        let (msg, can_write) = if state == "grace" {
+                            (
+                                format!(
+                                    "License expired on {}. Grace period is active ({} days). Import a renewed/reissued license now; new records will be blocked after grace ends.",
+                                    signed.payload.expires_at, GRACE_DAYS
+                                ),
+                                true,
+                            )
+                        } else {
+                            (
+                                format!("License active until {}.", signed.payload.expires_at),
+                                true,
+                            )
+                        };
                         return Ok(LicenseStatusDto {
                             state,
                             product_id: PRODUCT_ID.into(),
@@ -232,7 +251,7 @@ pub async fn get_status(
                             issuer_id: Some(signed.payload.issuer_id),
                             note: signed.payload.note,
                             last_error: None,
-                            can_write: true,
+                            can_write,
                             message: msg,
                         });
                     }
@@ -444,6 +463,58 @@ mod tests {
 
     fn test_key() -> SigningKey {
         SigningKey::from_bytes(&[7u8; 32])
+    }
+
+    fn sample_payload(valid_from: &str, expires_at: &str) -> LicensePayload {
+        LicensePayload {
+            schema_version: 1,
+            license_id: "lic1".into(),
+            product_id: PRODUCT_ID.into(),
+            customer_name: "Clinic".into(),
+            installation_id: "inst".into(),
+            device_hash: "dev".into(),
+            issued_at: valid_from.into(),
+            valid_from: valid_from.into(),
+            expires_at: expires_at.into(),
+            issuer_id: "issuer".into(),
+            note: None,
+        }
+    }
+
+    fn at(value: &str) -> chrono::DateTime<chrono::Utc> {
+        chrono::DateTime::parse_from_rfc3339(value)
+            .unwrap()
+            .with_timezone(&chrono::Utc)
+    }
+
+    #[test]
+    fn active_license_is_active() {
+        let p = sample_payload("2026-01-01T00:00:00Z", "2026-12-31T00:00:00Z");
+        assert_eq!(
+            validate_payload(&p, "inst", "dev", at("2026-06-01T00:00:00Z")).unwrap(),
+            "active"
+        );
+    }
+
+    #[test]
+    fn expired_license_has_grace_then_blocks() {
+        let p = sample_payload("2026-01-01T00:00:00Z", "2026-06-01T00:00:00Z");
+        // within the grace window: writable
+        assert_eq!(
+            validate_payload(&p, "inst", "dev", at("2026-06-03T00:00:00Z")).unwrap(),
+            "grace"
+        );
+        // exactly at the end of grace: blocked
+        let err = validate_payload(&p, "inst", "dev", at("2026-06-08T00:00:00Z")).unwrap_err();
+        assert!(err.message.contains("expired"), "{}", err.message);
+    }
+
+    #[test]
+    fn future_or_mismatched_license_is_rejected() {
+        let p = sample_payload("2026-06-01T00:00:00Z", "2026-12-31T00:00:00Z");
+        assert!(validate_payload(&p, "inst", "dev", at("2026-01-01T00:00:00Z")).is_err());
+        assert!(validate_payload(&p, "other", "dev", at("2026-07-01T00:00:00Z")).is_err());
+        assert!(validate_payload(&p, "inst", "other", at("2026-07-01T00:00:00Z")).is_err());
     }
 
     #[test]

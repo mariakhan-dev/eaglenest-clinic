@@ -891,6 +891,7 @@ h3.card__title { font-size: 16px; }
 .notice--success { background: #ecf7ee; color: #1f5f35; border-color: #cfe6d4; }
 .notice--warn { background: #fff8e8; color: #7a5600; border-color: #f0deb0; }
 .notice--danger { background: #fdecec; color: #8a2e2e; border-color: #f2caca; }
+.notice__hint { margin: 0.4rem 0 0; font-size: 13px; opacity: 0.9; }
 .button--danger { color: #8a2e2e; border-color: #e7bcbc; background: #fff7f7; }
 .button--danger:hover:not(:disabled) { background: #fdeeee; border-color: #dba7a7; }
 

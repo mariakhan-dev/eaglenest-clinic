@@ -12,6 +12,7 @@ import { EncountersPage } from '../features/encounters/EncountersPage';
 import { PatientsPage } from '../features/patients/PatientsPage';
 import { QueuePage } from '../features/queue/QueuePage';
 import { SettingsPage } from '../features/settings/SettingsPage';
+import { HelpPage } from '../features/help/HelpPage';
 import { PrescriptionsPage } from '../features/prescriptions/PrescriptionsPage';
 import { InvestigationsPage } from '../features/investigations/InvestigationsPage';
 import { BillingPage } from '../features/billing/BillingPage';
@@ -36,7 +37,7 @@ import { DEFAULT_LOCALE, isRtl, translate, type Locale, type TranslationKey } fr
 
 const LOCALE_STORAGE_KEY = 'eaglenest.locale';
 
-const ROUTES = ['dashboard', 'patients', 'appointments', 'queue', 'followups', 'encounters', 'prescriptions', 'investigations', 'billing', 'expenses', 'reminders', 'reports', 'users', 'audit', 'settings'] as const;
+const ROUTES = ['dashboard', 'patients', 'appointments', 'queue', 'followups', 'encounters', 'prescriptions', 'investigations', 'billing', 'expenses', 'reminders', 'reports', 'users', 'audit', 'settings', 'backup', 'help'] as const;
 type Route = (typeof ROUTES)[number];
 
 const ROUTE_PERMISSION: Record<Route, string> = {
@@ -55,6 +56,8 @@ const ROUTE_PERMISSION: Record<Route, string> = {
   users: PERMISSIONS.usersManage,
   audit: PERMISSIONS.auditView,
   settings: PERMISSIONS.settingsManage,
+  backup: PERMISSIONS.settingsManage,
+  help: PERMISSIONS.dashboardView,
 };
 
 function canAccessRoute(user: SessionUser | null, route: Route): boolean {
@@ -88,8 +91,8 @@ const NAV_ITEMS: NavItem[] = [
   { key: 'nav.users', route: 'users' },
   { key: 'nav.audit', route: 'audit' },
   { key: 'nav.settings', route: 'settings' },
-  { key: 'nav.backup' },
-  { key: 'nav.help' },
+  { key: 'nav.backup', route: 'backup' },
+  { key: 'nav.help', route: 'help' },
 ];
 
 type Gate =
@@ -448,6 +451,10 @@ export function App() {
                 <UsersPage locale={locale} />
               ) : route === 'audit' ? (
                 <AuditPage locale={locale} />
+              ) : route === 'backup' ? (
+                <SettingsPage locale={locale} focus="backup" />
+              ) : route === 'help' ? (
+                <HelpPage locale={locale} />
               ) : (
                 <SettingsPage locale={locale} />
               )}
