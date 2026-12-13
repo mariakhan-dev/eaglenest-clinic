@@ -4,6 +4,7 @@ import type { AppointmentDto, CreateAppointmentRequest, PatientDto, StaffDto } f
 import { AppCommandError } from '../../lib/errors';
 import { invokeCommand } from '../../lib/invoke';
 import { translate, type Locale } from '../../lib/i18n';
+import { statusLabel, roleLabel } from '../../lib/labels';
 
 interface Props {
   locale: Locale;
@@ -221,7 +222,7 @@ export function AppointmentsPage({ locale }: Props) {
               <option value="">{translate(locale, 'appointments.selectDoctor')}</option>
               {staff.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.displayName} ({s.roleName})
+                  {s.displayName} ({roleLabel(locale, s.roleName)})
                 </option>
               ))}
             </select>
@@ -355,7 +356,7 @@ export function AppointmentsPage({ locale }: Props) {
                       <span className="muted block mono">{appt.patientNumber}</span>
                     </td>
                     <td>{appt.doctorName}</td>
-                    <td><span className={`badge ${appt.status === 'completed' ? 'badge--ok' : appt.status === 'cancelled' || appt.status === 'no_show' ? 'badge--warn' : 'badge--neutral'}`}>{appt.status}</span></td>
+                    <td><span className={`badge ${appt.status === 'completed' ? 'badge--ok' : appt.status === 'cancelled' || appt.status === 'no_show' ? 'badge--warn' : 'badge--neutral'}`}>{statusLabel(locale, appt.status)}</span></td>
                     <td className="mono">{appt.tokenNumber ?? translate(locale, 'common.none')}</td>
                     <td>
                       <div className="table-actions">

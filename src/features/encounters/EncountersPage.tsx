@@ -1,9 +1,10 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ErrorNotice } from '../../components/ErrorNotice';
 import type { EncounterDto, EncounterSnapshotDto, PatientDto, SaveEncounterDraftRequest, VitalsDto } from '../../lib/contracts';
 import { AppCommandError } from '../../lib/errors';
 import { invokeCommand } from '../../lib/invoke';
 import { translate, type Locale } from '../../lib/i18n';
+import { statusLabel } from '../../lib/labels';
 
 interface Props { locale: Locale; }
 const emptyVitals: VitalsDto = { temperature: '', pulse: '', bp: '', spo2: '', weight: '', height: '', bmi: '' };
@@ -89,7 +90,7 @@ export function EncountersPage({ locale }: Props) {
               <li key={enc.id}>
                 <button type="button" className={`list__button ${selected?.id === enc.id ? 'list__button--active' : ''}`} onClick={() => openEncounter(enc)}>
                   <span><strong>{enc.patientName}</strong> <span className="muted">rev {enc.revision}</span></span>
-                  <span className={`badge ${enc.status === 'draft' ? 'badge--warn' : 'badge--ok'}`}>{enc.status}</span>
+                  <span className={`badge ${enc.status === 'draft' ? 'badge--warn' : 'badge--ok'}`}>{statusLabel(locale, enc.status)}</span>
                 </button>
               </li>
             ))}
@@ -142,7 +143,7 @@ export function EncountersPage({ locale }: Props) {
               <li key={enc.id}>
                 <button type="button" className={`list__button ${selected?.id === enc.id ? 'list__button--active' : ''}`} onClick={() => openEncounter(enc)}>
                   <span><strong>{enc.patientName}</strong> <span className="muted">rev {enc.revision}</span></span>
-                  <span className={`badge ${enc.status === 'draft' ? 'badge--warn' : 'badge--ok'}`}>{enc.status}</span>
+                  <span className={`badge ${enc.status === 'draft' ? 'badge--warn' : 'badge--ok'}`}>{statusLabel(locale, enc.status)}</span>
                 </button>
               </li>
             ))}

@@ -4,6 +4,7 @@ import type { PatientDto, QueueDto, StaffDto, WalkInRequest } from '../../lib/co
 import { AppCommandError } from '../../lib/errors';
 import { invokeCommand } from '../../lib/invoke';
 import { translate, type Locale } from '../../lib/i18n';
+import { statusLabel, roleLabel } from '../../lib/labels';
 
 interface Props {
   locale: Locale;
@@ -112,7 +113,7 @@ export function QueuePage({ locale }: Props) {
           <FormField label={translate(locale, 'appointments.doctor')} htmlFor="walkin-doctor" error={field('doctorId')}>
             <select id="walkin-doctor" value={form.doctorId} onChange={(e) => setForm({ ...form, doctorId: e.target.value })} required>
               <option value="">{translate(locale, 'appointments.selectDoctor')}</option>
-              {staff.map((s) => <option key={s.id} value={s.id}>{s.displayName} ({s.roleName})</option>)}
+              {staff.map((s) => <option key={s.id} value={s.id}>{s.displayName} ({roleLabel(locale, s.roleName)})</option>)}
             </select>
           </FormField>
           <FormField label={translate(locale, 'appointments.type')} htmlFor="walkin-type">
@@ -153,7 +154,7 @@ export function QueuePage({ locale }: Props) {
                       <td className="mono"><strong>{entry.tokenNumber ?? '—'}</strong></td>
                       <td><strong>{entry.patientName}</strong><span className="muted block mono">{entry.patientNumber}</span></td>
                       <td>{entry.doctorName}</td>
-                      <td><span className={`badge ${entry.status === 'completed' ? 'badge--ok' : entry.status === 'skipped' ? 'badge--warn' : 'badge--neutral'}`}>{entry.status}</span></td>
+                      <td><span className={`badge ${entry.status === 'completed' ? 'badge--ok' : entry.status === 'skipped' ? 'badge--warn' : 'badge--neutral'}`}>{statusLabel(locale, entry.status)}</span></td>
                       <td>
                         <div className="table-actions">
                           {entry.status === 'waiting' && <button type="button" className="button button--small button--secondary" disabled={busy} onClick={() => void setStatus(entry.id, 'called')}>{translate(locale, 'queue.call')}</button>}

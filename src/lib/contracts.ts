@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Wire contracts shared with Rust commands.
  *
  * Keep these aligned with the `#[serde(rename_all = "camelCase")]` DTOs in

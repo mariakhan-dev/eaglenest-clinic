@@ -3,6 +3,7 @@ import { FormField } from '../../components/FormField';
 import { AppCommandError } from '../../lib/errors';
 import { invokeCommand } from '../../lib/invoke';
 import { translate, type Locale } from '../../lib/i18n';
+import { roleLabel } from '../../lib/labels';
 import type { SessionResult, SessionUser } from '../../lib/contracts';
 
 interface Props {
@@ -57,7 +58,7 @@ export function LockScreen({ locale, user, onUnlocked, onSignedOut }: Props) {
           <div>
             <strong>{user.displayName}</strong>
             <span className="muted">
-              {user.roleName} · {user.username}
+              {roleLabel(locale, user.roleName)} · {user.username}
             </span>
           </div>
         </div>

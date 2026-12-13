@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AppErrorBoundary } from '../components/AppErrorBoundary';
 import { ErrorNotice } from '../components/ErrorNotice';
 import { AuditPage } from '../features/audit/AuditPage';
@@ -34,6 +34,7 @@ import {
 import { AppCommandError } from '../lib/errors';
 import { invokeCommand } from '../lib/invoke';
 import { DEFAULT_LOCALE, isRtl, translate, type Locale, type TranslationKey } from '../lib/i18n';
+import { roleLabel } from '../lib/labels';
 
 const LOCALE_STORAGE_KEY = 'eaglenest.locale';
 
@@ -81,7 +82,7 @@ const NAV_ITEMS: NavItem[] = [
   { key: 'nav.appointments', route: 'appointments' },
   { key: 'nav.queue', route: 'queue' },
   { key: 'nav.followups', route: 'followups' },
-  { key: 'nav.encounters' },
+  { key: 'nav.encounters', route: 'encounters' },
   { key: 'nav.prescriptions', route: 'prescriptions' },
   { key: 'nav.investigations', route: 'investigations' },
   { key: 'nav.billing', route: 'billing' },
@@ -343,7 +344,7 @@ export function App() {
                   return (
                     <span key={item.key} className="nav__item nav__item--planned">
                       {translate(locale, item.key)}
-                      <span className="nav__soon">{translate(locale, 'nav.phase2')}</span>
+                      <span className="nav__soon">{translate(locale, 'nav.noAccess')}</span>
                     </span>
                   );
                 }
@@ -377,7 +378,7 @@ export function App() {
                   </span>
                   <div className="user-chip__text">
                     <strong>{gate.user.displayName}</strong>
-                    <span className="muted">{gate.user.roleName}</span>
+                    <span className="muted">{roleLabel(locale, gate.user.roleKey)}</span>
                   </div>
                 </div>
 

@@ -1,4 +1,4 @@
-﻿import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { FormField } from '../../components/FormField';
 import { ErrorNotice } from '../../components/ErrorNotice';
 import type {
@@ -19,6 +19,7 @@ import type {
 import { AppCommandError } from '../../lib/errors';
 import { invokeCommand } from '../../lib/invoke';
 import { translate, type Locale } from '../../lib/i18n';
+import { backupKindLabel, statusLabel } from '../../lib/labels';
 
 interface Props {
   locale: Locale;
@@ -506,7 +507,7 @@ function BackupCard({ locale }: { locale: Locale }) {
       {history.length === 0 ? <p className="muted">{translate(locale, 'backup.noHistory')}</p> : (
         <div className="table-wrap"><table className="data-table">
           <thead><tr><th>{translate(locale, 'backup.when')}</th><th>{translate(locale, 'backup.kind')}</th><th>{translate(locale, 'backup.status')}</th><th>{translate(locale, 'backup.package')}</th></tr></thead>
-          <tbody>{history.map((b) => <tr key={b.id}><td>{new Date(b.createdAt).toLocaleString()}</td><td>{b.kind}</td><td><span className={`badge ${b.status === 'failed' ? 'badge--danger' : 'badge--ok'}`}>{b.status}</span></td><td className="mono" style={{wordBreak:'break-all'}}>{b.packageName}</td></tr>)}</tbody>
+          <tbody>{history.map((b) => <tr key={b.id}><td>{new Date(b.createdAt).toLocaleString()}</td><td>{backupKindLabel(locale, b.kind)}</td><td><span className={`badge ${b.status === 'failed' ? 'badge--danger' : 'badge--ok'}`}>{statusLabel(locale, b.status)}</span></td><td className="mono" style={{wordBreak:'break-all'}}>{b.packageName}</td></tr>)}</tbody>
         </table></div>
       )}
     </article>
@@ -671,10 +672,10 @@ function PrintSettingsCard({ locale }: { locale: Locale }) {
     {error && <div className="inline-alert" role="alert"><strong>{error.message}</strong></div>}
     {saved && <p className="success-note" role="status">{translate(locale, 'printSettings.saved')}</p>}
     <div className="form-grid">
-      <label className="field"><span className="field__label">{translate(locale, 'printSettings.invoicePaper')}</span><select value={form.invoicePaper} onChange={e=>set('invoicePaper', e.target.value)}><option value="A4">A4</option><option value="A5">A5</option><option value="Letter">Letter</option></select></label>
+      <label className="field"><span className="field__label">{translate(locale, 'printSettings.invoicePaper')}</span><select value={form.invoicePaper} onChange={e=>set('invoicePaper', e.target.value)}><option value="A4">A4</option><option value="A5">A5</option><option value="Letter">{translate(locale, 'printSettings.paper.letter')}</option></select></label>
       <label className="field"><span className="field__label">{translate(locale, 'printSettings.marginMm')}</span><input value={form.invoiceMarginMm} onChange={e=>set('invoiceMarginMm', e.target.value)} /></label>
       <label className="field field--full"><span className="field__label">{translate(locale, 'printSettings.invoiceFooter')}</span><input value={form.invoiceFooter} onChange={e=>set('invoiceFooter', e.target.value)} /></label>
-      <label className="field"><span className="field__label">{translate(locale, 'printSettings.receiptPaper')}</span><select value={form.receiptPaper} onChange={e=>set('receiptPaper', e.target.value)}><option value="A5">A5</option><option value="A4">A4</option><option value="Thermal80">Thermal 80mm</option></select></label>
+      <label className="field"><span className="field__label">{translate(locale, 'printSettings.receiptPaper')}</span><select value={form.receiptPaper} onChange={e=>set('receiptPaper', e.target.value)}><option value="A5">A5</option><option value="A4">A4</option><option value="Thermal80">{translate(locale, 'printSettings.paper.thermal80')}</option></select></label>
       <label className="field"><span className="field__label">{translate(locale, 'printSettings.marginMm')}</span><input value={form.receiptMarginMm} onChange={e=>set('receiptMarginMm', e.target.value)} /></label>
       <label className="field field--full"><span className="field__label">{translate(locale, 'printSettings.receiptFooter')}</span><input value={form.receiptFooter} onChange={e=>set('receiptFooter', e.target.value)} /></label>
     </div>

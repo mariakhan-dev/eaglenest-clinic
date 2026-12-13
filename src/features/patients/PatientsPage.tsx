@@ -5,6 +5,7 @@ import { AppCommandError } from '../../lib/errors';
 import { formatDate } from '../../lib/format';
 import { invokeCommand } from '../../lib/invoke';
 import { translate, type Locale } from '../../lib/i18n';
+import { alertKindLabel, genderLabel } from '../../lib/labels';
 
 interface Props {
   locale: Locale;
@@ -411,6 +412,7 @@ export function PatientsPage({ locale }: Props) {
                   </div>
                 </form>
               ) : (
+                <>
                 <dl className="health-grid">
                   <div>
                     <dt>{translate(locale, 'patients.number')}</dt>
@@ -420,37 +422,57 @@ export function PatientsPage({ locale }: Props) {
                     <dt>{translate(locale, 'patients.fullName')}</dt>
                     <dd>{selected.patient.fullName}</dd>
                   </div>
-                  <div>
-                    <dt>{translate(locale, 'patients.phone')}</dt>
-                    <dd>{selected.patient.phone ?? translate(locale, 'common.none')}</dd>
-                  </div>
-                  <div>
-                    <dt>{translate(locale, 'patients.age')}</dt>
-                    <dd>{selected.patient.age ?? translate(locale, 'common.none')}</dd>
-                  </div>
-                  <div>
-                    <dt>{translate(locale, 'patients.dob')}</dt>
-                    <dd>
-                      {selected.patient.dateOfBirth
-                        ? formatDate(selected.patient.dateOfBirth)
-                        : translate(locale, 'common.none')}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{translate(locale, 'patients.address')}</dt>
-                    <dd>{selected.patient.address ?? translate(locale, 'common.none')}</dd>
-                  </div>
+                  {selected.patient.phone && (
+                    <div>
+                      <dt>{translate(locale, 'patients.phone')}</dt>
+                      <dd className="mono">{selected.patient.phone}</dd>
+                    </div>
+                  )}
+                  {selected.patient.age != null && (
+                    <div>
+                      <dt>{translate(locale, 'patients.age')}</dt>
+                      <dd>{selected.patient.age}</dd>
+                    </div>
+                  )}
+                  {selected.patient.gender && selected.patient.gender !== 'unknown' && (
+                    <div>
+                      <dt>{translate(locale, 'patients.gender')}</dt>
+                      <dd>{genderLabel(locale, selected.patient.gender)}</dd>
+                    </div>
+                  )}
+                  {selected.patient.dateOfBirth && (
+                    <div>
+                      <dt>{translate(locale, 'patients.dob')}</dt>
+                      <dd>{formatDate(selected.patient.dateOfBirth)}</dd>
+                    </div>
+                  )}
+                  {selected.patient.address && (
+                    <div>
+                      <dt>{translate(locale, 'patients.address')}</dt>
+                      <dd>{selected.patient.address}</dd>
+                    </div>
+                  )}
+                  {selected.patient.guardianName && (
+                    <div>
+                      <dt>{translate(locale, 'patients.guardian')}</dt>
+                      <dd>{selected.patient.guardianName}</dd>
+                    </div>
+                  )}
                 </dl>
+                {!selected.patient.phone && selected.patient.age == null && !selected.patient.dateOfBirth && !selected.patient.address && (
+                  <p className="section-note">{translate(locale, 'patients.noDetails')}</p>
+                )}
+                </>
               )}
 
               <h3>{translate(locale, 'patients.alerts')}</h3>
               {selected.alerts.length === 0 ? (
-                <p className="muted">{translate(locale, 'common.none')}</p>
+                <p className="muted">{translate(locale, 'patients.noAlerts')}</p>
               ) : (
                 <ul className="activity-list">
                   {selected.alerts.map((alert) => (
                     <li key={alert.id} className="activity">
-                      <span className="badge badge--warn">{alert.kind}</span>
+                      <span className="badge badge--warn">{alertKindLabel(locale, alert.kind)}</span>
                       <div className="activity__body">
                         <strong>{alert.text}</strong>
                       </div>

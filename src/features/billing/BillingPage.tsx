@@ -5,6 +5,7 @@ import { invokeCommand } from '../../lib/invoke';
 import { AppCommandError } from '../../lib/errors';
 import { ErrorNotice } from '../../components/ErrorNotice';
 import { formatMoneyMinor } from '../../lib/format';
+import { statusLabel, methodLabel } from '../../lib/labels';
 
 type Props = { sessionUser: SessionUser; locale: Locale };
 const emptyItem = () => ({ serviceId: null as string | null, description: '', quantity: 1, unitPriceMinor: 0 });
@@ -25,10 +26,12 @@ export function BillingPage({ sessionUser, locale }: Props) {
   const [serviceName, setServiceName] = useState(''); const [serviceCategory, setServiceCategory] = useState('consultation'); const [serviceCode, setServiceCode] = useState(''); const [servicePrice, setServicePrice] = useState(0);
   const [payAmount, setPayAmount] = useState(0); const [payMethod, setPayMethod] = useState('cash'); const [payNotes, setPayNotes] = useState(''); const [payInvoiceId, setPayInvoiceId] = useState('');
   const [voidReason, setVoidReason] = useState('');
+  const [voidFor, setVoidFor] = useState<string | null>(null);
   const [error, setError] = useState<AppCommandError | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [clinic, setClinic] = useState<ClinicProfile | null>(null);
   const [printSettings, setPrintSettings] = useState<InvoicePrintSettingsDto | null>(null);
+  const selectedPatient = patients.find((p) => p.id === patientId) ?? null;
 
   async function load(pid?: string) {
     setError(null);
@@ -54,7 +57,17 @@ export function BillingPage({ sessionUser, locale }: Props) {
     try { await invokeCommand<InvoiceDto>('post_invoice', { request: { invoiceId: id } }); setNotice(t('billing.posted')); await load(patientId || undefined); } catch (e) { setError(AppCommandError.from(e)); }
   }
   async function voidDraft(id: string) {
-    try { await invokeCommand('void_invoice_draft', { request: { invoiceId: id, reason: voidReason || t('billing.voidDefaultReason') } }); setVoidReason(''); setNotice(t('billing.voided')); await load(patientId || undefined); } catch (e) { setError(AppCommandError.from(e)); }
+    try { await invokeCommand('void_invoice_draft', { request: { invoiceId: id, reason: voidReason || t('billing.voidDefaultReason') } }); setVoidReason(''); setVoidFor(null); setNotice(t('billing.voided')); await load(patientId || undefined); } catch (e) { setError(AppCommandError.from(e)); }
+  }
+  function takePayment(inv: InvoiceDto) {
+    setPatientId(inv.patientId);
+    setPayInvoiceId(inv.id);
+    setPayAmount(inv.dueMinor > 0 ? inv.dueMinor : 0);
+    setNotice(null);
+    window.setTimeout(() => {
+      document.getElementById('billing-payment')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('payment-amount')?.focus();
+    }, 50);
   }
   async function receivePayment() {
     try { const payment = await invokeCommand<PaymentDto>('receive_payment', { request: { patientId, amountMinor: payAmount, method: payMethod, notes: payNotes, invoiceId: payInvoiceId || null } }); setPayAmount(0); setPayNotes(''); setPayInvoiceId(''); setNotice(t('billing.paymentReceived')); await load(patientId || undefined); printReceipt(payment); } catch (e) { setError(AppCommandError.from(e)); }
@@ -74,7 +87,7 @@ export function BillingPage({ sessionUser, locale }: Props) {
       + '<style>body{font-family:Arial,sans-serif;margin:' + margin + 'mm;color:#111;} h1{margin:0;font-size:22px;} .muted{color:#555;font-size:12px;} table{width:100%;margin-top:12px;border-collapse:collapse;} th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left;} th{background:#f5f5f5;} .totals{margin-top:12px;max-width:320px;margin-left:auto;} .totals div{display:flex;justify-content:space-between;padding:4px 0;} .total{font-size:18px;font-weight:700;} .footer{margin-top:18px;font-size:11px;color:#555;} @media print{@page{size:' + paper + ';margin:' + margin + 'mm;}}</style></head><body>'
       + '<h1>' + clinicName + '</h1><div class="muted">' + clinicMeta + '</div>'
       + '<h2>' + t('billing.print.invoiceTitle') + ' ' + (inv.invoiceNo ?? t('billing.print.draft')) + '</h2>'
-      + '<div class="muted">' + t('billing.print.date') + ': ' + date + ' | ' + t('billing.print.patient') + ': ' + inv.patientName + ' (' + inv.patientNumber + ') | ' + t('billing.print.status') + ': ' + inv.status + '</div>'
+      + '<div class="muted">' + t('billing.print.date') + ': ' + date + ' | ' + t('billing.print.patient') + ': ' + inv.patientName + ' (' + inv.patientNumber + ') | ' + t('billing.print.status') + ': ' + statusLabel(locale, inv.status) + '</div>'
       + '<table><thead><tr><th>' + t('billing.print.description') + '</th><th>' + t('billing.print.qty') + '</th><th>' + t('billing.print.unit') + '</th><th>' + t('billing.print.lineTotal') + '</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="totals"><div><span>' + t('billing.print.subtotal') + '</span><span>' + formatMoneyMinor(inv.subtotalMinor) + '</span></div><div><span>' + t('billing.print.discount') + '</span><span>' + formatMoneyMinor(inv.discountMinor) + '</span></div><div class="total"><span>' + t('billing.print.total') + '</span><span>' + formatMoneyMinor(inv.totalMinor) + '</span></div><div><span>' + t('billing.print.paid') + '</span><span>' + formatMoneyMinor(inv.paidMinor) + '</span></div><div><span>' + t('billing.print.due') + '</span><span>' + formatMoneyMinor(inv.dueMinor) + '</span></div></div>'
       + (inv.notes ? '<p><strong>' + t('billing.print.notes') + ':</strong> ' + inv.notes + '</p>' : '')
@@ -98,7 +111,7 @@ export function BillingPage({ sessionUser, locale }: Props) {
       + '<tr><td>' + t('billing.print.receipt') + '</td><td>' + (payment.receiptNo ?? payment.id) + '</td></tr>'
       + '<tr><td>' + t('billing.print.date') + '</td><td>' + date + '</td></tr>'
       + '<tr><td>' + t('billing.print.patient') + '</td><td>' + payment.patientName + ' (' + payment.patientNumber + ')</td></tr>'
-      + '<tr><td>' + t('billing.print.method') + '</td><td>' + payment.method + '</td></tr>'
+      + '<tr><td>' + t('billing.print.method') + '</td><td>' + methodLabel(locale, payment.method) + '</td></tr>'
       + '<tr><td>' + t('billing.print.amount') + '</td><td class="total">' + formatMoneyMinor(payment.amountMinor) + '</td></tr>'
       + '<tr><td>' + t('billing.print.notes') + '</td><td>' + (payment.notes || '-') + '</td></tr></table>'
       + (footer ? '<div class="footer">' + footer + '</div>' : '')
@@ -156,32 +169,50 @@ export function BillingPage({ sessionUser, locale }: Props) {
       <datalist id="service-names">{services.map(s=><option key={s.id} value={s.name} />)}</datalist>
       <div className="actions"><button className="button button--secondary" onClick={()=>setItems([...items, emptyItem()])}>{t('billing.addItem')}</button><button className="button button--primary" onClick={() => void saveDraft()} disabled={!patientId || items.some(i=>!i.description.trim())}>{t('billing.saveDraft')}</button></div>
 
-      {invoices.length === 0 ? <div className="empty-state">{t('billing.noInvoices')}</div> : <ul className="compact-list">{invoices.map(inv => <li key={inv.id}>
-        <div className="list-row">
-          <div className="list-row__main">
+      {invoices.length === 0 ? <div className="empty-state">{t('billing.noInvoices')}</div> : <ul className="invoice-list">{invoices.map(inv => <li key={inv.id} className="invoice-card">
+        <div className="invoice-card__head">
+          <div className="invoice-card__id">
             <strong>{inv.invoiceNo ?? t('billing.print.draft')}</strong>
-            <div className="list-row__meta">{inv.patientName} | {t('billing.total')}: {formatMoneyMinor(inv.totalMinor)} | {t('billing.paid')}: {formatMoneyMinor(inv.paidMinor)} | {t('billing.due')}: {formatMoneyMinor(inv.dueMinor)}</div>
-            <div className="list-row__meta">{inv.items.map((i) => i.description + ' x' + i.quantity).join(', ') || t('billing.noItems')}</div>
+            <span className="muted">{inv.patientName} · {new Date(inv.createdAt).toLocaleDateString()}</span>
           </div>
-          <div className="list-row__actions"><span className={inv.status==='posted' ? 'badge' : inv.status==='void' ? 'badge badge--danger' : 'badge badge--warn'}>{inv.status}</span></div>
+          <span className={inv.status==='posted' ? 'badge badge--ok' : inv.status==='void' ? 'badge badge--danger' : 'badge badge--warn'}>{statusLabel(locale, inv.status)}</span>
         </div>
-        <div className="actions" style={{marginTop:'8px'}}>
-          {inv.status === 'draft' && <><button className="button button--secondary" onClick={()=>void post(inv.id)}>{t('billing.post')}</button><input className="input--narrow" placeholder={t('billing.voidReason')} value={voidReason} onChange={e=>setVoidReason(e.target.value)} /><button className="button button--danger" onClick={()=>void voidDraft(inv.id)}>{t('billing.void')}</button></>}
-          {(inv.status === 'posted' || inv.status === 'void') && <button className="button button--secondary" onClick={()=>printInvoice(inv)}>{t('billing.printInvoice')}</button>}
+        <div className="invoice-card__chips">
+          <span className="chip">{t('billing.total')}: {formatMoneyMinor(inv.totalMinor)}</span>
+          <span className="chip">{t('billing.paid')}: {formatMoneyMinor(inv.paidMinor)}</span>
+          <span className={inv.dueMinor > 0 ? 'chip chip--warn' : 'chip'}>{t('billing.due')}: {formatMoneyMinor(inv.dueMinor)}</span>
         </div>
+        <div className="invoice-card__items">{inv.items.map((i) => i.description + ' x' + i.quantity).join(', ') || t('billing.noItems')}</div>
+        <div className="invoice-card__actions">
+          {inv.status === 'draft' && (voidFor === inv.id ? (
+            <div className="inline-form invoice-card__void">
+              <input className="input--narrow" aria-label={t('billing.voidReason')} placeholder={t('billing.voidReasonPh')} value={voidReason} onChange={e=>setVoidReason(e.target.value)} />
+              <button className="button button--danger" onClick={()=>void voidDraft(inv.id)}>{t('billing.voidConfirm')}</button>
+              <button className="button button--secondary" onClick={()=>{ setVoidFor(null); setVoidReason(''); }}>{t('billing.cancelVoid')}</button>
+            </div>
+          ) : (
+            <>
+              <button className="button button--primary" onClick={()=>void post(inv.id)}>{t('billing.post')}</button>
+              <button className="button button--secondary" onClick={()=>{ setVoidFor(inv.id); setVoidReason(''); }}>{t('billing.void')}</button>
+            </>
+          ))}
+          {inv.status === 'posted' && inv.dueMinor > 0 && <button className="button button--secondary" onClick={()=>takePayment(inv)}>{t('billing.takePayment')}</button>}
+          {(inv.status === 'posted' || inv.status === 'void') && <button className="button" onClick={()=>printInvoice(inv)}>{t('billing.printInvoice')}</button>}
+        </div>
+        {inv.status === 'draft' && voidFor === inv.id && <p className="section-note">{t('billing.voidHint')}</p>}
       </li>)}</ul>}
     </section>
 
-    <section className="card">
-      <div className="card__header"><div><h3>{t('billing.payments')}</h3><p className="section-note">{t('billing.paymentHint')}</p></div></div>
+    <section className="card" id="billing-payment">
+      <div className="card__header"><div><h3>{t('billing.payments')}</h3><p className="section-note">{t('billing.paymentHint')}</p><p className="section-note">{t('billing.patient')}: {selectedPatient ? `${selectedPatient.fullName} (${selectedPatient.patientNumber})` : t('billing.selectPatient')}</p></div></div>
       <div className="form-grid">
-        <label>{t('billing.amountMinor')}<input type="number" min={1} value={payAmount} onChange={e=>setPayAmount(Number(e.target.value))} /><span className="section-note">Paisa. 150000 = PKR 1,500.00</span></label>
+        <label>{t('billing.amountMinor')}<input id="payment-amount" type="number" min={1} value={payAmount} onChange={e=>setPayAmount(Number(e.target.value))} /><span className="section-note">{t('billing.amountHint')}</span></label>
         <label>{t('billing.method')}<select value={payMethod} onChange={e=>setPayMethod(e.target.value)}><option value="cash">{t('billing.method.cash')}</option><option value="bank">{t('billing.method.bank')}</option><option value="card">{t('billing.method.card')}</option><option value="other">{t('billing.method.other')}</option></select></label>
-        <label>{t('billing.allocateToInvoice')}<select value={payInvoiceId} onChange={e=>setPayInvoiceId(e.target.value)}><option value="">{t('billing.none')}</option>{invoices.filter(i=>i.status==='posted' && i.dueMinor>0 && (!patientId || i.patientId===patientId)).map(i=><option key={i.id} value={i.id}>{i.invoiceNo ?? i.id} | {t('billing.due')} {formatMoneyMinor(i.dueMinor)}</option>)}</select></label>
+        <label>{t('billing.allocateToInvoice')}<select value={payInvoiceId} onChange={e=>{ const id = e.target.value; setPayInvoiceId(id); const inv = invoices.find(i => i.id === id); if (inv && inv.dueMinor > 0) setPayAmount(inv.dueMinor); }}><option value="">{t('billing.none')}</option>{invoices.filter(i=>i.status==='posted' && i.dueMinor>0 && (!patientId || i.patientId===patientId)).map(i=><option key={i.id} value={i.id}>{i.invoiceNo ?? i.id} | {t('billing.due')} {formatMoneyMinor(i.dueMinor)}</option>)}</select></label>
         <label className="full-width">{t('billing.notes')}<input value={payNotes} onChange={e=>setPayNotes(e.target.value)} /></label>
       </div>
-      <div className="actions"><button className="button button--primary" onClick={() => void receivePayment()} disabled={!patientId || payAmount <= 0}>{t('billing.receive')}</button></div>
-      {payments.length === 0 ? <div className="empty-state">{t('billing.noPayments')}</div> : <ul className="compact-list">{payments.map(p => <li key={p.id}><div className="list-row"><div className="list-row__main"><strong>{p.receiptNo ?? p.id}</strong><div className="list-row__meta">{p.patientName} | {formatMoneyMinor(p.amountMinor)} | {p.method} | {p.status}</div></div><div className="list-row__actions"><button className="button button--secondary" onClick={()=>printReceipt(p)}>{t('billing.printReceipt')}</button></div></div></li>)}</ul>}
+      <div className="actions"><button className="button button--primary" onClick={() => void receivePayment()} disabled={!patientId || payAmount <= 0}>{t('billing.receivePayment')}</button></div>
+      {payments.length === 0 ? <div className="empty-state">{t('billing.noPayments')}</div> : <ul className="compact-list">{payments.map(p => <li key={p.id}><div className="list-row"><div className="list-row__main"><strong>{p.receiptNo ?? p.id}</strong><div className="list-row__meta">{p.patientName} | {formatMoneyMinor(p.amountMinor)} | {methodLabel(locale, p.method)} | {statusLabel(locale, p.status)}</div></div><div className="list-row__actions"><button className="button button--secondary" onClick={()=>printReceipt(p)}>{t('billing.printReceipt')}</button></div></div></li>)}</ul>}
     </section>
   </div>;
 }

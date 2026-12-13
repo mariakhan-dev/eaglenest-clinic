@@ -5,6 +5,7 @@ import { translate } from '../../lib/i18n';
 import { invokeCommand } from '../../lib/invoke';
 import { AppCommandError } from '../../lib/errors';
 import { formatMoneyMinor } from '../../lib/format';
+import { statusLabel } from '../../lib/labels';
 import type { InvoicePrintSettingsDto, ReportExportDto, ReportRowDto, ReportsSummaryDto, SessionUser } from '../../lib/contracts';
 import { hasPermission } from '../../lib/contracts';
 
@@ -21,6 +22,11 @@ function daysAgoIso(days: number): string {
   d.setDate(d.getDate() - days);
   const pad = (n: number) => String(n).padStart(2, '0');
   return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+function monthStartIso(): string {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-01';
 }
 
 export function ReportsPage({ sessionUser, locale }: Props) {
@@ -44,20 +50,26 @@ export function ReportsPage({ sessionUser, locale }: Props) {
     { key: 'expenses', label: t('reports.kind.expenses'), finance: true },
   ], [locale]);
 
-  async function load() {
+  async function load(rangeFrom = from, rangeTo = to) {
     setLoading(true); setError(null);
     try {
       const [s, ps] = await Promise.all([
-        invokeCommand<ReportsSummaryDto>('get_reports_summary', { from, to }),
+        invokeCommand<ReportsSummaryDto>('get_reports_summary', { from: rangeFrom, to: rangeTo }),
         invokeCommand<InvoicePrintSettingsDto>('get_print_settings').catch(() => null),
       ]);
       setSummary(s); setPrintSettings(ps);
       const safeKind = (kinds.find(k => k.key === kind && (!k.finance || s.finance))?.key) ?? 'appointments';
       if (safeKind !== kind) setKind(safeKind);
-      const r = await invokeCommand<ReportRowDto[]>('list_report_rows', { kind: safeKind, from, to });
+      const r = await invokeCommand<ReportRowDto[]>('list_report_rows', { kind: safeKind, from: rangeFrom, to: rangeTo });
       setRows(r);
     } catch (e) { setError(AppCommandError.from(e)); }
     finally { setLoading(false); }
+  }
+
+  function applyRange(nextFrom: string, nextTo: string) {
+    setFrom(nextFrom);
+    setTo(nextTo);
+    void load(nextFrom, nextTo);
   }
 
   async function loadRows(nextKind: Kind) {
@@ -127,6 +139,13 @@ export function ReportsPage({ sessionUser, locale }: Props) {
           {kinds.filter(k => !k.finance || canFinance || summary?.finance).map(k => <option key={k.key} value={k.key}>{k.label}</option>)}
         </select></label>
       </div>
+      <div className="quick-range" role="group" aria-label={t('reports.quickRange')}>
+        <span className="section-note">{t('reports.quickRange')}:</span>
+        <button type="button" className="button button--small button--secondary" onClick={() => applyRange(todayIso(), todayIso())}>{t('reports.range.today')}</button>
+        <button type="button" className="button button--small button--secondary" onClick={() => applyRange(daysAgoIso(6), todayIso())}>{t('reports.range.last7')}</button>
+        <button type="button" className="button button--small button--secondary" onClick={() => applyRange(daysAgoIso(29), todayIso())}>{t('reports.range.last30')}</button>
+        <button type="button" className="button button--small button--secondary" onClick={() => applyRange(monthStartIso(), todayIso())}>{t('reports.range.thisMonth')}</button>
+      </div>
       <p className="section-note">{t('reports.basis')}</p>
     </section>
 
@@ -181,7 +200,7 @@ export function ReportsPage({ sessionUser, locale }: Props) {
             <td>{r.patient || '-'}</td>
             <td>{r.description || '-'}</td>
             <td>{r.kind === 'appointment' ? '-' : formatMoneyMinor(r.amountMinor)}</td>
-            <td>{r.status || '-'}</td>
+            <td>{statusLabel(locale, r.status)}</td>
           </tr>)}</tbody>
         </table></div>}
       </section>

@@ -5,6 +5,7 @@ import { AppCommandError } from '../../lib/errors';
 import { formatDate } from '../../lib/format';
 import { invokeCommand } from '../../lib/invoke';
 import { translate, type Locale } from '../../lib/i18n';
+import { roleLabel } from '../../lib/labels';
 
 interface Props {
   locale: Locale;
@@ -159,8 +160,8 @@ export function UsersPage({ locale }: Props) {
                       <span className="muted block">{user.username}</span>
                     </td>
                     <td>
-                      {user.roleName}
-                      {user.isOwner && <span className="badge badge--ok block">owner</span>}
+                      {roleLabel(locale, user.roleKey)}
+                      {user.isOwner && <span className="badge badge--ok block">{translate(locale, 'roles.owner')}</span>}
                     </td>
                     <td>
                       <span className={`badge ${user.isActive ? 'badge--ok' : 'badge--warn'}`}>

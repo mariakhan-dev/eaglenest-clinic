@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { translate, type Locale } from '../../lib/i18n';
+import { statusLabel } from '../../lib/labels';
 import { hasPermission, PERMISSIONS, type CommunicationLogDto, type PreparedMessageDto, type ReminderQueueDto, type SessionUser, type WhatsappTemplateDto } from '../../lib/contracts';
 import { invokeCommand } from '../../lib/invoke';
 import { AppCommandError } from '../../lib/errors';
@@ -111,7 +112,7 @@ export function RemindersPage({ sessionUser, locale }: Props) {
         <div className="list-row">
           <div className="list-row__main">
             <strong>{r.patientName}</strong>
-            <div className="list-row__meta">{r.patientNumber} | {new Date(r.dueAt).toLocaleString()} | {t('reminders.status')}: {r.status}</div>
+            <div className="list-row__meta">{r.patientNumber} | {new Date(r.dueAt).toLocaleString()} | {t('reminders.status')}: {statusLabel(locale, r.status)}</div>
             <div className="list-row__meta">{t('reminders.phone')}: {r.phone || t('reminders.noPhone')} {r.whatsappOptOut ? <span className="badge badge--warn" style={{marginInlineStart:8}}>{t('reminders.optedOut')}</span> : null}</div>
             {!r.phone && <div className="list-row__meta muted">{t('reminders.needPhone')}</div>}
           </div>
@@ -150,7 +151,7 @@ export function RemindersPage({ sessionUser, locale }: Props) {
     </section>
 
     {canTemplates && <section className="card">
-      <div className="card__header"><div><h3>{t('reminders.templates')}</h3><p className="section-note">Templates control the default message. Use variables exactly as shown.</p></div></div>
+      <div className="card__header"><div><h3>{t('reminders.templates')}</h3><p className="section-note">{t('reminders.templatesHint')}</p></div></div>
       <div className="form-grid">
         <label>{t('reminders.templateName')}<input value={tplName} onChange={e=>setTplName(e.target.value)} placeholder={t('reminders.templateNamePh')} /></label>
         <label>{t('reminders.purpose')}<select value={tplPurpose} onChange={e=>setTplPurpose(e.target.value)}><option value="appointment_reminder">appointment_reminder</option><option value="follow_up">follow_up</option></select></label>
@@ -163,8 +164,8 @@ export function RemindersPage({ sessionUser, locale }: Props) {
     </section>}
 
     <section className="card">
-      <div className="card__header"><div><h3>{t('reminders.log')}</h3><p className="section-note">Manual communication history for audit and follow-up.</p></div></div>
-      {log.length === 0 ? <div className="empty-state">{t('reminders.noLog')}</div> : <ul className="compact-list">{log.map(l => <li key={l.id}><div className="list-row"><div className="list-row__main"><strong>{l.status}</strong><div className="list-row__meta">{l.phone || '-'} | {new Date(l.createdAt).toLocaleString()}{l.reason ? (' | ' + l.reason) : ''}</div></div></div></li>)}</ul>}
+      <div className="card__header"><div><h3>{t('reminders.log')}</h3><p className="section-note">{t('reminders.logHint')}</p></div></div>
+      {log.length === 0 ? <div className="empty-state">{t('reminders.noLog')}</div> : <ul className="compact-list">{log.map(l => <li key={l.id}><div className="list-row"><div className="list-row__main"><strong>{statusLabel(locale, l.status)}</strong><div className="list-row__meta">{l.phone || '-'} | {new Date(l.createdAt).toLocaleString()}{l.reason ? (' | ' + l.reason) : ''}</div></div></div></li>)}</ul>}
     </section>
   </div>;
 }

@@ -895,6 +895,20 @@ h3.card__title { font-size: 16px; }
 .button--danger { color: #8a2e2e; border-color: #e7bcbc; background: #fff7f7; }
 .button--danger:hover:not(:disabled) { background: #fdeeee; border-color: #dba7a7; }
 
+/* Billing invoice cards + report quick ranges */
+.invoice-list { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.invoice-card { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3); background: var(--color-surface); display: flex; flex-direction: column; gap: var(--space-2); }
+.invoice-card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-2); flex-wrap: wrap; }
+.invoice-card__id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.invoice-card__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; gap: 4px; align-items: center; padding: 3px 8px; border-radius: 6px; background: var(--color-surface-muted); font-size: 12px; font-weight: 600; }
+.chip--warn { background: #fff4dd; color: #7a5200; }
+.invoice-card__items { font-size: 13px; color: var(--color-text-muted); overflow-wrap: anywhere; }
+.invoice-card__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.invoice-card__actions .button { flex: 0 1 auto; width: auto; }
+.invoice-card__void { margin-top: 0; align-items: center; }
+.quick-range { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: var(--space-2); }
+
 @media (max-width: 1100px) {
   .card__header { flex-direction: column; align-items: stretch; }
   .card__header .actions { margin-left: 0; }

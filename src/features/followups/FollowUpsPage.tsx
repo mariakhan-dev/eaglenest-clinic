@@ -1,8 +1,9 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ErrorNotice } from "../../components/ErrorNotice";
 import type { AddClosureRequest, AddLeaveRequest, ClosureDto, CreateFollowUpRequest, FollowUpDto, LeaveDto, PatientDto, ReminderDto, StaffDto } from "../../lib/contracts";
 import { AppCommandError } from "../../lib/errors";
 import { translate, type Locale } from "../../lib/i18n";
+import { priorityLabel, statusLabel } from "../../lib/labels";
 import { invokeCommand } from "../../lib/invoke";
 
 type Props = { locale: Locale };
@@ -149,7 +150,7 @@ export function FollowUpsPage({ locale }: Props) {
           </tr></thead><tbody>
             {items.map((f) => (
               <tr key={f.id}>
-                <td>{f.dueDate}</td><td>{f.patientName} <span className="muted">({f.patientNumber})</span></td><td>{f.priority}</td><td>{f.status}</td><td>{f.reason || "?"}</td>
+                <td>{f.dueDate}</td><td>{f.patientName} <span className="muted">({f.patientNumber})</span></td><td>{priorityLabel(locale, f.priority)}</td><td>{statusLabel(locale, f.status)}</td><td>{f.reason || translate(locale, "common.none")}</td>
                 <td className="table__actions">
                   {f.status === "due" || f.status === "missed" ? <button className="button button--small button--secondary" onClick={() => void setStatus(f.id, "scheduled")}>{translate(locale, "followups.markScheduled")}</button> : null}
                   {f.status === "due" || f.status === "scheduled" ? <button className="button button--small" onClick={() => void setStatus(f.id, "completed")}>{translate(locale, "followups.markCompleted")}</button> : null}
@@ -168,7 +169,7 @@ export function FollowUpsPage({ locale }: Props) {
           <div className="table-wrap"><table className="table"><thead><tr>
             <th>{translate(locale, "followups.dueDate")}</th><th>{translate(locale, "appointments.patient")}</th><th>{translate(locale, "followups.status")}</th><th>{translate(locale, "followups.reason")}</th>
           </tr></thead><tbody>
-            {reminders.map((r) => (<tr key={r.id}><td>{r.dueAt}</td><td>{r.patientName} <span className="muted">({r.patientNumber})</span></td><td>{r.status}</td><td>{r.messageHint}</td></tr>))}
+            {reminders.map((r) => (<tr key={r.id}><td>{r.dueAt}</td><td>{r.patientName} <span className="muted">({r.patientNumber})</span></td><td>{statusLabel(locale, r.status)}</td><td>{r.messageHint}</td></tr>))}
           </tbody></table></div>
         )}
       </section>

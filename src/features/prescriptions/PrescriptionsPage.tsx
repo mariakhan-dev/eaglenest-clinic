@@ -1,9 +1,10 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ErrorNotice } from '../../components/ErrorNotice';
 import type { EncounterDto, MedicineDto, PatientDto, PrescriptionDto, PrescriptionItemInput, PrescriptionPrintDto, SavePrescriptionDraftRequest } from '../../lib/contracts';
 import { AppCommandError } from '../../lib/errors';
 import { invokeCommand } from '../../lib/invoke';
 import { translate, type Locale } from '../../lib/i18n';
+import { statusLabel } from '../../lib/labels';
 
 interface Props { locale: Locale; }
 const emptyItem = (): PrescriptionItemInput => ({ medicineId: null, medicineName: '', genericName: '', strength: '', form: '', dose: '', route: '', frequency: '', duration: '', quantity: '', timing: '', instructions: '' });
@@ -82,9 +83,9 @@ export function PrescriptionsPage({ locale }: Props) {
           <label className="field"><span className="field__label">{translate(locale,'appointments.patient')}</span>
             <select value={patientId} onChange={(e)=>setPatientId(e.target.value)}><option value="">{translate(locale,'appointments.selectPatient')}</option>{patients.map(p=><option key={p.id} value={p.id}>{p.fullName} ({p.patientNumber})</option>)}</select></label>
           <label className="field"><span className="field__label">{translate(locale,'prescriptions.encounter')}</span>
-            <select value={encounterId} onChange={(e)=>setEncounterId(e.target.value)}><option value="">{translate(locale,'prescriptions.selectEncounter')}</option>{encounters.map(e=><option key={e.id} value={e.id}>{e.diagnosis || e.chiefComplaint || e.id.slice(0,8)} ({e.status})</option>)}</select></label>
+            <select value={encounterId} onChange={(e)=>setEncounterId(e.target.value)}><option value="">{translate(locale,'prescriptions.selectEncounter')}</option>{encounters.map(e=><option key={e.id} value={e.id}>{e.diagnosis || e.chiefComplaint || e.id.slice(0,8)} ({statusLabel(locale, e.status)})</option>)}</select></label>
           <ul className="list">{list.length===0 ? <li className="muted">{translate(locale,'prescriptions.empty')}</li> : list.map(rx => (
-            <li key={rx.id}><button type="button" className={'list__button ' + (selected?.id===rx.id?'list__button--active':'')} onClick={()=>openRx(rx)}><span><strong>{rx.prescriptionNo || translate(locale,'prescriptions.draft')}</strong> <span className="muted">rev {rx.revision}</span></span><span className={'badge ' + (rx.status==='draft'?'badge--warn':'badge--ok')}>{rx.status}</span></button></li>
+            <li key={rx.id}><button type="button" className={'list__button ' + (selected?.id===rx.id?'list__button--active':'')} onClick={()=>openRx(rx)}><span><strong>{rx.prescriptionNo || translate(locale,'prescriptions.draft')}</strong> <span className="muted">rev {rx.revision}</span></span><span className={'badge ' + (rx.status==='draft'?'badge--warn':'badge--ok')}>{statusLabel(locale, rx.status)}</span></button></li>
           ))}</ul>
         </section>
         <section className="card">

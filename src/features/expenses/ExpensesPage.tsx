@@ -5,6 +5,7 @@ import { invokeCommand } from '../../lib/invoke';
 import { AppCommandError } from '../../lib/errors';
 import { ErrorNotice } from '../../components/ErrorNotice';
 import { formatMoneyMinor } from '../../lib/format';
+import { methodLabel, statusLabel } from '../../lib/labels';
 
 type Props = { sessionUser: SessionUser; locale: Locale };
 export function ExpensesPage({ sessionUser, locale }: Props) {
@@ -95,10 +96,10 @@ export function ExpensesPage({ sessionUser, locale }: Props) {
         <div className="list-row">
           <div className="list-row__main">
             <strong>{ex.categoryName}</strong>
-            <div className="list-row__meta">{formatMoneyMinor(ex.amountMinor)} | {ex.method}{ex.payee ? (' | ' + ex.payee) : ''}{ex.reference ? (' | Ref: ' + ex.reference) : ''}</div>
+            <div className="list-row__meta">{formatMoneyMinor(ex.amountMinor)} | {methodLabel(locale, ex.method)}{ex.payee ? (' | ' + ex.payee) : ''}{ex.reference ? (' | Ref: ' + ex.reference) : ''}</div>
             {ex.notes ? <div className="list-row__meta">{ex.notes}</div> : null}
           </div>
-          <div className="list-row__actions"><span className={ex.status === 'posted' ? 'badge' : 'badge badge--muted'}>{ex.status}</span></div>
+          <div className="list-row__actions"><span className={ex.status === 'posted' ? 'badge' : 'badge badge--muted'}>{statusLabel(locale, ex.status)}</span></div>
         </div>
         {ex.status === 'posted' && <div className="actions" style={{marginTop:'8px'}}><input className="input--narrow" placeholder={t('expenses.voidReason')} value={voidReason} onChange={e=>setVoidReason(e.target.value)} /><button className="button button--danger" onClick={()=>void voidExpense(ex.id)}>{t('expenses.void')}</button></div>}
       </li>)}</ul>}
