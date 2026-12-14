@@ -408,10 +408,12 @@ pub async fn verify_backup(
         AppError::validation("Backup manifest is invalid or corrupted.")
             .field("packagePath", "Backup manifest is invalid or corrupted.")
     })?;
-    if manifest.files.is_empty() {
-        return Err(AppError::validation("Backup manifest has no files.")
-            .field("packagePath", "Backup manifest has no files."));
-    }
+    crate::domain::backup::validate_manifest(&manifest).map_err(|reason| {
+        AppError::validation(format!("Backup manifest is invalid: {reason}.")).field(
+            "packagePath",
+            "Backup manifest is invalid or was tampered with.",
+        )
+    })?;
     let mut total: i64 = 0;
     for f in &manifest.files {
         let fp = pkg.join(&f.name);
@@ -561,6 +563,14 @@ pub fn apply_pending_restore_if_any(
     let Ok(manifest) = serde_json::from_str::<BackupManifest>(&manifest_text) else {
         return;
     };
+    if crate::domain::backup::validate_manifest(&manifest).is_err() {
+        logger.error(
+            "restore_pending_invalid_manifest",
+            None,
+            "staged restore manifest failed validation; leaving current DB intact",
+        );
+        return;
+    }
     // verify checksum before replacing
     let mut ok = true;
     for f in &manifest.files {
@@ -719,4 +729,176 @@ pub async fn create_support_bundle(
     tx.commit().await?;
 
     Ok(SupportBundleResult { path: dir.to_string_lossy().to_string(), message: "Support bundle created locally. It contains redacted logs and settings only (no patient content).".into() })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domain::backup::MANIFEST_DB_FILE;
+    use crate::infrastructure::logging::Logger;
+
+    fn actor() -> SessionUser {
+        SessionUser {
+            id: "system".into(),
+            username: "system".into(),
+            display_name: "System".into(),
+            role_key: "owner".into(),
+            role_name: "Owner".into(),
+            is_owner: true,
+            permissions: vec![],
+        }
+    }
+
+    async fn test_pool() -> (tempfile::TempDir, SqlitePool) {
+        let temp = tempfile::tempdir().unwrap();
+        let pool = db::initialize(&temp.path().join("clinic.db"))
+            .await
+            .unwrap();
+        (temp, pool)
+    }
+
+    fn manifest_for(bytes: &[u8]) -> BackupManifest {
+        let hash = hex::encode(Sha256::digest(bytes));
+        BackupManifest {
+            manifest_version: 1,
+            app_version: "0.1.0".into(),
+            schema_version: 14,
+            created_at: "2026-12-14T00:00:00.000Z".into(),
+            kind: "manual".into(),
+            files: vec![BackupManifestFile {
+                name: MANIFEST_DB_FILE.into(),
+                sha256: hash,
+                bytes: bytes.len() as u64,
+            }],
+        }
+    }
+
+    fn write_package(dir: &Path, bytes: &[u8], manifest: &BackupManifest) {
+        fs::create_dir_all(dir).unwrap();
+        fs::write(dir.join(MANIFEST_DB_FILE), bytes).unwrap();
+        fs::write(
+            dir.join("manifest.json"),
+            serde_json::to_string_pretty(manifest).unwrap(),
+        )
+        .unwrap();
+    }
+
+    #[tokio::test]
+    async fn verify_accepts_intact_package_and_rejects_tampering() {
+        let (_db_temp, pool) = test_pool().await;
+        let temp = tempfile::tempdir().unwrap();
+        let pkg = temp.path().join("package");
+        let bytes = b"sqlite snapshot bytes";
+        write_package(&pkg, bytes, &manifest_for(bytes));
+        let path = pkg.to_string_lossy().to_string();
+
+        let verified = verify_backup(&pool, &actor(), &path, "cor-verify")
+            .await
+            .unwrap();
+        assert!(verified.verified);
+        assert_eq!(verified.backup.schema_version, 14);
+
+        fs::write(pkg.join(MANIFEST_DB_FILE), b"tampered").unwrap();
+        let error = verify_backup(&pool, &actor(), &path, "cor-tamper")
+            .await
+            .unwrap_err();
+        assert_eq!(error.code, "CONFLICT");
+        assert!(error.message.contains("checksum"));
+
+        fs::remove_file(pkg.join(MANIFEST_DB_FILE)).unwrap();
+        let missing = verify_backup(&pool, &actor(), &path, "cor-missing")
+            .await
+            .unwrap_err();
+        assert_eq!(missing.code, "VALIDATION_FAILED");
+    }
+
+    #[tokio::test]
+    async fn verify_rejects_manifest_path_traversal_without_reading_outside_files() {
+        let (_db_temp, pool) = test_pool().await;
+        let temp = tempfile::tempdir().unwrap();
+        let outside = temp.path().join("outside.db");
+        fs::write(&outside, b"outside file").unwrap();
+        let pkg = temp.path().join("package");
+        fs::create_dir_all(&pkg).unwrap();
+        let mut manifest = manifest_for(b"outside file");
+        manifest.files[0].name = "../outside.db".into();
+        fs::write(pkg.join("clinic.db"), b"outside file").unwrap();
+        fs::write(
+            pkg.join("manifest.json"),
+            serde_json::to_string_pretty(&manifest).unwrap(),
+        )
+        .unwrap();
+
+        let error = verify_backup(&pool, &actor(), &pkg.to_string_lossy(), "cor-traversal")
+            .await
+            .unwrap_err();
+        assert_eq!(error.code, "VALIDATION_FAILED");
+        assert!(error.message.contains("manifest"));
+        let history: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM backup_history")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        assert_eq!(
+            history, 0,
+            "rejected package must not be recorded as verified"
+        );
+    }
+
+    #[tokio::test]
+    async fn pending_restore_leaves_current_database_intact_when_package_is_tampered() {
+        let temp = tempfile::tempdir().unwrap();
+        let db_path = temp.path().join("clinic.db");
+        let original = b"current clinic database";
+        fs::write(&db_path, original).unwrap();
+
+        let pkg = temp.path().join("package");
+        let snapshot = b"backup snapshot";
+        write_package(&pkg, snapshot, &manifest_for(snapshot));
+        fs::write(pkg.join(MANIFEST_DB_FILE), b"corrupted").unwrap();
+
+        let marker = db_path.with_extension("restore-pending.json");
+        fs::write(
+            &marker,
+            serde_json::json!({
+                "package_path": pkg.to_string_lossy(),
+                "created_at": "2026-12-14T00:00:00.000Z",
+                "created_by": "system"
+            })
+            .to_string(),
+        )
+        .unwrap();
+
+        apply_pending_restore_if_any(&db_path, &Logger::disabled());
+
+        assert_eq!(fs::read(&db_path).unwrap(), original);
+        assert!(marker.exists(), "failed restore marker stays for diagnosis");
+    }
+
+    #[tokio::test]
+    async fn pending_restore_applies_verified_package_and_clears_marker() {
+        let temp = tempfile::tempdir().unwrap();
+        let db_path = temp.path().join("clinic.db");
+        fs::write(&db_path, b"current clinic database").unwrap();
+
+        let pkg = temp.path().join("package");
+        let snapshot = b"verified backup snapshot";
+        write_package(&pkg, snapshot, &manifest_for(snapshot));
+
+        let marker = db_path.with_extension("restore-pending.json");
+        fs::write(
+            &marker,
+            serde_json::json!({
+                "package_path": pkg.to_string_lossy(),
+                "created_at": "2026-12-14T00:00:00.000Z",
+                "created_by": "system"
+            })
+            .to_string(),
+        )
+        .unwrap();
+
+        apply_pending_restore_if_any(&db_path, &Logger::disabled());
+
+        assert_eq!(fs::read(&db_path).unwrap(), snapshot);
+        assert!(!marker.exists());
+    }
 }

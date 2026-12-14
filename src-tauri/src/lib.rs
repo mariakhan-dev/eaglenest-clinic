@@ -11,6 +11,9 @@ mod infrastructure;
 mod repositories;
 mod security;
 
+#[cfg(test)]
+mod perf_tests;
+
 use application::auth::SessionState;
 use application::updates::PendingUpdate;
 use domain::clock::{to_storage_timestamp, Clock, SystemClock};

@@ -248,6 +248,26 @@ describe('App flows', () => {
     expect(mockedInvoke).not.toHaveBeenCalledWith('list_users');
   });
 
+  it('offers a keyboard skip link to the main content landmark', async () => {
+    mockCommands({
+      session_status: () => ({
+        schemaVersion: 1,
+        authenticated: true,
+        locked: false,
+        user: owner,
+        inactivityMinutes: 15,
+      } satisfies SessionStatus),
+      dashboard_summary: () => summary,
+    });
+
+    render(<App />);
+    await screen.findByText('Clinic overview');
+
+    const skip = screen.getByRole('link', { name: 'Skip to main content' });
+    expect(skip).toHaveAttribute('href', '#main-content');
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
+  });
+
   it('switches to Urdu and applies RTL', async () => {
     mockCommands({
       session_status: () => ({

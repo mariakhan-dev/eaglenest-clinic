@@ -326,6 +326,9 @@ export function App() {
 
       {gate.kind === 'ready' && (
         <div className="app-shell">
+          <a className="skip-link" href="#main-content">
+            {translate(locale, 'common.skipToContent')}
+          </a>
           <aside className="sidebar">
             <div className="brand">
               <span className="brand__mark" aria-hidden="true">
@@ -418,7 +421,7 @@ export function App() {
               </div>
             </header>
 
-            <main className="content">
+            <main className="content" id="main-content" tabIndex={-1}>
               {!canAccessRoute(gate.user, route) ? (
                 <section className="card">
                   <h1>{translate(locale, 'error.permissionTitle')}</h1>
