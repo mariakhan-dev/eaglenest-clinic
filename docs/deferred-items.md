@@ -2,7 +2,7 @@
 
 ## Open / blocked (not skipped by choice)
 - P0-8 clean Windows 10/11 VM matrix: **Sandbox run PASS on one Windows version; Windows 10/11 matrix pending mentor decision.** User-reported Windows Sandbox sanity run (v1.0.0 install, verified backup, signed update to v1.1.0, data intact, install blocked during active consultation). Screenshots referenced in repo at `docs/phase-0-evidence/P0-8-windows-installer-update/sandbox-run/`. Full clean Windows 10/11 VM matrix/runbook evidence still pending mentor decision.
-- D-010 signing/update key custodian: Maria Khan named as custodian. Backup custodian: TBD. Production public key replacement and external release-host ownership remain open; see `docs/28-online-updates-packaging-and-release.md` for generation, custody, recovery, and rotation. The committed updater key is a development placeholder only.
+- D-010 signing/update key custodian: Maria Khan named as custodian (placeholder confirmation). Backup custodian: PLACEHOLDER (TBD - assign named backup custodian before release). Production public key replacement and external release-host ownership remain open; see `docs/28-online-updates-packaging-and-release.md` for generation, custody, recovery, and rotation. The committed updater key is a development placeholder only; endpoint base remains placeholder `https://updates.eaglenest.example` until real HTTPS host is provisioned. DO NOT treat placeholders as release-ready.
 
 ## Product decisions (recorded)
 - Printer model: Default Windows printer (driver-managed). Paper/margins configurable in Settings (A4/A5/Thermal80); record a specific clinic printer later only if needed.
