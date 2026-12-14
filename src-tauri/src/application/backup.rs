@@ -901,4 +901,66 @@ mod tests {
         assert_eq!(fs::read(&db_path).unwrap(), snapshot);
         assert!(!marker.exists());
     }
+    #[tokio::test]
+    async fn support_bundle_contains_only_redacted_diagnostics_and_no_database_dump() {
+        let temp = tempfile::tempdir().unwrap();
+        let pool = db::initialize(&temp.path().join("clinic.db"))
+            .await
+            .unwrap();
+        // Seed one patient row to prove the bundle never exports patient content.
+        sqlx::query("INSERT INTO patients (id, patient_number, full_name, phone, gender, date_of_birth, notes, is_archived, created_at, updated_at) VALUES ('p1','P-000001','Sensitive Name','03001234567','female','1990-01-01','',0,'2026-12-15T00:00:00.000Z','2026-12-15T00:00:00.000Z')")
+            .execute(&pool).await.unwrap();
+
+        let log_dir = temp.path().join("logs");
+        fs::create_dir_all(&log_dir).unwrap();
+        // Runtime logger redacts before writing app.log; bundle copies that log.
+        fs::write(
+            log_dir.join("app.log"),
+            "event=backup.create outcome=success actor=[REDACTED] path=[REDACTED_PATH]\n",
+        )
+        .unwrap();
+
+        let result = create_support_bundle(&pool, &actor(), &log_dir, "0.1.0", "cor-support")
+            .await
+            .unwrap();
+        let dir = PathBuf::from(&result.path);
+        assert!(dir.join("health.json").exists());
+        assert!(dir.join("settings.json").exists());
+        assert!(dir.join("app.log").exists());
+        assert!(!dir.join("clinic.db").exists());
+        assert!(!dir.join("manifest.json").exists());
+
+        let log = fs::read_to_string(dir.join("app.log")).unwrap();
+        assert!(log.contains("[REDACTED]"));
+        assert!(!log.contains("Sensitive Name"));
+        assert!(!log.contains("03001234567"));
+
+        let health = fs::read_to_string(dir.join("health.json")).unwrap();
+        assert!(!health.contains("Sensitive Name"));
+        assert!(!health.contains("03001234567"));
+
+        let settings_text = fs::read_to_string(dir.join("settings.json")).unwrap();
+        assert!(!settings_text.contains("Sensitive Name"));
+        assert!(!settings_text.contains("03001234567"));
+        let settings_json: serde_json::Value = serde_json::from_str(&settings_text).unwrap();
+        let obj = settings_json.as_object().unwrap();
+        for key in obj.keys() {
+            assert!(
+                [
+                    "clinic.name",
+                    "clinic.phone",
+                    "clinic.address",
+                    "clinic.registrationText",
+                    "security.inactivityMinutes",
+                    "backup.destinationDir",
+                    "backup.autoOnClose",
+                    "backup.retentionCount",
+                    "print.invoice.paper",
+                    "print.receipt.paper"
+                ]
+                .contains(&key.as_str()),
+                "unexpected support-bundle setting key: {key}"
+            );
+        }
+    }
 }
