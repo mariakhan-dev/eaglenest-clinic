@@ -398,25 +398,23 @@ async fn reference_volume_hot_paths_meet_budgets() {
 }
 
 #[tokio::test]
-#[ignore = "prints EXPLAIN QUERY PLAN evidence for Phase 15 query review"]
-async fn explain_hot_query_plans() {
+async fn hot_query_plans_use_expected_indexes() {
     let temp = tempfile::tempdir().unwrap();
     let pool = db::initialize(&temp.path().join("explain.db"))
         .await
         .unwrap();
     let today = Utc::now().date_naive().format("%Y-%m-%d").to_string();
-    let queries: &[(&str, &str)] = &[
-        ("patients name search", "EXPLAIN QUERY PLAN SELECT p.id FROM patients p WHERE p.is_archived = 0 AND lower(p.full_name) LIKE lower('%ann%') ORDER BY p.full_name COLLATE NOCASE LIMIT 50"),
-        ("appointments by date", "EXPLAIN QUERY PLAN SELECT a.id FROM appointments a JOIN patients p ON p.id=a.patient_id JOIN users u ON u.id=a.doctor_id WHERE a.service_date = ? ORDER BY a.start_time, a.token_number, a.created_at"),
-        ("queue by date", "EXPLAIN QUERY PLAN SELECT a.id FROM appointments a WHERE a.service_date = ? AND a.status IN ('waiting','called','in_consultation','booked') ORDER BY a.status='in_consultation' DESC, a.status='called' DESC, a.token_number IS NULL, a.token_number, a.start_time"),
-        ("invoices recent", "EXPLAIN QUERY PLAN SELECT i.id FROM invoices i JOIN patients p ON p.id=i.patient_id ORDER BY i.created_at DESC LIMIT 200"),
-        ("report invoices range", "EXPLAIN QUERY PLAN SELECT COUNT(*) FROM invoices WHERE status='posted' AND substr(COALESCE(posted_at, created_at),1,10) >= ? AND substr(COALESCE(posted_at, created_at),1,10) <= ?"),
-        ("report payments range", "EXPLAIN QUERY PLAN SELECT COUNT(*) FROM payments WHERE status='posted' AND substr(received_at,1,10) >= ? AND substr(received_at,1,10) <= ?"),
-        ("reminders pending", "EXPLAIN QUERY PLAN SELECT r.id FROM reminder_jobs r JOIN patients p ON p.id=r.patient_id WHERE r.status='pending' ORDER BY r.due_at ASC LIMIT 100"),
-        ("comm log recent", "EXPLAIN QUERY PLAN SELECT id FROM communication_log ORDER BY created_at DESC LIMIT 100"),
-        ("audit recent", "EXPLAIN QUERY PLAN SELECT id FROM audit_log ORDER BY occurred_at DESC, id DESC LIMIT 100"),
+    let cases: &[(&str, &str, &[&str])] = &[
+        ("appointments by date", "EXPLAIN QUERY PLAN SELECT a.id FROM appointments a JOIN patients p ON p.id=a.patient_id JOIN users u ON u.id=a.doctor_id WHERE a.service_date = ? ORDER BY a.start_time, a.token_number, a.created_at", &["idx_appointments_date"]),
+        ("queue by date", "EXPLAIN QUERY PLAN SELECT a.id FROM appointments a WHERE a.service_date = ? AND a.status IN ('waiting','called','in_consultation','booked') ORDER BY a.status='in_consultation' DESC, a.status='called' DESC, a.token_number IS NULL, a.token_number, a.start_time", &["idx_appointments_date"]),
+        ("invoices recent", "EXPLAIN QUERY PLAN SELECT i.id FROM invoices i JOIN patients p ON p.id=i.patient_id ORDER BY i.created_at DESC LIMIT 200", &["idx_invoices_created_at"]),
+        ("report invoices range", "EXPLAIN QUERY PLAN SELECT COUNT(*) FROM invoices WHERE status='posted' AND substr(COALESCE(posted_at, created_at),1,10) >= ? AND substr(COALESCE(posted_at, created_at),1,10) <= ?", &["idx_invoices_report_date"]),
+        ("report payments range", "EXPLAIN QUERY PLAN SELECT COUNT(*) FROM payments WHERE status='posted' AND substr(received_at,1,10) >= ? AND substr(received_at,1,10) <= ?", &["idx_payments_report_date"]),
+        ("reminders pending", "EXPLAIN QUERY PLAN SELECT r.id FROM reminder_jobs r JOIN patients p ON p.id=r.patient_id WHERE r.status='pending' ORDER BY r.due_at ASC LIMIT 100", &["idx_reminder_jobs_status"]),
+        ("communication log recent", "EXPLAIN QUERY PLAN SELECT id FROM communication_log ORDER BY created_at DESC LIMIT 100", &["idx_communication_log_created_at"]),
+        ("audit recent", "EXPLAIN QUERY PLAN SELECT id FROM audit_log ORDER BY occurred_at DESC, id DESC LIMIT 100", &["idx_audit_occurred"]),
     ];
-    for (name, sql) in queries {
+    for (name, sql, expected) in cases {
         let binds = sql.matches('?').count();
         let rows = if binds == 0 {
             sqlx::query(sqlx::AssertSqlSafe(sql.to_string()))
@@ -437,11 +435,16 @@ async fn explain_hot_query_plans() {
                 .await
                 .unwrap()
         };
-        println!("PLAN::{name}");
-        for row in rows {
-            let detail: String =
-                sqlx::Row::try_get(&row, "detail").unwrap_or_else(|_| format!("{row:?}"));
-            println!("  {detail}");
+        let details = rows
+            .iter()
+            .map(|row| sqlx::Row::try_get::<String, _>(row, "detail").unwrap_or_default())
+            .collect::<Vec<_>>()
+            .join(" | ");
+        for needle in *expected {
+            assert!(
+                details.contains(needle),
+                "plan for {name} missing {needle}: {details}"
+            );
         }
     }
 }
