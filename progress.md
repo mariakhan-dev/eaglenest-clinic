@@ -1,4 +1,4 @@
-# Project Progress
+﻿# Project Progress
 
 Daily log for EagleNest Clinic Management System.
 
@@ -48,7 +48,7 @@ Daily log for EagleNest Clinic Management System.
 - Second `cargo test` run failed E0255; root-caused to Tauri's `#[macro_export]` + `pub use` colliding when a `pub` command is at the crate root with rustc 1.100.1. Fixed by moving `submit_proof` into `mod commands` and registering `commands::submit_proof` (edition 2021).
 - **P0-1 PASSED** (2026-12-04): 3/3 Rust tests pass; native build + frontend build pass; native window invoked valid request, validation error, idempotent replay, and capability-denial probe. Evidence in `docs/phase-0-evidence/P0-1-tauri-command/` (`runtime/p0-1-window.png`, `runtime/app.stderr.log`, `runtime/ui-text.txt`).
 - Note: debug Tauri builds load `devUrl`, so the native capture ran against the Vite dev server; screenshot and UI text confirm runtime `Tauri (native window)`.
-- **P0-2 PASSED** (2026-12-04): SQLx 0.9.1 + SQLite; 5/5 tests pass (migrations, WAL, FK ON, busy timeout, integrity, persistence, checksum rejection, synced/UNC path rejection). `inspect.log` shows `journal_mode=wal`, `foreign_keys=1`, `busy_timeout=5000`, `integrity_check=ok`, migration rows v1/v2, WAL 78,312 → 0 bytes after checkpoint, data survives reopen. Evidence: `docs/phase-0-evidence/P0-2-sqlite-wal/`.
+- **P0-2 PASSED** (2026-12-04): SQLx 0.9.1 + SQLite; 5/5 tests pass (migrations, WAL, FK ON, busy timeout, integrity, persistence, checksum rejection, synced/UNC path rejection). `inspect.log` shows `journal_mode=wal`, `foreign_keys=1`, `busy_timeout=5000`, `integrity_check=ok`, migration rows v1/v2, WAL 78,312 â†’ 0 bytes after checkpoint, data survives reopen. Evidence: `docs/phase-0-evidence/P0-2-sqlite-wal/`.
 - **P0-3 technical PASS** (2026-12-04): HTML+print-CSS document templates with embedded OFL Noto Nastaliq Urdu + Noto Naskh Arabic rendered through Chromium print (Edge headless harness). A4 prescription + A5 invoice: 1 page each, fonts embedded (`/FontFile`, Type0/Identity-H), Urdu codepoints present in ToUnicode with 0 `U+FFFD`, OCR confirms English content, normalized rerun hashes identical. Clinic visual sign-off pending. Evidence: `docs/phase-0-evidence/P0-3-unicode-pdf/`.
 
 ### Next Planned
@@ -153,7 +153,7 @@ eschedule_appointment command.
 - P0-8 tracker/result updated to reference sandbox-run evidence; accepted per mentor decision (no Windows 10/11 VM matrix required now).
 - Decisions recorded per user: prescription/invoice sample layouts = **Approved by user (2026-12-05/06 confirmation; P0-3 mentor visual review already approved)**. Printer model = Default Windows printer (driver-managed; paper/margins configurable in Settings). D-010 custodian = Maria Khan; backup custodian = Maria Khan. P0-8 Windows Sandbox run accepted per mentor (replaces Windows 10/11 VM matrix).
 
-## Phase 6 — Prescriptions & medicine catalog (completed 2026-12-07, pending-commit)
+## Phase 6 â€” Prescriptions & medicine catalog (completed 2026-12-07, pending-commit)
 - Delivered: data-driven medicine catalog (Settings), prescription draft linked to finalized encounter, explicit finalize with immutable snapshot + RX number, amendment with reason/new snapshot, print/PDF-ready preview (A4/A5/footer), allergy-text safety warning shown for doctor review (no auto-decision/block), permissions/audit/transactions, EN/UR UI.
 - Evidence: docs/phase-6-prescriptions.md, docs/phase-6-evidence/runtime/*, Rust test prescription_draft_finalize_amend_and_print_snapshot.
 - Gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test --all-targets PASS (42);
@@ -161,7 +161,7 @@ npm run lint PASS (1 pre-existing warning);
 pm test PASS (33);
 npm run build PASS.
 - Deferred: richer clinical safety rules/drug DB, copy-prior-prescription explicit review flow, PDF-engine/font-bundled fidelity hardening, full UI automation evidence for prescription record creation.
-## Phase 7 — Investigations, documents, referrals (completed 2026-12-08, pending-commit)
+## Phase 7 â€” Investigations, documents, referrals (completed 2026-12-08, pending-commit)
 - Delivered: data-driven investigation catalog/orders/results with explicit review (manual abnormal flag only, no auto-interpretation), clinical document draft/finalize/amend with snapshot+revision+reason, referrals with status updates, permissions/audit/transactions, dashboard unreviewed-results count, EN/UR UI.
 - Evidence: docs/phase-7-investigations-documents.md; Rust integration test investigation_order_result_review_and_document_finalize_are_audited.
 - Gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test --all-targets PASS (43);
@@ -210,7 +210,7 @@ npm run build PASS; cargo build PASS.
   - Diagnostics: `app_health` + `diagnostics_info` (DB/schema/integrity/journal/foreign keys/paths/version) and Settings diagnostics card.
   - Help/demo cleanup: real Help page (EN/UR) covering backup, restore/verify, license request/import, clock change/reissue, manual-only WhatsApp, no demo data, support bundle; Backup nav now opens Settings focused on backup; no demo/sample data generation exists in app.
   - UI/i18n: settings layout stabilization and real Urdu translations (commit 31cda56); grace/blocked license hints localized.
-  - UI stabilization (follow-up): fixed corrupted English em dash/ellipsis strings (`â€”`/`â€¦`) and removed empty-field placeholder clutter; localized machine statuses, payment/expense methods, alert kinds, genders, system roles, backup kinds, and document types in list/detail/print views; Encounters is now a real clickable route and unavailable nav items say "No access" instead of "Phase 3+"; Billing draft rows use separated invoice cards with clear Post/Void actions and a visible Take payment path; Reports adds Today / Last 7 days / Last 30 days / This month quick ranges.
+  - UI stabilization (follow-up): fixed corrupted English em dash/ellipsis strings (`Ã¢â‚¬â€`/`Ã¢â‚¬Â¦`) and removed empty-field placeholder clutter; localized machine statuses, payment/expense methods, alert kinds, genders, system roles, backup kinds, and document types in list/detail/print views; Encounters is now a real clickable route and unavailable nav items say "No access" instead of "Phase 3+"; Billing draft rows use separated invoice cards with clear Post/Void actions and a visible Take payment path; Reports adds Today / Last 7 days / Last 30 days / This month quick ranges.
 - Evidence: docs/26-licensing-and-license-generator.md (states updated), docs/27-backup-restore-and-data-lifecycle.md, Rust tests license grace/active/mismatch + backup/restore/diagnostics; `docs/phase-13` runtime evidence not yet captured.
 - Gates (this pass): cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test PASS (52); npm run lint PASS (pre-existing capture-script warnings only); npm run typecheck PASS; npm test -- --run PASS (33); npm run build PASS.
 - UI stabilization gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test --all-targets PASS (52); npm run lint PASS (pre-existing capture-script warnings only); npm run typecheck PASS; npm test -- --run PASS (37, includes new label/i18n regression tests); npm run build PASS.
@@ -229,6 +229,7 @@ npm run build PASS; cargo build PASS.
 ## Phase 15 - Hardening / release candidate (in progress, 2026-12-15)
 - Delivered (slice 1, local automated hardening): added CI workflow (`.github/workflows/ci.yml`) for fmt/clippy/tests/typecheck/lint/build plus npm/cargo audit jobs; migration `0014_hardening_indexes.sql` (schema 14) adding report date-expression and recency indexes after hot-query review; ignored high-volume performance harness (`src-tauri/src/perf_tests.rs`, `EAGLENEST_PERF_SCALE`) covering patient search/queue/billing/reports/reminders/audit hot paths against `docs/34` budgets; hardened backup manifest validation (rejects traversal/unsafe names/duplicates/bad checksums/missing db) in verify and staged startup restore with new tests; added keyboard skip link + main landmark accessibility slice with EN/UR text and App test.
 - Evidence: `docs/phase-15-hardening.md`; backup/update domain+application tests; perf smoke run at `EAGLENEST_PERF_SCALE=0.005` (debug) within budgets (not full-volume/reference-hardware proof).
-- Gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test --all-targets PASS (73 passed, 0 failed, 1 ignored perf harness); npm run typecheck PASS; npm run lint PASS (2 pre-existing capture-script warnings); npm test -- --run PASS (40); npm run build PASS.
+- Gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test --all-targets PASS (75 passed, 0 failed, 1 ignored perf harness); npm run typecheck PASS; npm run lint PASS (2 pre-existing capture-script warnings); npm test -- --run PASS (40); npm run build PASS.
 - Open before Phase 15 exit: full reference-volume perf on agreed Windows hardware + EXPLAIN evidence; printer matrix (A4/A5/thermal); crash/failure injection and migration/restore/update drills; security/privacy pass; dependency audits with network/tooling; qualified clinic UAT sign-off with zero Critical/High; clean Windows 10/11 VM smoke; resolve D-010 production key/endpoint/custodian.
 - Next: finish remaining Phase 15 drills/UAT, then Phase 16 pilot after acceptance.
+

@@ -902,6 +902,30 @@ mod tests {
         assert!(!marker.exists());
     }
     #[tokio::test]
+    async fn update_settings_rejects_network_backup_destination() {
+        let (_temp, pool) = test_pool().await;
+        let error = update_settings(
+            &pool,
+            &actor(),
+            UpdateBackupSettingsRequest {
+                destination_dir: r"\\server\share\backups".into(),
+                auto_on_close: true,
+                retention_count: 10,
+                interval_minutes: 60,
+            },
+            "cor-backup-settings",
+        )
+        .await
+        .unwrap_err();
+        assert_eq!(error.code, "VALIDATION_FAILED");
+        assert!(error
+            .fields
+            .as_ref()
+            .and_then(|fields| fields.get("destinationDir"))
+            .is_some());
+    }
+
+    #[tokio::test]
     async fn support_bundle_contains_only_redacted_diagnostics_and_no_database_dump() {
         let temp = tempfile::tempdir().unwrap();
         let pool = db::initialize(&temp.path().join("clinic.db"))
