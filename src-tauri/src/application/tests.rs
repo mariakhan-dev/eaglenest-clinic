@@ -239,7 +239,7 @@ async fn dashboard_uses_real_rows() {
     assert_eq!(summary.user_count, 1);
     assert_eq!(summary.owner_count, 1);
     assert_eq!(summary.audit_total, 1);
-    assert_eq!(summary.db_schema, 12);
+    assert_eq!(summary.db_schema, 13);
     assert_eq!(summary.recent_audit.len(), 1);
 }
 

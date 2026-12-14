@@ -55,6 +55,7 @@ pub async fn save_invoice_draft(
     crate::application::license::require_writable(pool, state.app_version())
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id.clone(), state.logger()))?;
+    let _activity = state.activity().begin("invoice_draft");
     billing::save_invoice_draft(pool, &actor, request, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -67,6 +68,7 @@ pub async fn post_invoice(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("billing.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    let _activity = state.activity().begin("invoice_post");
     billing::post_invoice(pool, &actor, request, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -106,6 +108,7 @@ pub async fn receive_payment(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("payments.receive"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    let _activity = state.activity().begin("payment_receive");
     billing::receive_payment(pool, &actor, request, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))

@@ -134,7 +134,7 @@ describe('App flows', () => {
     expect(completeSetupArgs).toMatchObject({
       request: { clinicName: 'EagleNest Clinic', username: 'owner' },
     });
-    expect(mockedInvoke).toHaveBeenCalledWith('dashboard_summary');
+    await waitFor(() => expect(mockedInvoke).toHaveBeenCalledWith('dashboard_summary'));
   });
 
   it('signs in with a real account and renders live totals', async () => {

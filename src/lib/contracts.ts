@@ -510,6 +510,52 @@ export interface BackupHistoryDto { id: string; kind: string; status: string; de
 export interface BackupOperationResultDto { backup: BackupHistoryDto; verified: boolean; message: string; }
 export interface SupportBundleResultDto { path: string; message: string; }
 
+export interface UpdateSettingsDto {
+  channel: string;
+  autoCheck: boolean;
+  intervalHours: number;
+  checkOnStartup: boolean;
+  endpointBase: string;
+}
+
+export interface AvailableUpdateDto {
+  version: string;
+  notes: string | null;
+  publishedAt: string | null;
+  currentVersion: string;
+}
+
+export interface UpdateHistoryDto {
+  id: string;
+  checkedAt: string;
+  channel: string;
+  result: string;
+  fromVersion: string;
+  toVersion: string | null;
+  releaseNotes: string | null;
+  errorCode: string | null;
+  errorMessage: string | null;
+}
+
+export interface UpdateStatusDto {
+  currentVersion: string;
+  channel: string;
+  autoCheck: boolean;
+  intervalHours: number;
+  checkOnStartup: boolean;
+  endpointBase: string;
+  lastCheckedAt: string | null;
+  lastResult: string | null;
+  lastError: string | null;
+  available: AvailableUpdateDto | null;
+  downloaded: boolean;
+  downloadedBytes: number;
+  activeOperations: string[];
+  history: UpdateHistoryDto[];
+}
+
+export interface UpdateInstallResultDto { message: string; }
+
 export interface DiagnosticsInfoDto {
   schemaVersion: number;
   correlationId: string;

@@ -1,4 +1,4 @@
-﻿# Project Progress
+# Project Progress
 
 Daily log for EagleNest Clinic Management System.
 
@@ -216,3 +216,12 @@ npm run build PASS; cargo build PASS.
 - UI stabilization gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test --all-targets PASS (52); npm run lint PASS (pre-existing capture-script warnings only); npm run typecheck PASS; npm test -- --run PASS (37, includes new label/i18n regression tests); npm run build PASS.
 - Open before Phase 13 exit: manual Tauri EN/UR smoke of settings/license/backup/diagnostics/help and a real restore drill; replace dev `PUBLIC_KEY_B64` with production public key; external generator/Vercel signing endpoint + key custody; capture phase-13 runtime evidence; guided/contextual help beyond the Help page.
 - Next: finish Phase 13 smoke/evidence, then Phase 14 (signed online updates) unless deferred.
+## Phase 14 - Signed online updates (completed 2026-12-14)
+- Delivered: official Tauri updater driven from Rust (`UpdaterExt`; React never calls updater/OS APIs): HTTPS-only endpoint and stable/beta channel settings, manual Check now, background download, mandatory minisign signature + signed-version match, release notes/status/update history, in-memory activity guard, verified `pre_update` backup, install/restart, offline/timeout classified as non-fatal, automatic startup/hourly checks, and audit of settings/install.
+- Schema: migration `0013_updates.sql` adds `update_history` (schema 13), registered in the migration runner; update settings reuse `app_settings`; installation requires `updates.install`, management/check/history require `settings.manage` (owner bypasses).
+- Safety: tampered/malformed signatures are rejected before install; install refuses while backup/restore/encounter/invoice/payment activity is in flight or when no local backup folder is configured; failures never block clinic work or auto-restart.
+- Release: `.github/workflows/release.yml` builds NSIS + updater `.sig` on tags, fails without signing secrets, publishes a draft release with `latest.json`, and records artifact SHA-256. Key generation, custody, recovery, rotation, and hosting are documented in `docs/28-online-updates-packaging-and-release.md`; D-010 updated in `docs/deferred-items.md`.
+- Tests: Rust domain signature/HTTPS/channel rules, offline non-fatal status/history, release-note persistence, busy/backup-required install guards, role permission seed, and key/config consistency; Settings UI tests for available release notes and offline recovery.
+- Gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test --all-targets PASS (64); npm run lint PASS (2 pre-existing capture-script warnings); npm run typecheck PASS; npm test -- --run PASS (39); npm run build PASS.
+- Not covered in this slice: live Tauri click-through on a clean Windows 10/11 VM and update from the oldest supported build; production signing key/release host provisioning (open D-010); browser print dialogs are not activity-tracked (explicit Install confirmation still required); adopted-version startup banner/health record beyond existing diagnostics.
+- Next: Phase 15 hardening and release candidate, then Phase 16 pilot after acceptance.

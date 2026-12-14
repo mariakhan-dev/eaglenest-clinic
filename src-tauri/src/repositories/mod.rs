@@ -16,5 +16,6 @@ pub mod patients;
 pub mod prescriptions;
 pub mod reports;
 pub mod settings;
+pub mod updates;
 pub mod users;
 pub mod whatsapp;

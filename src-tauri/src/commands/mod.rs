@@ -16,6 +16,7 @@ pub mod prescriptions;
 pub mod reports;
 pub mod settings;
 pub mod system;
+pub mod updates;
 pub mod users;
 pub mod whatsapp;
 pub mod whatsapp_open;

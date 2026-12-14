@@ -89,6 +89,24 @@ const DOC_KIND_KEYS: Record<string, TranslationKey> = {
 const BACKUP_KIND_KEYS: Record<string, TranslationKey> = {
   manual: 'backup.kind.manual',
   scheduled: 'backup.kind.scheduled',
+  pre_update: 'backup.kind.pre_update',
+  pre_migration: 'backup.kind.pre_migration',
+  on_close: 'backup.kind.on_close',
+};
+
+const UPDATE_RESULT_KEYS: Record<string, TranslationKey> = {
+  no_update: 'updates.result.no_update',
+  available: 'updates.result.available',
+  downloaded: 'updates.result.downloaded',
+  installing: 'updates.result.installing',
+  installed: 'updates.result.installed',
+  failed: 'updates.result.failed',
+  offline: 'updates.result.offline',
+};
+
+const UPDATE_CHANNEL_KEYS: Record<string, TranslationKey> = {
+  stable: 'updates.channelValue.stable',
+  beta: 'updates.channelValue.beta',
 };
 
 const ROLE_KEYS: Record<string, TranslationKey> = {
@@ -135,5 +153,19 @@ export function docKindLabel(locale: Locale, raw: string | null | undefined): st
 export function genderLabel(locale: Locale, raw: string | null | undefined): string {
   if (!raw) return translate(locale, 'common.none');
   const key = GENDER_KEYS[raw];
+  return key ? translate(locale, key) : raw;
+}
+
+/** Localized update check/install result (no_update/available/...). */
+export function updateResultLabel(locale: Locale, raw: string | null | undefined): string {
+  if (!raw) return translate(locale, 'common.none');
+  const key = UPDATE_RESULT_KEYS[raw];
+  return key ? translate(locale, key) : raw.replace(/_/g, ' ');
+}
+
+/** Localized update channel (stable/beta). */
+export function updateChannelLabel(locale: Locale, raw: string | null | undefined): string {
+  if (!raw) return translate(locale, 'common.none');
+  const key = UPDATE_CHANNEL_KEYS[raw];
   return key ? translate(locale, key) : raw;
 }

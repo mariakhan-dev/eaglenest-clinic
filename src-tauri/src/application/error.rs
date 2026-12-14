@@ -69,6 +69,12 @@ impl AppError {
             fields: None,
         }
     }
+
+    /// Attach an internal detail that is logged but never shown to the user.
+    pub fn with_detail(mut self, detail: impl Into<String>) -> Self {
+        self.detail = Some(detail.into());
+        self
+    }
 }
 
 impl From<sqlx::Error> for AppError {

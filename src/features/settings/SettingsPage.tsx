@@ -14,12 +14,20 @@ import type {
   SecuritySettings,
   SupportBundleResultDto,
   UpdateClinicProfileRequest,
+  UpdateSettingsDto,
+  UpdateStatusDto,
+  UpdateInstallResultDto,
   LicenseStatusDto,
 } from '../../lib/contracts';
 import { AppCommandError } from '../../lib/errors';
 import { invokeCommand } from '../../lib/invoke';
 import { translate, type Locale } from '../../lib/i18n';
-import { backupKindLabel, statusLabel } from '../../lib/labels';
+import {
+  backupKindLabel,
+  statusLabel,
+  updateChannelLabel,
+  updateResultLabel,
+} from '../../lib/labels';
 
 interface Props {
   locale: Locale;
@@ -92,6 +100,7 @@ export function SettingsPage({ locale, focus }: Props) {
           <SecurityCard locale={locale} initial={state.security} />
           <PrescriptionSettingsCard locale={locale} />
           <LicenseCard locale={locale} />
+          <UpdatesCard locale={locale} />
           <DiagnosticsCard locale={locale} />
           <PrintSettingsCard locale={locale} />
           <MedicineCatalogCard locale={locale} />
@@ -354,6 +363,297 @@ function LicenseCard({ locale }: { locale: Locale }) {
       <div className="button-row" style={{marginTop:12}}>
         <button type="button" className="button button--primary" disabled={busy || !text.trim()} onClick={() => void importNow()}>{busy ? translate(locale,'common.saving') : translate(locale,'license.importAction')}</button>
       </div>
+    </article>
+  );
+}
+
+function UpdatesCard({ locale }: { locale: Locale }) {
+  const [status, setStatus] = useState<UpdateStatusDto | null>(null);
+  const [form, setForm] = useState<UpdateSettingsDto>({
+    channel: 'stable',
+    autoCheck: true,
+    intervalHours: 24,
+    checkOnStartup: true,
+    endpointBase: 'https://updates.eaglenest.example',
+  });
+  const [busy, setBusy] = useState<'idle' | 'checking' | 'downloading' | 'installing'>('idle');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<AppCommandError | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  function adopt(next: UpdateStatusDto) {
+    setStatus(next);
+    setForm({
+      channel: next.channel,
+      autoCheck: next.autoCheck,
+      intervalHours: next.intervalHours,
+      checkOnStartup: next.checkOnStartup,
+      endpointBase: next.endpointBase,
+    });
+  }
+
+  async function load() {
+    setError(null);
+    adopt(await invokeCommand<UpdateStatusDto>('get_update_status'));
+  }
+
+  useEffect(() => {
+    void load().catch((caught) => setError(AppCommandError.from(caught)));
+  }, []);
+
+  async function save() {
+    setSaving(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const saved = await invokeCommand<UpdateSettingsDto>('update_update_settings', { request: form });
+      setForm(saved);
+      setNotice(translate(locale, 'updates.saved'));
+      await load();
+    } catch (caught) {
+      setError(AppCommandError.from(caught));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function checkNow() {
+    setBusy('checking');
+    setError(null);
+    setNotice(null);
+    try {
+      const next = await invokeCommand<UpdateStatusDto>('check_for_updates');
+      adopt(next);
+      if (next.lastResult === 'offline') setNotice(translate(locale, 'updates.offlineNote'));
+      else if (next.lastResult === 'no_update') setNotice(translate(locale, 'updates.noUpdate'));
+    } catch (caught) {
+      setError(AppCommandError.from(caught));
+    } finally {
+      setBusy('idle');
+    }
+  }
+
+  async function download() {
+    setBusy('downloading');
+    setError(null);
+    setNotice(null);
+    try {
+      adopt(await invokeCommand<UpdateStatusDto>('download_update'));
+    } catch (caught) {
+      setError(AppCommandError.from(caught));
+    } finally {
+      setBusy('idle');
+    }
+  }
+
+  async function install() {
+    if (!window.confirm(translate(locale, 'updates.installConfirm'))) return;
+    setBusy('installing');
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await invokeCommand<UpdateInstallResultDto>('install_update', {
+        restartAfterInstall: true,
+      });
+      setNotice(result.message);
+    } catch (caught) {
+      setError(AppCommandError.from(caught));
+    } finally {
+      setBusy('idle');
+    }
+  }
+
+  const resultTone =
+    status?.lastResult === 'failed'
+      ? 'notice--danger'
+      : status?.lastResult === 'offline'
+        ? 'notice--warn'
+        : status?.lastResult === 'no_update'
+          ? 'notice--success'
+          : '';
+  const active = busy !== 'idle' || saving;
+
+  return (
+    <article className="card" id="settings-updates">
+      <div className="card__header">
+        <div>
+          <p className="eyebrow">{translate(locale, 'updates.eyebrow')}</p>
+          <h2 className="card__title">{translate(locale, 'updates.title')}</h2>
+          <p className="section-note">{translate(locale, 'updates.note')}</p>
+        </div>
+        <div className="actions">
+          <button
+            type="button"
+            className="button button--secondary"
+            disabled={active}
+            onClick={() => void checkNow()}
+          >
+            {busy === 'checking'
+              ? translate(locale, 'updates.checking')
+              : translate(locale, 'updates.checkNow')}
+          </button>
+          {status?.available && !status.downloaded && (
+            <button
+              type="button"
+              className="button button--primary"
+              disabled={active}
+              onClick={() => void download()}
+            >
+              {busy === 'downloading'
+                ? translate(locale, 'updates.downloading')
+                : translate(locale, 'updates.download')}
+            </button>
+          )}
+          {status?.downloaded && (
+            <button
+              type="button"
+              className="button button--primary"
+              disabled={active}
+              onClick={() => void install()}
+            >
+              {busy === 'installing'
+                ? translate(locale, 'updates.installing')
+                : translate(locale, 'updates.install')}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {error && <ErrorNotice error={error} locale={locale} onRetry={() => void load().catch((caught) => setError(AppCommandError.from(caught)))} />}
+      {notice && <div className="notice notice--success">{notice}</div>}
+      {status && status.activeOperations.length > 0 && (
+        <div className="notice notice--warn">{translate(locale, 'updates.busy')}</div>
+      )}
+      {status?.lastResult === 'failed' && (
+        <div className={`notice ${resultTone}`}>
+          <strong>{updateResultLabel(locale, status.lastResult)}</strong>
+          {status.lastError && <p className="notice__hint mono" style={{ wordBreak: 'break-word' }}>{status.lastError}</p>}
+        </div>
+      )}
+
+      <div className="settings-grid">
+        <div>
+          <p className="field-label">{translate(locale, 'updates.currentVersion')}</p>
+          <p className="field-value">{status?.currentVersion ?? '—'}</p>
+        </div>
+        <div>
+          <p className="field-label">{translate(locale, 'updates.channel')}</p>
+          <p className="field-value">{updateChannelLabel(locale, status?.channel)}</p>
+        </div>
+        <div>
+          <p className="field-label">{translate(locale, 'updates.lastChecked')}</p>
+          <p className="field-value">{status?.lastCheckedAt ? new Date(status.lastCheckedAt).toLocaleString() : translate(locale, 'common.none')}</p>
+        </div>
+        <div>
+          <p className="field-label">{translate(locale, 'updates.lastResult')}</p>
+          <p className="field-value">{updateResultLabel(locale, status?.lastResult)}</p>
+        </div>
+      </div>
+
+      {status?.available && (
+        <div className="notice">
+          <strong>{translate(locale, 'updates.availableVersion')}: {status.available.version}</strong>
+          {status.available.publishedAt && (
+            <p className="notice__hint">{new Date(status.available.publishedAt).toLocaleString()}</p>
+          )}
+          {status.available.notes && (
+            <>
+              <p className="field-label" style={{ marginTop: 10 }}>{translate(locale, 'updates.releaseNotes')}</p>
+              <p style={{ whiteSpace: 'pre-wrap' }}>{status.available.notes}</p>
+            </>
+          )}
+        </div>
+      )}
+
+      <div className="divider" />
+      <div className="form-grid">
+        <label className="field">
+          <span className="field__label">{translate(locale, 'updates.channel')}</span>
+          <select value={form.channel} onChange={(event) => setForm({ ...form, channel: event.target.value })}>
+            <option value="stable">{translate(locale, 'updates.channelStable')}</option>
+            <option value="beta">{translate(locale, 'updates.channelBeta')}</option>
+          </select>
+        </label>
+        <label className="field">
+          <span className="field__label">{translate(locale, 'updates.interval')}</span>
+          <input
+            className="input input--narrow"
+            type="number"
+            min={0}
+            max={720}
+            value={form.intervalHours}
+            onChange={(event) => setForm({ ...form, intervalHours: Number(event.target.value || 0) })}
+          />
+        </label>
+        <label className="field field--full">
+          <span className="field__label">{translate(locale, 'updates.endpoint')}</span>
+          <input
+            className="input"
+            value={form.endpointBase}
+            onChange={(event) => setForm({ ...form, endpointBase: event.target.value })}
+            placeholder="https://updates.eaglenest.example"
+          />
+          <span className="field__hint">{translate(locale, 'updates.endpointHint')}</span>
+        </label>
+        <label className="checkbox-row">
+          <input
+            type="checkbox"
+            checked={form.autoCheck}
+            onChange={(event) => setForm({ ...form, autoCheck: event.target.checked })}
+          />
+          <span>{translate(locale, 'updates.autoCheck')}</span>
+        </label>
+        <label className="checkbox-row">
+          <input
+            type="checkbox"
+            checked={form.checkOnStartup}
+            onChange={(event) => setForm({ ...form, checkOnStartup: event.target.checked })}
+          />
+          <span>{translate(locale, 'updates.checkOnStartup')}</span>
+        </label>
+      </div>
+      <div className="button-row" style={{ marginTop: 12 }}>
+        <button type="button" className="button button--secondary" disabled={active} onClick={() => void save()}>
+          {translate(locale, 'updates.save')}
+        </button>
+      </div>
+
+      <div className="divider" />
+      <h3 className="card__title">{translate(locale, 'updates.history')}</h3>
+      {!status || status.history.length === 0 ? (
+        <p className="muted">{translate(locale, 'updates.noHistory')}</p>
+      ) : (
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>{translate(locale, 'updates.when')}</th>
+                <th>{translate(locale, 'updates.result')}</th>
+                <th>{translate(locale, 'updates.version')}</th>
+                <th>{translate(locale, 'updates.notes')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {status.history.map((entry) => (
+                <tr key={entry.id}>
+                  <td>{new Date(entry.checkedAt).toLocaleString()}</td>
+                  <td>
+                    <span className={`badge ${entry.result === 'failed' ? 'badge--danger' : entry.result === 'offline' ? 'badge--warn' : 'badge--ok'}`}>
+                      {updateResultLabel(locale, entry.result)}
+                    </span>
+                  </td>
+                  <td className="mono">
+                    {entry.toVersion ? `${entry.fromVersion} → ${entry.toVersion}` : entry.fromVersion}
+                  </td>
+                  <td style={{ wordBreak: 'break-word' }}>
+                    {entry.releaseNotes || entry.errorMessage || translate(locale, 'common.none')}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </article>
   );
 }

@@ -1,0 +1,100 @@
+name: Release (signed Windows updater)
+
+# Builds the NSIS installer plus updater artifacts on a tag, signs them with the
+# EagleNest updater private key held in release secrets, and publishes a draft
+# GitHub release. Operators then promote the draft and copy `latest.json` and the
+# signed artifacts to the HTTPS update host configured in Settings.
+#
+# Never commit or print the signing key. See docs/28-online-updates-packaging-and-release.md.
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Verify version matches tag
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}".TrimStart('v')
+          $pkg = (Get-Content package.json | ConvertFrom-Json).version
+          $conf = (Get-Content src-tauri/tauri.conf.json | ConvertFrom-Json).version
+          $cargo = (Select-String -Path src-tauri/Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches.Groups[1].Value
+          if ($pkg -ne $tag -or $conf -ne $tag -or $cargo -ne $tag) {
+            throw "Version mismatch: tag=$tag package=$pkg tauri.conf=$conf cargo=$cargo"
+          }
+
+      - name: Require updater signing secrets
+        shell: pwsh
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if (-not $env:TAURI_SIGNING_PRIVATE_KEY) {
+            throw 'Missing TAURI_SIGNING_PRIVATE_KEY. Refusing to publish an unsigned updater artifact.'
+          }
+
+      - name: Build signed installer and updater artifacts
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: 'EagleNest Clinic ${{ github.ref_name }}'
+          releaseBody: |
+            See the release notes for user-visible changes, migration/backup
+            behaviour, and known issues. Database migrations are forward-only;
+            a verified pre-update backup is taken before install.
+          releaseDraft: true
+          prerelease: false
+          includeUpdaterJson: true
+
+      - name: Record signed artifact checksums
+        shell: pwsh
+        run: |
+          $bundle = Get-ChildItem "src-tauri/target/release/bundle" -Recurse -Include *.exe,*.sig,*.msi -ErrorAction SilentlyContinue
+          if (-not $bundle) { throw 'No bundle artifacts found.' }
+          $bundle | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash
+            "$hash  $($_.Name)" | Add-Content release-sha256.txt
+          }
+          Get-Content release-sha256.txt | Write-Output
+
+      - name: Upload checksum summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-artifact-sha256
+          path: release-sha256.txt
+          if-no-files-found: error

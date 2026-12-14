@@ -12,8 +12,10 @@ mod repositories;
 mod security;
 
 use application::auth::SessionState;
+use application::updates::PendingUpdate;
 use domain::clock::{to_storage_timestamp, Clock, SystemClock};
-use domain::ids::new_id;
+use domain::ids::{new_correlation_id, new_id};
+use infrastructure::activity::ActivityTracker;
 use infrastructure::db::{self, DbError};
 use infrastructure::logging::Logger;
 use sqlx::SqlitePool;
@@ -31,6 +33,8 @@ pub struct AppState {
     identifier: String,
     logger: Logger,
     log_dir: PathBuf,
+    activity: ActivityTracker,
+    pending_update: Mutex<Option<PendingUpdate>>,
 }
 
 impl AppState {
@@ -56,6 +60,8 @@ impl AppState {
             identifier,
             logger,
             log_dir,
+            activity: ActivityTracker::default(),
+            pending_update: Mutex::new(None),
         }
     }
 
@@ -71,6 +77,8 @@ impl AppState {
             identifier: "com.eaglenest.clinic".to_string(),
             logger,
             log_dir: std::env::temp_dir(),
+            activity: ActivityTracker::default(),
+            pending_update: Mutex::new(None),
         }
     }
 
@@ -82,6 +90,16 @@ impl AppState {
         self.session
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+
+    /// Activity tokens for long-running integrity operations. The updater
+    /// refuses to install while any are held.
+    pub fn activity(&self) -> &ActivityTracker {
+        &self.activity
+    }
+
+    pub fn pending_update_mutex(&self) -> &Mutex<Option<PendingUpdate>> {
+        &self.pending_update
     }
 
     pub fn db_problem_detail(&self) -> &str {
@@ -149,6 +167,11 @@ fn log_directory(app: &tauri::App) -> PathBuf {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(
+            tauri_plugin_updater::Builder::new()
+                .pubkey(crate::domain::updates::UPDATE_PUBLIC_KEY_B64)
+                .build(),
+        )
         .setup(|app| {
             let log_dir = log_directory(app);
             let logger = match Logger::new(log_dir.clone()) {
@@ -192,6 +215,7 @@ pub fn run() {
             );
 
             let scheduler_logger = logger.clone();
+            let update_logger = logger.clone();
             let state = AppState::new(
                 pool,
                 db_error,
@@ -207,7 +231,7 @@ pub fn run() {
             let scheduler_version = state.app_version().to_string();
             app.manage(state);
 
-            if let Some(pool) = scheduler_pool {
+            if let Some(pool) = scheduler_pool.clone() {
                 std::thread::spawn(move || loop {
                     std::thread::sleep(std::time::Duration::from_secs(60));
                     let pool = pool.clone();
@@ -230,6 +254,46 @@ pub fn run() {
                             }
                         }
                     });
+                });
+            }
+
+            // Automatic update checks: never block startup and never surface a
+            // fatal error. Offline or failed checks only update the local
+            // status/history.
+            let update_app = app.handle().clone();
+            if let Some(pool) = scheduler_pool {
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_secs(20));
+                    let mut startup = true;
+                    loop {
+                        let correlation_id = new_correlation_id();
+                        match tauri::async_runtime::block_on(
+                            crate::application::updates::auto_check_if_due(
+                                &update_app,
+                                &pool,
+                                startup,
+                                &correlation_id,
+                            ),
+                        ) {
+                            Ok(Some(status)) => update_logger.info(
+                                "update_auto_check",
+                                Some(&correlation_id),
+                                &format!(
+                                    "result={} available={}",
+                                    status.last_result.as_deref().unwrap_or("none"),
+                                    status.available.is_some()
+                                ),
+                            ),
+                            Ok(None) => {}
+                            Err(error) => update_logger.warn(
+                                "update_auto_check_failed",
+                                Some(&correlation_id),
+                                &format!("{error:?}"),
+                            ),
+                        }
+                        startup = false;
+                        std::thread::sleep(std::time::Duration::from_secs(3600));
+                    }
                 });
             }
 
@@ -316,6 +380,13 @@ pub fn run() {
             commands::backup::create_support_bundle,
             commands::license::get_license_status,
             commands::license::import_license,
+            commands::updates::get_update_settings,
+            commands::updates::update_update_settings,
+            commands::updates::get_update_status,
+            commands::updates::check_for_updates,
+            commands::updates::download_update,
+            commands::updates::install_update,
+            commands::updates::list_update_history,
             commands::dashboard::dashboard_summary,
             commands::reports::get_reports_summary,
             commands::reports::list_report_rows,

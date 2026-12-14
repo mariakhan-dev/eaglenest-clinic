@@ -14,12 +14,30 @@ const profile = {
   registrationText: 'PMDC-12345',
 };
 
+const updateStatus = {
+  currentVersion: '0.1.0',
+  channel: 'stable',
+  autoCheck: true,
+  intervalHours: 24,
+  checkOnStartup: true,
+  endpointBase: 'https://updates.eaglenest.example',
+  lastCheckedAt: null,
+  lastResult: null,
+  lastError: null,
+  available: null,
+  downloaded: false,
+  downloadedBytes: 0,
+  activeOperations: [],
+  history: [],
+};
+
 describe('SettingsPage', () => {
   beforeEach(() => {
     mockedInvoke.mockReset();
     mockedInvoke.mockImplementation(((command: string, args?: Record<string, unknown>) => {
       if (command === 'get_clinic_profile') return Promise.resolve(profile);
       if (command === 'get_security_settings') return Promise.resolve({ inactivityMinutes: 15 });
+      if (command === 'get_update_status') return Promise.resolve(updateStatus);
       if (command === 'update_clinic_profile') return Promise.resolve(args?.request);
       if (command === 'update_security_settings') return Promise.resolve(args);
       if (command === 'change_password') return Promise.resolve(null);
@@ -82,5 +100,58 @@ describe('SettingsPage', () => {
       }),
     );
     expect(await screen.findByText('Password changed.')).toBeInTheDocument();
+  });
+
+  it('checks for updates and shows signed release notes', { timeout: 15000 }, async () => {
+    mockedInvoke.mockImplementation(((command: string) => {
+      if (command === 'get_clinic_profile') return Promise.resolve(profile);
+      if (command === 'get_security_settings') return Promise.resolve({ inactivityMinutes: 15 });
+      if (command === 'get_update_status') return Promise.resolve(updateStatus);
+      if (command === 'check_for_updates')
+        return Promise.resolve({
+          ...updateStatus,
+          lastResult: 'available',
+          available: {
+            version: '0.2.0',
+            notes: 'Fixed billing totals.',
+            publishedAt: '2026-12-01T00:00:00.000Z',
+            currentVersion: '0.1.0',
+          },
+        });
+      return Promise.reject(new Error(`unexpected command: ${command}`));
+    }) as never);
+
+    render(<SettingsPage locale="en" />);
+    expect(await screen.findByText('Signed online updates')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Check now' }));
+
+    expect(await screen.findByText(/Available version: 0\.2\.0/)).toBeInTheDocument();
+    expect(screen.getByText('Fixed billing totals.')).toBeInTheDocument();
+  });
+
+  it('keeps the app usable when an update check is offline', { timeout: 15000 }, async () => {
+    mockedInvoke.mockImplementation(((command: string) => {
+      if (command === 'get_clinic_profile') return Promise.resolve(profile);
+      if (command === 'get_security_settings') return Promise.resolve({ inactivityMinutes: 15 });
+      if (command === 'get_update_status') return Promise.resolve(updateStatus);
+      if (command === 'check_for_updates')
+        return Promise.resolve({
+          ...updateStatus,
+          lastResult: 'offline',
+          lastError: 'connection refused',
+          available: null,
+        });
+      return Promise.reject(new Error(`unexpected command: ${command}`));
+    }) as never);
+
+    render(<SettingsPage locale="en" />);
+    expect(await screen.findByText('Signed online updates')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Check now' }));
+
+    expect(
+      await screen.findByText(/The update server could not be reached/),
+    ).toBeInTheDocument();
   });
 });

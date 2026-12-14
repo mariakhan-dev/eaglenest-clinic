@@ -57,6 +57,7 @@ pub async fn create_backup(
     let kind = request
         .and_then(|r| r.kind)
         .unwrap_or_else(|| "manual".into());
+    let _activity = state.activity().begin("backup");
     backup::create_backup(pool, &actor, &kind, &correlation_id, state.app_version())
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -70,6 +71,7 @@ pub async fn verify_backup(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("settings.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    let _activity = state.activity().begin("backup_verify");
     backup::verify_backup(pool, &actor, &request.package_path, &correlation_id)
         .await
         .map_err(|e| CommandError::from_app(e, correlation_id, state.logger()))
@@ -83,6 +85,7 @@ pub async fn restore_backup(
     let correlation_id = new_correlation_id();
     let actor = guard::require(&state, Some("settings.manage"), &correlation_id)?;
     let pool = guard::pool(&state, &correlation_id)?;
+    let _activity = state.activity().begin("backup_restore");
     backup::stage_restore(
         pool,
         &actor,
