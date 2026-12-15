@@ -197,11 +197,20 @@ mod tests {
 
     #[test]
     fn rejects_network_and_synced_locations() {
-        assert!(reject_unsafe_db_location(Path::new(r"\\server\share\clinic.db")).is_err());
-        assert!(reject_unsafe_db_location(Path::new(r"C:\Users\Ali\OneDrive\clinic.db")).is_err());
-        assert!(
-            reject_unsafe_db_location(Path::new(r"C:\Users\Ali\Dropbox\clinic\clinic.db")).is_err()
-        );
+        for bad in [
+            r"\\server\share\clinic.db",
+            r"//server/share/clinic.db",
+            r"C:\Users\Ali\OneDrive\clinic.db",
+            r"C:\Users\Ali\Dropbox\clinic\clinic.db",
+            r"C:\Users\Ali\Google Drive\clinic.db",
+            r"C:\Users\Ali\SharePoint\clinic.db",
+            r"C:\Users\Ali\iCloud Drive\clinic.db",
+        ] {
+            assert!(
+                reject_unsafe_db_location(Path::new(bad)).is_err(),
+                "{bad} should be rejected"
+            );
+        }
         assert!(reject_unsafe_db_location(Path::new(
             r"C:\Users\Ali\AppData\Roaming\EagleNest\clinic.db"
         ))

@@ -140,20 +140,24 @@ mod tests {
 
     #[test]
     fn redacts_paths_secrets_emails_and_phone_numbers() {
-        let text =
-            r"failed at C:\Users\Ali\clinic.db token=abc123 phone=03001234567 mail=ali@example.com";
+        let text = r"failed at C:\Users\Ali\clinic.db token=abc123 password=letmein api_key=xyz Authorization=Bearer123 phone=03001234567 mail=ali@example.com";
         let safe = redact(text);
 
         assert!(!safe.contains("Ali"));
         assert!(!safe.contains("abc123"));
+        assert!(!safe.contains("letmein"));
+        assert!(!safe.contains("xyz"));
+        assert!(!safe.contains("Bearer123"));
         assert!(!safe.contains("03001234567"));
         assert!(!safe.contains("ali@example.com"));
         assert!(safe.contains("<redacted-path>"));
         assert!(safe.contains("token=<redacted>"));
+        assert!(safe.contains("password=<redacted>"));
+        assert!(safe.contains("api_key=<redacted>"));
+        assert!(safe.contains("authorization=<redacted>"));
         assert!(safe.contains("<redacted-number>"));
         assert!(safe.contains("<redacted-email>"));
     }
-
     #[test]
     fn keeps_ordinary_diagnostic_text() {
         let safe = redact("database ready schema=1 integrity=ok");

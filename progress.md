@@ -233,3 +233,4 @@ npm run build PASS; cargo build PASS.
 - Open before Phase 15 exit: full reference-volume perf on agreed Windows hardware + EXPLAIN evidence; printer matrix (A4/A5/thermal); crash/failure injection and migration/restore/update drills; security/privacy pass; dependency audits with network/tooling; qualified clinic UAT sign-off with zero Critical/High; clean Windows 10/11 VM smoke; resolve D-010 production key/endpoint/custodian.
 - Next: finish remaining Phase 15 drills/UAT, then Phase 16 pilot after acceptance.
 
+
