@@ -17,9 +17,8 @@ const KEY_LAST_SEEN_AT: &str = "license.lastSeenAt";
 const KEY_TRIAL_STARTED_AT: &str = "license.trialStartedAt";
 
 // Embedded public key (Ed25519). Private key is NEVER in app/repo.
-// This is a development placeholder keypair public component; production must be replaced
-// via secure release process before commercial use.
-const PUBLIC_KEY_B64: &str = "vG8kY4z8p7v7g3oQqj9x0mQmG8f8xq4m2m1m7v0b7kE=";
+// Production public key provided by Maria (owner). Private signing key remains only with Maria.
+const PUBLIC_KEY_B64: &str = "qWvJRZ7Ed+zGTTV0O+AMcuyuebLUmOXuZ5Kp4tt6QtY=";
 
 fn now() -> chrono::DateTime<chrono::Utc> {
     SystemClock.now_utc()
