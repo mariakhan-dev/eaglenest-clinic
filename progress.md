@@ -1,4 +1,4 @@
-﻿# Project Progress
+# Project Progress
 
 Daily log for EagleNest Clinic Management System.
 
@@ -62,7 +62,7 @@ Daily log for EagleNest Clinic Management System.
 
 ### Completed (this session)
 - **P0-6 Signed license verification PASS (technical)**: 11/11 Rust tests pass; generator + app-side verifier produce active/grace/expired/not-yet-valid/clock-rollback/tampered cases; key-absence.txt shows private key marker ABSENT in app binary and PRESENT in generator (positive control). Evidence: docs/phase-0-evidence/P0-6-signed-license/.
-- **P0-7 Signed Tauri updater verification PASS (technical)**: 6/6 unit tests + 18/18 inspection cases pass. Covers static latest.json, real Tauri base64 Minisign signature verification, signed ersion:1.1.0 binding, tampered artifact/version/signature, wrong key, malformed signature, missing signed version policy, HTTPS/exact-host/lookalike rejection, stable default/beta optional, non-blocking offline outcome, and install guards (active consultation/unsaved/finalizing/backup/restore/print blocked; verified pre-update backup required). Throwaway private key destroyed (private_key_destroyed=True); app binary key-marker ABSENT. Evidence: docs/phase-0-evidence/P0-7-signed-updater/.
+- **P0-7 Signed Tauri updater verification PASS (technical)**: 6/6 unit tests + 18/18 inspection cases pass. Covers static latest.json, real Tauri base64 Minisign signature verification, signed ersion:1.1.0 binding, tampered artifact/version/signature, wrong key, malformed signature, missing signed version policy, HTTPS/exact-host/lookalike rejection, stable default/beta optional, non-blocking offline outcome, and install guards (active consultation/unsaved/finalizing/backup/restore/print blocked; verified pre-update backup required). Throwaway private key destroyed (private_key_destroyed=True); app binary key-marker ABSENT. Evidence: docs/phase-0-evidence/P0-7-signed-updater/.
 - **P0-4 WhatsApp opener allowlist PASS (technical, host VM pending)**: 7/7 Rust tests pass. Fixed native proof page issues found during capture: corrupted UTF-8/emoji from PowerShell split, stale embedded frontend, and SyntaxError: Identifier 'isTauri' has already been declared caused by Tauri global; rebuilt with inlined scoped script and cleared WebView2 cache. Native UI now shows 7/7 PASS including Urdu message prepare, invalid phone, javascript/file/arbitrary/lookalike URL rejection, opener capability denial for https://example.com/, and manual approved open with opened:true, markedSent:false. Evidence: docs/phase-0-evidence/P0-4-whatsapp-opener/.
 
 ### Decisions / Open Items
@@ -82,7 +82,7 @@ Daily log for EagleNest Clinic Management System.
 - cargo test: 5/5 pass (guard matrix, endpoint policy, blocked outcome, verified backup + restore smoke).
 - Native runtime evidence captured through CDP in the real Tauri window: initial INSTALL_BLOCKED_NO_BACKUP, INSTALL_BLOCKED_ACTIVE_CONSULTATION, verified backup created, still blocked while active, INSTALL_ALLOWED when idle + backed up, offline update check returned a non-blocking error, and guarded install did not install anything (same network error). No stderr, no CDP exceptions.
 - Evidence: docs/phase-0-evidence/P0-8-windows-installer-update/runtime/ (screenshot, ui-text.txt,
-untime-results.json, pp.*.log, cdp-events.json).
+untime-results.json, pp.*.log, cdp-events.json).
 - Real signed NSIS installer + updater artifact build started with a throwaway key (destroyed after run); result/hashes pending. Clean Windows 10/11 VM matrix still required for P0-8 PASS.
 
 ### P0-8 signed bundle + verifier (host, 2026-12-04)
@@ -90,7 +90,7 @@ untime-results.json, pp.*.log, cdp-events.json).
 - Built a coherent pair with one throwaway key: v1.0.0 installer + v1.1.0 installer/signature + static latest.json (percent-encoded URL). Source version restored to 1.0.0; private key destroyed.
   - v1.0.0 exe SHA-256: 28004c165fd8a921602a21d4b546f56388d3d8dba4198b098d38250c8b123c3c
   - v1.1.0 exe SHA-256: c732e0bb5fff1cb3aebcf42dbf5897b8cf792ebd6e9fe1bc9605b79fd78b7f47
-- Independent P0-7 verifier against the real v1.1.0 installer: **16/16 PASS**, including valid signature + ersion:1.1.0 binding, tampered artifact, tampered metadata version, wrong key, malformed signature, HTTP/lookalike host rejection, offline non-blocking, and install guards.
+- Independent P0-7 verifier against the real v1.1.0 installer: **16/16 PASS**, including valid signature + ersion:1.1.0 binding, tampered artifact, tampered metadata version, wrong key, malformed signature, HTTP/lookalike host rejection, offline non-blocking, and install guards.
 - cargo fmt --check clean; cargo clippy --all-targets -- -D warnings clean; cargo test 5/5 pass.
 - Added scripts/build-p0-8-update-pair.ps1, scripts/make-p0-8-latest-json.ps1, scripts/capture-p0-8-runtime.ps1, and docs/phase-0-evidence/P0-8-windows-installer-update/runbook.md.
 - Remaining for P0-8 PASS: clean Windows 10/11 VM install + actual plugin download/install/relaunch, tamper rejection through the full install path, data/migration preservation, and rollback evidence.
@@ -230,7 +230,8 @@ npm run build PASS; cargo build PASS.
 - Delivered (slice 1, local automated hardening): added CI workflow (`.github/workflows/ci.yml`) for fmt/clippy/tests/typecheck/lint/build plus npm/cargo audit jobs; migration `0014_hardening_indexes.sql` (schema 14) adding report date-expression and recency indexes after hot-query review; ignored high-volume performance harness (`src-tauri/src/perf_tests.rs`, `EAGLENEST_PERF_SCALE`) covering patient search/queue/billing/reports/reminders/audit hot paths against `docs/34` budgets; hardened backup manifest validation (rejects traversal/unsafe names/duplicates/bad checksums/missing db) in verify and staged startup restore with new tests; added keyboard skip link + main landmark accessibility slice with EN/UR text and App test.
 - Evidence: `docs/phase-15-hardening.md`; backup/update domain+application tests; perf smoke run at `EAGLENEST_PERF_SCALE=0.005` (debug) within budgets (not full-volume/reference-hardware proof).
 - Gates: cargo fmt --check PASS; cargo clippy --all-targets -- -D warnings PASS; cargo test --all-targets PASS (75 passed, 0 failed, 1 ignored perf harness); npm run typecheck PASS; npm run lint PASS (2 pre-existing capture-script warnings); npm test -- --run PASS (40); npm run build PASS.
-- Open before Phase 15 exit: full reference-volume perf on agreed Windows hardware + EXPLAIN evidence; printer matrix (A4/A5/thermal); crash/failure injection and migration/restore/update drills; security/privacy pass; dependency audits with network/tooling; qualified clinic UAT sign-off with zero Critical/High; clean Windows 10/11 VM smoke; resolve D-010 production key/endpoint/custodian.
+- D-010 user decision (2026-12-15): Maria (Doctor/Owner) primary custodian and backup custodian; no hosting available, no GitHub releases, manual updates only; production signing key not created and placeholder endpoint/key remain in code until hosting exists.
+- Open before Phase 15 exit: full reference-volume perf on agreed Windows hardware + EXPLAIN evidence; printer matrix (A4/A5/thermal); crash/failure injection and migration/restore/update drills; security/privacy pass; dependency audits with network/tooling; qualified clinic UAT sign-off with zero Critical/High; clean Windows 10/11 VM smoke; D-010 online-update acceptance not applicable until real HTTPS hosting/key exists.
 - Next: finish remaining Phase 15 drills/UAT, then Phase 16 pilot after acceptance.
 
 

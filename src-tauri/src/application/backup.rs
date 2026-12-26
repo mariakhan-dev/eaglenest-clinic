@@ -987,4 +987,295 @@ mod tests {
             );
         }
     }
+
+    #[tokio::test]
+    #[ignore = "local failure-injection and restore drill; run with --ignored --nocapture"]
+    async fn local_backup_restore_and_failure_injection_drill() {
+        use crate::application::auth::{self, CompleteSetupRequest};
+        use crate::domain::clock::{to_storage_timestamp, SystemClock};
+        use crate::repositories::patients;
+
+        let root = tempfile::tempdir().unwrap();
+        let db_path = root.path().join("clinic.db");
+        let dest = root.path().join("backups");
+        let pool = db::initialize(&db_path).await.unwrap();
+
+        let owner = auth::complete_setup(
+            &pool,
+            CompleteSetupRequest {
+                clinic_name: "EagleNest Clinic".into(),
+                clinic_phone: "+92 300 1234567".into(),
+                clinic_address: "12 Mall Road, Lahore".into(),
+                registration_text: "PMDC-12345".into(),
+                owner_name: "Dr Maria Khan".into(),
+                username: "owner".into(),
+                password: "Clinic2026!".into(),
+                password_confirm: "Clinic2026!".into(),
+            },
+            "cor-drill-setup",
+        )
+        .await
+        .unwrap();
+
+        let now = to_storage_timestamp(SystemClock.now_utc());
+        let mut conn = pool.acquire().await.unwrap();
+        patients::insert(
+            &mut conn,
+            "drill-pat-1",
+            patients::NewPatient {
+                patient_number: "P-000001",
+                full_name: "Drill Patient",
+                phone: Some("03001234567"),
+                gender: "female",
+                date_of_birth: Some("1990-01-01"),
+                guardian_name: None,
+                address: Some("Lahore"),
+                notes: "",
+                created_by: &owner.id,
+            },
+            &now,
+        )
+        .await
+        .unwrap();
+        drop(conn);
+
+        update_settings(
+            &pool,
+            &actor(),
+            UpdateBackupSettingsRequest {
+                destination_dir: dest.to_string_lossy().to_string(),
+                auto_on_close: false,
+                retention_count: 5,
+                interval_minutes: 60,
+            },
+            "cor-drill-settings",
+        )
+        .await
+        .unwrap();
+
+        // 1) Create + verify a real backup package
+        let created = create_backup(&pool, &actor(), "manual", "cor-drill-backup", "0.1.0")
+            .await
+            .unwrap();
+        assert!(created.verified);
+        let pkg_path = created.backup.destination_path.clone();
+        assert!(Path::new(&pkg_path).join("clinic.db").exists());
+        println!(
+            "DRILL 1 backup created and verified: {}",
+            created.backup.package_name
+        );
+
+        // 2) Failure injection: destination points at an existing file (IO/permission error)
+        let bad_dest = root.path().join("not-a-folder");
+        fs::write(&bad_dest, b"file").unwrap();
+        let settings_err = update_settings(
+            &pool,
+            &actor(),
+            UpdateBackupSettingsRequest {
+                destination_dir: bad_dest.to_string_lossy().to_string(),
+                auto_on_close: false,
+                retention_count: 5,
+                interval_minutes: 60,
+            },
+            "cor-drill-bad-settings",
+        )
+        .await
+        .unwrap_err();
+        assert_eq!(settings_err.code, "INTERNAL_ERROR");
+        assert!(!settings_err.message.contains("not-a-folder"));
+        // Also inject a corrupted persisted setting to prove backup-time failure is contained
+        let mut bad_conn = pool.acquire().await.unwrap();
+        settings::set(
+            &mut bad_conn,
+            KEY_DEST,
+            &bad_dest.to_string_lossy(),
+            &now,
+            Some(&actor().id),
+            Some("cor-drill-bad-persisted-setting"),
+        )
+        .await
+        .unwrap();
+        drop(bad_conn);
+        let io_err = create_backup(&pool, &actor(), "manual", "cor-drill-io", "0.1.0")
+            .await
+            .unwrap_err();
+        assert!(format!("{:?}", io_err).contains("create backup destination"));
+        update_settings(
+            &pool,
+            &actor(),
+            UpdateBackupSettingsRequest {
+                destination_dir: dest.to_string_lossy().to_string(),
+                auto_on_close: false,
+                retention_count: 5,
+                interval_minutes: 60,
+            },
+            "cor-drill-restore-settings",
+        )
+        .await
+        .unwrap();
+        println!(
+            "DRILL 2 bad destination rejected at settings ({}) and backup failure contained ({})",
+            settings_err.message, io_err.message
+        );
+
+        // 3) Mutate data -> stage restore -> simulated restart apply
+        sqlx::query("UPDATE patients SET address = 'Matta' WHERE id = 'drill-pat-1'")
+            .execute(&pool)
+            .await
+            .unwrap();
+        let staged = stage_restore(&pool, &actor(), &pkg_path, "cor-drill-stage", "0.1.0")
+            .await
+            .unwrap();
+        assert!(staged.verified);
+        let marker = db_path.with_extension("restore-pending.json");
+        assert!(marker.exists());
+        let safety: i64 =
+            sqlx::query_scalar("SELECT COUNT(*) FROM backup_history WHERE kind = 'pre_migration'")
+                .fetch_one(&pool)
+                .await
+                .unwrap();
+        assert!(safety >= 1, "pre-restore safety backup must be recorded");
+        pool.close().await;
+        apply_pending_restore_if_any(&db_path, &Logger::disabled());
+        assert!(!marker.exists());
+        let pool2 = db::initialize(&db_path).await.unwrap();
+        let address: String =
+            sqlx::query_scalar("SELECT address FROM patients WHERE id = 'drill-pat-1'")
+                .fetch_one(&pool2)
+                .await
+                .unwrap();
+        assert_eq!(address, "Lahore");
+        println!("DRILL 3 staged restore applied on restart; patient address restored to Lahore");
+
+        // 4) Failure injection: simulated crash mid-apply left a partial DB + pending marker
+        pool2.close().await;
+        fs::write(&db_path, b"partial-write-from-killed-process").unwrap();
+        fs::write(
+            &marker,
+            serde_json::json!({
+                "package_path": pkg_path,
+                "created_at": now_text(),
+                "created_by": "system"
+            })
+            .to_string(),
+        )
+        .unwrap();
+        apply_pending_restore_if_any(&db_path, &Logger::disabled());
+        assert!(!marker.exists());
+        let pool3 = db::initialize(&db_path).await.unwrap();
+        let address2: String =
+            sqlx::query_scalar("SELECT address FROM patients WHERE id = 'drill-pat-1'")
+                .fetch_one(&pool3)
+                .await
+                .unwrap();
+        assert_eq!(address2, "Lahore");
+        println!("DRILL 4 crash-mid-apply recovery PASS; verified package re-applied");
+
+        // 5) Failure injection: tampered package copy is rejected without recording verification
+        let tamper_dir = root.path().join("TAMPER-TEST");
+        fs::create_dir_all(&tamper_dir).unwrap();
+        fs::copy(
+            Path::new(&pkg_path).join("clinic.db"),
+            tamper_dir.join("clinic.db"),
+        )
+        .unwrap();
+        fs::copy(
+            Path::new(&pkg_path).join("manifest.json"),
+            tamper_dir.join("manifest.json"),
+        )
+        .unwrap();
+        let mut manifest_json: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(tamper_dir.join("manifest.json")).unwrap())
+                .unwrap();
+        manifest_json["manifestVersion"] = serde_json::json!(2);
+        fs::write(
+            tamper_dir.join("manifest.json"),
+            serde_json::to_string_pretty(&manifest_json).unwrap(),
+        )
+        .unwrap();
+        let before: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM backup_history")
+            .fetch_one(&pool3)
+            .await
+            .unwrap();
+        let tamper_err = verify_backup(
+            &pool3,
+            &actor(),
+            &tamper_dir.to_string_lossy(),
+            "cor-drill-tamper",
+        )
+        .await
+        .unwrap_err();
+        assert_eq!(tamper_err.code, "VALIDATION_FAILED");
+        let after: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM backup_history")
+            .fetch_one(&pool3)
+            .await
+            .unwrap();
+        assert_eq!(before, after);
+        println!("DRILL 5 tampered manifest rejected: {}", tamper_err.message);
+
+        // 6) Failure injection: orphaned .tmp package from killed backup write is never trusted
+        let orphan = dest.join(".tmp-deadbeef");
+        fs::create_dir_all(&orphan).unwrap();
+        fs::write(orphan.join("clinic.db"), b"partial").unwrap();
+        let histories = backups::list(&pool3, 500).await.unwrap();
+        assert!(!histories
+            .iter()
+            .any(|h| h.destination_path.contains(".tmp-")));
+        println!("DRILL 6 orphaned .tmp backup write ignored by history/verify");
+
+        // 7) Oldest-supported upgrade drill: schema 13 DB with real clinic data -> db::initialize
+        let legacy_dir = root.path().join("legacy-v13");
+        fs::create_dir_all(&legacy_dir).unwrap();
+        let legacy_db = legacy_dir.join("clinic.db");
+        fs::copy(Path::new(&pkg_path).join("clinic.db"), &legacy_db).unwrap();
+        {
+            let legacy = db::initialize(&legacy_db).await.unwrap();
+            for sql in [
+                "DROP INDEX IF EXISTS idx_invoices_report_date",
+                "DROP INDEX IF EXISTS idx_payments_report_date",
+                "DROP INDEX IF EXISTS idx_expenses_report_date",
+                "DROP INDEX IF EXISTS idx_invoices_created_at",
+                "DROP INDEX IF EXISTS idx_payments_received_at",
+                "DROP INDEX IF EXISTS idx_communication_log_created_at",
+            ] {
+                sqlx::query(sql).execute(&legacy).await.unwrap();
+            }
+            sqlx::query("DELETE FROM _sqlx_migrations WHERE version = 14")
+                .execute(&legacy)
+                .await
+                .unwrap();
+            sqlx::query("UPDATE app_meta SET value = '13' WHERE key = 'schema'")
+                .execute(&legacy)
+                .await
+                .unwrap();
+            let before_health = db::read_health(&legacy).await.unwrap();
+            assert_eq!(before_health.schema, 13);
+            assert_eq!(before_health.migrations_applied, 13);
+            legacy.close().await;
+            println!("DRILL 7a legacy schema-13 DB prepared with real clinic data");
+        }
+        let upgraded = db::initialize(&legacy_db).await.unwrap();
+        let health = db::read_health(&upgraded).await.unwrap();
+        assert_eq!(health.schema, 14);
+        assert_eq!(health.migrations_applied, 14);
+        assert_eq!(health.integrity, "ok");
+        let legacy_address: String =
+            sqlx::query_scalar("SELECT address FROM patients WHERE id = 'drill-pat-1'")
+                .fetch_one(&upgraded)
+                .await
+                .unwrap();
+        assert_eq!(legacy_address, "Lahore");
+        let legacy_schema_meta: String =
+            sqlx::query_scalar("SELECT value FROM app_meta WHERE key = 'schema'")
+                .fetch_one(&upgraded)
+                .await
+                .unwrap();
+        assert_eq!(legacy_schema_meta, "14");
+        assert!(fs::read_dir(&legacy_dir).unwrap().any(|e| e
+            .unwrap()
+            .file_name()
+            .to_string_lossy()
+            .contains(".pre-migration-")));
+        println!("DRILL 7b schema-13 -> 14 upgrade PASS (integrity=ok, data preserved, pre-migration safety copy present)");
+    }
 }

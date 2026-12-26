@@ -59,6 +59,8 @@ Record printer model/driver/OS scaling:
 - [ ] Keyboard-only core flows; visible focus; skip link works.
 - [ ] 1366x768 and 1920x1080; Windows 125%/150% scaling.
 - [ ] English screen has no Urdu/mojibake; Urdu screen uses real Urdu script.
+- [ ] Sidebar sections/icons/active state clear; collapse/expand works and persists; narrow-window nav usable.
+- [ ] Dashboard quick actions respect role permissions; topbar status/user chip readable.
 - [ ] No empty-value placeholder clutter.
 
 ## Qualified UAT sign-off

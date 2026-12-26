@@ -74,7 +74,7 @@ async fn seed_database(pool: &SqlitePool, owner_id: &str) -> (i64, String, Strin
     for i in 0..appointment_count {
         let patient = i % patient_count;
         let (service_date, status, token) = if i % 1_000 == 0 {
-            (today, "waiting", Some((i / 1_000) % 200 + 1))
+            (today, "waiting", Some(i / 1_000 + 1))
         } else if i % 3 == 0 {
             (today - ChronoDuration::days(i % 1_825), "completed", None)
         } else {
