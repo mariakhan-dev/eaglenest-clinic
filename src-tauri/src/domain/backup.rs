@@ -124,6 +124,20 @@ pub fn validate_manifest(manifest: &BackupManifest) -> Result<(), &'static str> 
     Ok(())
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BackupOperationResult {
+    pub backup: BackupHistoryDto,
+    pub verified: bool,
+    pub message: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SupportBundleResult {
+    pub path: String,
+    pub message: String,
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -221,19 +235,4 @@ mod tests {
         no_kind.kind = "  ".into();
         assert_eq!(validate_manifest(&no_kind), Err("missing backup kind"));
     }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct BackupOperationResult {
-    pub backup: BackupHistoryDto,
-    pub verified: bool,
-    pub message: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SupportBundleResult {
-    pub path: String,
-    pub message: String,
 }
