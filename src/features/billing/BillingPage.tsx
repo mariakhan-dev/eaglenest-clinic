@@ -6,6 +6,7 @@ import { AppCommandError } from '../../lib/errors';
 import { ErrorNotice } from '../../components/ErrorNotice';
 import { formatMoneyMinor } from '../../lib/format';
 import { statusLabel, methodLabel } from '../../lib/labels';
+import { printHtml } from '../../lib/print';
 
 type Props = { sessionUser: SessionUser; locale: Locale };
 const emptyItem = () => ({ serviceId: null as string | null, description: '', quantity: 1, unitPriceMinor: 0 });
@@ -74,8 +75,6 @@ export function BillingPage({ sessionUser, locale }: Props) {
   }
 
   function printInvoice(inv: InvoiceDto) {
-    const win = window.open('', '_blank', 'width=900,height=900');
-    if (!win) return;
     const paper = printSettings?.invoice.paper ?? 'A4';
     const margin = printSettings?.invoice.marginMm ?? '12';
     const footer = printSettings?.invoice.footer ?? '';
@@ -84,21 +83,18 @@ export function BillingPage({ sessionUser, locale }: Props) {
     const date = new Date(inv.postedAt ?? inv.createdAt).toLocaleString();
     const rows = inv.items.map(i => '<tr><td>' + i.description + '</td><td>' + i.quantity + '</td><td>' + formatMoneyMinor(i.unitPriceMinor) + '</td><td>' + formatMoneyMinor(i.lineTotalMinor) + '</td></tr>').join('');
     const html = '<!doctype html><html><head><meta charset="utf-8"><title>' + t('billing.print.invoiceTitle') + '</title>'
-      + '<style>body{font-family:Arial,sans-serif;margin:' + margin + 'mm;color:#111;} h1{margin:0;font-size:22px;} .muted{color:#555;font-size:12px;} table{width:100%;margin-top:12px;border-collapse:collapse;} th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left;} th{background:#f5f5f5;} .totals{margin-top:12px;max-width:320px;margin-left:auto;} .totals div{display:flex;justify-content:space-between;padding:4px 0;} .total{font-size:18px;font-weight:700;} .footer{margin-top:18px;font-size:11px;color:#555;} @media print{@page{size:' + paper + ';margin:' + margin + 'mm;}}</style></head><body>'
-      + '<h1>' + clinicName + '</h1><div class="muted">' + clinicMeta + '</div>'
-      + '<h2>' + t('billing.print.invoiceTitle') + ' ' + (inv.invoiceNo ?? t('billing.print.draft')) + '</h2>'
-      + '<div class="muted">' + t('billing.print.date') + ': ' + date + ' | ' + t('billing.print.patient') + ': ' + inv.patientName + ' (' + inv.patientNumber + ') | ' + t('billing.print.status') + ': ' + statusLabel(locale, inv.status) + '</div>'
-      + '<table><thead><tr><th>' + t('billing.print.description') + '</th><th>' + t('billing.print.qty') + '</th><th>' + t('billing.print.unit') + '</th><th>' + t('billing.print.lineTotal') + '</th></tr></thead><tbody>' + rows + '</tbody></table>'
+      + '<style>body{font-family:Arial,sans-serif;margin:' + margin + 'mm;color:#1f2937;line-height:1.4;} .doc{max-width:900px;margin:0 auto;} .head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:2px solid #2e6b57;padding-bottom:12px;margin-bottom:16px;} .brand{margin:0;font-size:26px;color:#1f4f40;} .muted{color:#5b6773;font-size:12px;} .title{margin:0 0 6px;font-size:20px;color:#111827;} .meta{margin-top:6px;color:#374151;font-size:13px;} .pill{display:inline-block;padding:2px 8px;border:1px solid #d7e6df;border-radius:999px;background:#f4faf7;font-size:12px;} table.items{width:100%;margin-top:14px;border-collapse:collapse;font-size:13px;} table.items th,table.items td{padding:10px 8px;border-bottom:1px solid #e5e7eb;text-align:left;} table.items th{background:#f7faf9;color:#374151;font-weight:600;} .totals{margin-top:14px;max-width:340px;margin-left:auto;border:1px solid #e5e7eb;border-radius:10px;padding:10px 12px;background:#fafcfb;} .totals div{display:flex;justify-content:space-between;padding:5px 0;font-size:13px;} .totals .total{font-size:18px;font-weight:700;color:#1f4f40;border-top:1px solid #e5e7eb;margin-top:4px;padding-top:8px;} .notes{margin-top:14px;font-size:13px;} .footer{margin-top:18px;padding-top:10px;border-top:1px solid #e5e7eb;font-size:11px;color:#5b6773;} @media print{@page{size:' + paper + ';margin:' + margin + 'mm;} body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}</style></head><body><div class="doc">'
+      + '<div class="head"><div><h1 class="brand">' + clinicName + '</h1><div class="muted">' + clinicMeta + '</div></div><div style="text-align:right"><div class="title">' + t('billing.print.invoiceTitle') + '</div><div class="pill">' + (inv.invoiceNo ?? t('billing.print.draft')) + '</div></div></div>'
+      + '<div class="meta"><strong>' + t('billing.print.patient') + ':</strong> ' + inv.patientName + ' (' + inv.patientNumber + ') &nbsp; | &nbsp; <strong>' + t('billing.print.date') + ':</strong> ' + date + ' &nbsp; | &nbsp; <strong>' + t('billing.print.status') + ':</strong> ' + statusLabel(locale, inv.status) + '</div>'
+      + '<table class="items"><thead><tr><th>' + t('billing.print.description') + '</th><th>' + t('billing.print.qty') + '</th><th>' + t('billing.print.unit') + '</th><th>' + t('billing.print.lineTotal') + '</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="totals"><div><span>' + t('billing.print.subtotal') + '</span><span>' + formatMoneyMinor(inv.subtotalMinor) + '</span></div><div><span>' + t('billing.print.discount') + '</span><span>' + formatMoneyMinor(inv.discountMinor) + '</span></div><div class="total"><span>' + t('billing.print.total') + '</span><span>' + formatMoneyMinor(inv.totalMinor) + '</span></div><div><span>' + t('billing.print.paid') + '</span><span>' + formatMoneyMinor(inv.paidMinor) + '</span></div><div><span>' + t('billing.print.due') + '</span><span>' + formatMoneyMinor(inv.dueMinor) + '</span></div></div>'
-      + (inv.notes ? '<p><strong>' + t('billing.print.notes') + ':</strong> ' + inv.notes + '</p>' : '')
+      + (inv.notes ? '<div class="notes"><strong>' + t('billing.print.notes') + ':</strong> ' + inv.notes + '</div>' : '')
       + (footer ? '<div class="footer">' + footer + '</div>' : '')
-      + '<div class="footer muted">' + t('billing.print.printedFromLocal') + ' ' + new Date().toLocaleString() + '</div></body></html>';
-    win.document.write(html); win.document.close(); win.focus(); setTimeout(() => { win.print(); win.close(); }, 300);
+      + '<div class="footer">' + t('billing.print.printedFromLocal') + ' ' + new Date().toLocaleString() + '</div></div></body></html>';
+    printHtml(html);
   }
 
   function printReceipt(payment: PaymentDto) {
-    const win = window.open('', '_blank', 'width=700,height=800');
-    if (!win) return;
     const paper = printSettings?.receipt.paper ?? 'A5';
     const margin = printSettings?.receipt.marginMm ?? '10';
     const footer = printSettings?.receipt.footer ?? '';
@@ -106,17 +102,18 @@ export function BillingPage({ sessionUser, locale }: Props) {
     const clinicMeta = [clinic?.phone, clinic?.address, clinic?.registrationText].filter(Boolean).join(' | ');
     const date = new Date(payment.receivedAt).toLocaleString();
     const html = '<!doctype html><html><head><meta charset="utf-8"><title>' + t('billing.print.receipt') + '</title>'
-      + '<style>body{font-family:Arial,sans-serif;margin:' + margin + 'mm;color:#111;} h1{margin:0;font-size:20px;} .muted{color:#555;font-size:12px;} table{width:100%;margin-top:12px;border-collapse:collapse;} td{padding:6px;border-bottom:1px solid #ddd;} .total{font-size:18px;font-weight:700;} .footer{margin-top:18px;font-size:11px;color:#555;} @media print{@page{size:' + paper + ';margin:' + margin + 'mm;}}</style></head><body>'
-      + '<h1>' + clinicName + '</h1><div class="muted">' + clinicMeta + '</div><h2>' + t('billing.print.paymentReceipt') + '</h2><table>'
-      + '<tr><td>' + t('billing.print.receipt') + '</td><td>' + (payment.receiptNo ?? payment.id) + '</td></tr>'
+      + '<style>body{font-family:Arial,sans-serif;margin:' + margin + 'mm;color:#1f2937;line-height:1.4;} .doc{max-width:720px;margin:0 auto;} .head{border-bottom:2px solid #2e6b57;padding-bottom:12px;margin-bottom:16px;} .brand{margin:0;font-size:24px;color:#1f4f40;} .muted{color:#5b6773;font-size:12px;} .title{margin:10px 0 0;font-size:18px;color:#111827;} .box{border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;margin-top:12px;} table{width:100%;border-collapse:collapse;font-size:13px;} td{padding:10px 12px;border-bottom:1px solid #eef2f4;vertical-align:top;} tr:last-child td{border-bottom:none;} td:first-child{color:#5b6773;width:38%;} .total{font-size:20px;font-weight:700;color:#1f4f40;} .paid{margin-top:14px;padding:12px 14px;border:1px solid #d7e6df;background:#f4faf7;border-radius:10px;display:flex;justify-content:space-between;align-items:center;font-size:14px;} .footer{margin-top:18px;padding-top:10px;border-top:1px solid #e5e7eb;font-size:11px;color:#5b6773;} @media print{@page{size:' + paper + ';margin:' + margin + 'mm;} body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}</style></head><body><div class="doc">'
+      + '<div class="head"><h1 class="brand">' + clinicName + '</h1><div class="muted">' + clinicMeta + '</div><div class="title">' + t('billing.print.paymentReceipt') + '</div></div>'
+      + '<div class="box"><table>'
+      + '<tr><td>' + t('billing.print.receipt') + '</td><td><strong>' + (payment.receiptNo ?? payment.id) + '</strong></td></tr>'
       + '<tr><td>' + t('billing.print.date') + '</td><td>' + date + '</td></tr>'
       + '<tr><td>' + t('billing.print.patient') + '</td><td>' + payment.patientName + ' (' + payment.patientNumber + ')</td></tr>'
       + '<tr><td>' + t('billing.print.method') + '</td><td>' + methodLabel(locale, payment.method) + '</td></tr>'
-      + '<tr><td>' + t('billing.print.amount') + '</td><td class="total">' + formatMoneyMinor(payment.amountMinor) + '</td></tr>'
-      + '<tr><td>' + t('billing.print.notes') + '</td><td>' + (payment.notes || '-') + '</td></tr></table>'
+      + '<tr><td>' + t('billing.print.notes') + '</td><td>' + (payment.notes || '-') + '</td></tr></table></div>'
+      + '<div class="paid"><span>' + t('billing.print.amount') + '</span><span class="total">' + formatMoneyMinor(payment.amountMinor) + '</span></div>'
       + (footer ? '<div class="footer">' + footer + '</div>' : '')
-      + '<div class="footer muted">' + t('billing.print.printedFromLocal') + ' ' + new Date().toLocaleString() + '</div></body></html>';
-    win.document.write(html); win.document.close(); win.focus(); setTimeout(() => { win.print(); win.close(); }, 300);
+      + '<div class="footer">' + t('billing.print.printedFromLocal') + ' ' + new Date().toLocaleString() + '</div></div></body></html>';
+    printHtml(html);
   }
 
   return <div className="page page--wide">

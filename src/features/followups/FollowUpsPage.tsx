@@ -95,6 +95,9 @@ export function FollowUpsPage({ locale }: Props) {
     } catch (e) { setError(AppCommandError.from(e)); }
   }
 
+  const dueCount = items.filter((f) => f.status === "due" || f.status === "scheduled").length;
+  const missedCount = items.filter((f) => f.status === "missed").length;
+
   return (
     <div className="page-grid">
       <div className="page-header">
@@ -102,60 +105,79 @@ export function FollowUpsPage({ locale }: Props) {
           <h1 className="page-title">{translate(locale, "followups.title")}</h1>
           <p className="page-subtitle">{translate(locale, "followups.subtitle")}</p>
         </div>
+        <div className="actions">
+          <span className="badge badge--warn">{statusLabel(locale, "due")}: {dueCount}</span>
+          <span className="badge badge--danger">{statusLabel(locale, "missed")}: {missedCount}</span>
+        </div>
       </div>
 
       {error ? <ErrorNotice error={error} locale={locale} onRetry={() => void load()} /> : null}
       {notice ? <div className="notice notice--success">{notice}</div> : null}
 
       <section className="card">
-        <h2 className="card__title">{translate(locale, "followups.create")}</h2>
+        <div className="card__header">
+          <div>
+            <h2 className="card__title">{translate(locale, "followups.create")}</h2>
+            <p className="section-note">{translate(locale, "followups.subtitle")}</p>
+          </div>
+        </div>
         <form className="form-grid" onSubmit={createFollowUp}>
-          <label className="field"><span>{translate(locale, "appointments.patient")}</span>
-            <select className="input" value={form.patientId} onChange={(e) => setForm({ ...form, patientId: e.target.value })}>
+          <label className="field"><span className="field__label">{translate(locale, "appointments.patient")}</span>
+            <select className="input" value={form.patientId} onChange={(e) => setForm({ ...form, patientId: e.target.value })} required>
               <option value="">{translate(locale, "appointments.selectPatient")}</option>
               {patients.map((p) => <option key={p.id} value={p.id}>{p.fullName} ({p.patientNumber})</option>)}
             </select>
           </label>
-          <label className="field"><span>{translate(locale, "appointments.doctor")}</span>
+          <label className="field"><span className="field__label">{translate(locale, "appointments.doctor")}</span>
             <select className="input" value={form.doctorId} onChange={(e) => setForm({ ...form, doctorId: e.target.value })}>
               <option value="">{translate(locale, "common.none")}</option>
               {staff.map((s) => <option key={s.id} value={s.id}>{s.displayName}</option>)}
             </select>
           </label>
-          <label className="field"><span>{translate(locale, "followups.dueDate")}</span>
+          <label className="field"><span className="field__label">{translate(locale, "followups.dueDate")}</span>
             <input className="input" type="date" value={form.dueDate} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} required />
           </label>
-          <label className="field"><span>{translate(locale, "followups.priority")}</span>
+          <label className="field"><span className="field__label">{translate(locale, "followups.priority")}</span>
             <select className="input" value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })}>
               <option value="normal">{translate(locale, "followups.normal")}</option>
               <option value="high">{translate(locale, "followups.high")}</option>
               <option value="urgent">{translate(locale, "followups.urgent")}</option>
             </select>
           </label>
-          <label className="field field--full"><span>{translate(locale, "followups.reason")}</span>
+          <label className="field field--full"><span className="field__label">{translate(locale, "followups.reason")}</span>
             <input className="input" value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} />
           </label>
-          <label className="field field--full"><span>{translate(locale, "followups.notes")}</span>
+          <label className="field field--full"><span className="field__label">{translate(locale, "followups.notes")}</span>
             <input className="input" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
           </label>
-          <div className="form-actions"><button className="button" disabled={busy} type="submit">{busy ? translate(locale, "common.saving") : translate(locale, "followups.create")}</button></div>
+          <div className="form-actions field--full"><button className="button" disabled={busy} type="submit">{busy ? translate(locale, "common.saving") : translate(locale, "followups.create")}</button></div>
         </form>
       </section>
 
       <section className="card">
-        <h2 className="card__title">{translate(locale, "followups.title")}</h2>
-        {items.length === 0 ? <p className="muted">{translate(locale, "followups.empty")}</p> : (
-          <div className="table-wrap"><table className="table"><thead><tr>
+        <div className="card__header">
+          <div>
+            <h2 className="card__title">{translate(locale, "followups.title")}</h2>
+          </div>
+        </div>
+        {items.length === 0 ? <div className="empty-state">{translate(locale, "followups.empty")}</div> : (
+          <div className="table-wrap"><table className="data-table"><thead><tr>
             <th>{translate(locale, "followups.dueDate")}</th><th>{translate(locale, "appointments.patient")}</th><th>{translate(locale, "followups.priority")}</th><th>{translate(locale, "followups.status")}</th><th>{translate(locale, "followups.reason")}</th><th>{translate(locale, "common.actions")}</th>
           </tr></thead><tbody>
             {items.map((f) => (
               <tr key={f.id}>
-                <td>{f.dueDate}</td><td>{f.patientName} <span className="muted">({f.patientNumber})</span></td><td>{priorityLabel(locale, f.priority)}</td><td>{statusLabel(locale, f.status)}</td><td>{f.reason || translate(locale, "common.none")}</td>
-                <td className="table__actions">
-                  {f.status === "due" || f.status === "missed" ? <button className="button button--small button--secondary" onClick={() => void setStatus(f.id, "scheduled")}>{translate(locale, "followups.markScheduled")}</button> : null}
-                  {f.status === "due" || f.status === "scheduled" ? <button className="button button--small" onClick={() => void setStatus(f.id, "completed")}>{translate(locale, "followups.markCompleted")}</button> : null}
-                  {f.status === "due" || f.status === "scheduled" ? <button className="button button--small button--secondary" onClick={() => void setStatus(f.id, "missed")}>{translate(locale, "followups.markMissed")}</button> : null}
-                  {f.status !== "completed" && f.status !== "cancelled" ? <button className="button button--small button--danger" onClick={() => void setStatus(f.id, "cancelled")}>{translate(locale, "followups.cancel")}</button> : null}
+                <td>{f.dueDate}</td>
+                <td>{f.patientName} <div className="muted">{f.patientNumber}</div></td>
+                <td><span className={"badge " + (f.priority === "urgent" ? "badge--danger" : f.priority === "high" ? "badge--warn" : "badge--muted")}>{priorityLabel(locale, f.priority)}</span></td>
+                <td><span className={"badge " + (f.status === "missed" ? "badge--danger" : f.status === "completed" ? "badge--ok" : f.status === "scheduled" ? "badge--warn" : "badge--muted")}>{statusLabel(locale, f.status)}</span></td>
+                <td style={{maxWidth: 260}}>{f.reason || translate(locale, "common.none")}</td>
+                <td>
+                  <div className="table__actions">
+                    {f.status === "due" || f.status === "missed" ? <button className="button button--small button--secondary" onClick={() => void setStatus(f.id, "scheduled")}>{translate(locale, "followups.markScheduled")}</button> : null}
+                    {f.status === "due" || f.status === "scheduled" ? <button className="button button--small" onClick={() => void setStatus(f.id, "completed")}>{translate(locale, "followups.markCompleted")}</button> : null}
+                    {f.status === "due" || f.status === "scheduled" ? <button className="button button--small button--secondary" onClick={() => void setStatus(f.id, "missed")}>{translate(locale, "followups.markMissed")}</button> : null}
+                    {f.status !== "completed" && f.status !== "cancelled" ? <button className="button button--small button--danger" onClick={() => void setStatus(f.id, "cancelled")}>{translate(locale, "followups.cancel")}</button> : null}
+                  </div>
                 </td>
               </tr>
             ))}
@@ -164,43 +186,54 @@ export function FollowUpsPage({ locale }: Props) {
       </section>
 
       <section className="card">
-        <h2 className="card__title">{translate(locale, "followups.reminders")}</h2>
-        {reminders.length === 0 ? <p className="muted">{translate(locale, "followups.remindersEmpty")}</p> : (
-          <div className="table-wrap"><table className="table"><thead><tr>
+        <div className="card__header">
+          <div>
+            <h2 className="card__title">{translate(locale, "followups.reminders")}</h2>
+            <p className="section-note">{translate(locale, "reminders.subtitle")}</p>
+          </div>
+          <span className="badge">{reminders.length}</span>
+        </div>
+        {reminders.length === 0 ? <div className="empty-state">{translate(locale, "followups.remindersEmpty")}</div> : (
+          <div className="table-wrap"><table className="data-table"><thead><tr>
             <th>{translate(locale, "followups.dueDate")}</th><th>{translate(locale, "appointments.patient")}</th><th>{translate(locale, "followups.status")}</th><th>{translate(locale, "followups.reason")}</th>
           </tr></thead><tbody>
-            {reminders.map((r) => (<tr key={r.id}><td>{r.dueAt}</td><td>{r.patientName} <span className="muted">({r.patientNumber})</span></td><td>{statusLabel(locale, r.status)}</td><td>{r.messageHint}</td></tr>))}
+            {reminders.map((r) => (
+              <tr key={r.id}>
+                <td className="mono" style={{whiteSpace:'nowrap'}}>{new Date(r.dueAt).toLocaleString()}</td>
+                <td>{r.patientName} <div className="muted">{r.patientNumber}</div></td>
+                <td><span className={"badge " + (r.status === "pending" ? "badge--warn" : r.status === "sent" || r.status === "completed" ? "badge--ok" : "badge--muted")}>{statusLabel(locale, r.status)}</span></td>
+                <td style={{maxWidth: 420}}>{r.messageHint || translate(locale, "common.none")}</td>
+              </tr>
+            ))}
           </tbody></table></div>
         )}
       </section>
 
       <section className="card">
-        <h2 className="card__title">{translate(locale, "followups.closures")}</h2>
+        <div className="card__header"><div><h2 className="card__title">{translate(locale, "followups.closures")}</h2></div></div>
         <form className="form-grid" onSubmit={addClosure}>
-          <label className="field"><span>{translate(locale, "followups.closureDate")}</span><input className="input" type="date" value={closureDate} onChange={(e)=>setClosureDate(e.target.value)} required /></label>
-          <label className="field"><span>{translate(locale, "followups.closureReason")}</span><input className="input" value={closureReason} onChange={(e)=>setClosureReason(e.target.value)} /></label>
+          <label className="field"><span className="field__label">{translate(locale, "followups.closureDate")}</span><input className="input" type="date" value={closureDate} onChange={(e)=>setClosureDate(e.target.value)} required /></label>
+          <label className="field"><span className="field__label">{translate(locale, "followups.closureReason")}</span><input className="input" value={closureReason} onChange={(e)=>setClosureReason(e.target.value)} /></label>
           <div className="form-actions"><button className="button" type="submit">{translate(locale, "followups.addClosure")}</button></div>
         </form>
-        {closures.length > 0 && <ul className="list">{closures.map(c => <li key={c.id}>{c.closureDate} - {c.reason || "-"}</li>)}</ul>}
+        {closures.length > 0 && <ul className="list" style={{marginTop:12}}>{closures.map(c => <li key={c.id}><strong>{c.closureDate}</strong><div className="muted">{c.reason || translate(locale, "common.none")}</div></li>)}</ul>}
       </section>
 
       <section className="card">
-        <h2 className="card__title">{translate(locale, "followups.leave")}</h2>
+        <div className="card__header"><div><h2 className="card__title">{translate(locale, "followups.leave")}</h2></div></div>
         <form className="form-grid" onSubmit={addLeave}>
-          <label className="field"><span>{translate(locale, "appointments.doctor")}</span>
+          <label className="field"><span className="field__label">{translate(locale, "appointments.doctor")}</span>
             <select className="input" value={leaveDoctorId} onChange={(e)=>setLeaveDoctorId(e.target.value)} required>
               <option value="">{translate(locale, "appointments.selectDoctor")}</option>
               {staff.map((s) => <option key={s.id} value={s.id}>{s.displayName}</option>)}
             </select>
           </label>
-          <label className="field"><span>{translate(locale, "followups.leaveDate")}</span><input className="input" type="date" value={leaveDate} onChange={(e)=>setLeaveDate(e.target.value)} required /></label>
-          <label className="field field--full"><span>{translate(locale, "followups.closureReason")}</span><input className="input" value={leaveReason} onChange={(e)=>setLeaveReason(e.target.value)} /></label>
-          <div className="form-actions"><button className="button" type="submit">{translate(locale, "followups.addLeave")}</button></div>
+          <label className="field"><span className="field__label">{translate(locale, "followups.leaveDate")}</span><input className="input" type="date" value={leaveDate} onChange={(e)=>setLeaveDate(e.target.value)} required /></label>
+          <label className="field field--full"><span className="field__label">{translate(locale, "followups.closureReason")}</span><input className="input" value={leaveReason} onChange={(e)=>setLeaveReason(e.target.value)} /></label>
+          <div className="form-actions field--full"><button className="button" type="submit">{translate(locale, "followups.addLeave")}</button></div>
         </form>
-        {leave.length > 0 && <ul className="list">{leave.map(l => <li key={l.id}>{l.leaveDate} - {l.doctorName}{l.reason ? " (" + l.reason + ")" : ""}</li>)}</ul>}
+        {leave.length > 0 && <ul className="list" style={{marginTop:12}}>{leave.map(l => <li key={l.id}><strong>{l.leaveDate}</strong> — {l.doctorName}<div className="muted">{l.reason || translate(locale, "common.none")}</div></li>)}</ul>}
       </section>
     </div>
   );
 }
-
-

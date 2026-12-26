@@ -6,6 +6,7 @@ import { invokeCommand } from '../../lib/invoke';
 import { AppCommandError } from '../../lib/errors';
 import { formatMoneyMinor } from '../../lib/format';
 import { statusLabel } from '../../lib/labels';
+import { printHtml } from '../../lib/print';
 import type { InvoicePrintSettingsDto, ReportExportDto, ReportRowDto, ReportsSummaryDto, SessionUser } from '../../lib/contracts';
 import { hasPermission } from '../../lib/contracts';
 
@@ -94,16 +95,62 @@ export function ReportsPage({ sessionUser, locale }: Props) {
   }
 
   function printReport() {
-    const el = document.getElementById('report-print-area');
-    if (!el) return;
-    const win = window.open('', '_blank', 'width=1000,height=800');
-    if (!win) return;
+    if (!summary) return;
+    const esc = (v: unknown) => String(v ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
     const paper = printSettings?.invoice.paper ?? 'A4';
     const margin = printSettings?.invoice.marginMm ?? '12';
-    const html = '<!doctype html><html><head><meta charset="utf-8"><title>' + t('reports.title') + '</title>'
-      + '<style>body{font-family:Arial,sans-serif;margin:' + margin + 'mm;color:#111;} h1{margin:0 0 4px;font-size:20px;} .muted{color:#555;font-size:12px;} table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px;} th,td{border:1px solid #ccc;padding:6px;text-align:left;vertical-align:top;} .kpis{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;} .kpi{border:1px solid #ddd;padding:8px 10px;min-width:140px;} .kpi strong{display:block;font-size:16px;} @media print{@page{size:' + paper + ';margin:' + margin + 'mm;}}</style>'
-      + '</head><body>' + el.innerHTML + '</body></html>';
-    win.document.write(html); win.document.close(); win.focus(); setTimeout(() => { win.print(); win.close(); }, 300);
+    const clinicName = summary.clinicName || translate(locale, 'app.name');
+    const generated = new Date(summary.generatedAt).toLocaleString();
+    const range = esc(summary.range.from) + ' - ' + esc(summary.range.to);
+    const kindLabel = kinds.find(k => k.key === kind)?.label ?? kind;
+
+    const kpi = (label: string, value: string, note?: string) =>
+      '<div class="kpi"><div class="kpi-label">' + esc(label) + '</div><div class="kpi-value">' + esc(value) + '</div>' + (note ? '<div class="kpi-note">' + esc(note) + '</div>' : '') + '</div>';
+
+    const ops = [
+      kpi(t('reports.kpi.appointments'), String(summary.ops.appointments)),
+      kpi(t('reports.kpi.completed'), String(summary.ops.completed)),
+      kpi(t('reports.kpi.cancelledNoShow'), String(summary.ops.cancelled + summary.ops.noShow)),
+      kpi(t('reports.kpi.newPatients'), String(summary.ops.newPatients)),
+      kpi(t('reports.kpi.followupsDue'), String(summary.ops.followupsDue)),
+      kpi(t('reports.kpi.remindersPending'), String(summary.ops.remindersPending)),
+    ].join('');
+
+    const finance = summary.finance;
+    const financeBlock = finance
+      ? '<section><h2>' + esc(t('reports.finance')) + '</h2><p class="muted">' + esc(summary.financeBasis) + '</p><div class="kpis">'
+        + kpi(t('reports.kpi.invoiced'), formatMoneyMinor(finance.invoicedMinor), finance.postedInvoiceCount + ' ' + t('reports.postedInvoices'))
+        + kpi(t('reports.kpi.collected'), formatMoneyMinor(finance.collectedMinor))
+        + kpi(t('reports.kpi.expenses'), formatMoneyMinor(finance.expensesMinor), finance.expenseCount + ' ' + t('reports.postedExpenses'))
+        + kpi(t('reports.kpi.net'), formatMoneyMinor(finance.operationalNetMinor))
+        + kpi(t('reports.kpi.outstanding'), formatMoneyMinor(finance.outstandingDueMinor), t('reports.outstandingNote'))
+        + '</div></section>'
+      : '';
+
+    const detailRows = rows.length === 0
+      ? '<tr><td colspan="6" class="empty">' + esc(t('reports.noRows')) + '</td></tr>'
+      : rows.map(r => '<tr>'
+          + '<td>' + esc(r.date ? new Date(r.date).toLocaleString() : '-') + '</td>'
+          + '<td>' + esc(r.reference || '-') + '</td>'
+          + '<td>' + esc(r.patient || '-') + '</td>'
+          + '<td>' + esc(r.description || '-') + '</td>'
+          + '<td>' + esc(r.kind === 'appointment' ? '-' : formatMoneyMinor(r.amountMinor)) + '</td>'
+          + '<td>' + esc(statusLabel(locale, r.status)) + '</td>'
+        + '</tr>').join('');
+
+    const html = '<!doctype html><html><head><meta charset="utf-8"><title>' + esc(t('reports.title')) + '</title>'
+      + '<style>body{font-family:Arial,sans-serif;margin:' + margin + 'mm;color:#1f2937;line-height:1.4;} .doc{max-width:1100px;margin:0 auto;} .head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:2px solid #2e6b57;padding-bottom:12px;margin-bottom:16px;} .brand{margin:0;font-size:26px;color:#1f4f40;} .muted{color:#5b6773;font-size:12px;} .meta{margin-top:6px;font-size:12px;color:#374151;} h2{margin:18px 0 8px;font-size:15px;color:#1f4f40;} .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 4px;} .kpi{border:1px solid #e5e7eb;border-radius:10px;padding:10px 12px;background:#fafcfb;} .kpi-label{font-size:11px;color:#5b6773;margin-bottom:4px;} .kpi-value{font-size:20px;font-weight:700;color:#111827;} .kpi-note{font-size:11px;color:#5b6773;margin-top:4px;} table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px;} th,td{border-bottom:1px solid #e5e7eb;padding:8px 6px;text-align:left;vertical-align:top;} th{background:#f7faf9;color:#374151;font-weight:600;} .empty{text-align:center;color:#5b6773;padding:14px;} .footer{margin-top:18px;padding-top:10px;border-top:1px solid #e5e7eb;font-size:11px;color:#5b6773;} @media print{@page{size:' + paper + ';margin:' + margin + 'mm;} body{-webkit-print-color-adjust:exact;print-color-adjust:exact;} .kpis{grid-template-columns:repeat(3,minmax(0,1fr));}}</style></head><body><div class="doc">'
+      + '<div class="head"><div><h1 class="brand">' + esc(clinicName) + '</h1><div class="muted">' + esc(t('reports.title')) + '</div><div class="meta">' + esc(t('reports.range')) + ': ' + range + ' | ' + esc(t('reports.timezone')) + ': ' + esc(summary.range.timezone) + '</div></div><div style="text-align:right"><div class="muted">' + esc(t('reports.generatedAt')) + '</div><div style="font-size:13px;color:#111827;">' + esc(generated) + '</div></div></div>'
+      + '<section><h2>' + esc(t('reports.summary')) + '</h2><div class="kpis">' + ops + '</div></section>'
+      + financeBlock
+      + '<section><h2>' + esc(t('reports.details')) + ': ' + esc(kindLabel) + '</h2>'
+      + '<table><thead><tr><th>' + esc(t('reports.col.date')) + '</th><th>' + esc(t('reports.col.reference')) + '</th><th>' + esc(t('reports.col.patient')) + '</th><th>' + esc(t('reports.col.description')) + '</th><th>' + esc(t('reports.col.amount')) + '</th><th>' + esc(t('reports.col.status')) + '</th></tr></thead><tbody>' + detailRows + '</tbody></table></section>'
+      + '<div class="footer">' + esc(t('billing.print.printedFromLocal')) + ' ' + esc(new Date().toLocaleString()) + '</div></div></body></html>';
+    printHtml(html);
   }
 
   const finance = summary?.finance ?? null;

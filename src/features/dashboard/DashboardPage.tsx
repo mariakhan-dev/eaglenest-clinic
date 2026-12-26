@@ -4,7 +4,8 @@ import type { AuditDto, DashboardSummary } from '../../lib/contracts';
 import { AppCommandError } from '../../lib/errors';
 import { formatDate, formatTime } from '../../lib/format';
 import { invokeCommand } from '../../lib/invoke';
-import { translate, type Locale } from '../../lib/i18n';
+import { translate, type Locale, type TranslationKey } from '../../lib/i18n';
+import { canAccessRoute, type Route } from '../../lib/navPermissions';
 
 interface Props {
   locale: Locale;
@@ -20,6 +21,13 @@ function outcomeLabel(locale: Locale, outcome: AuditDto['outcome']): string {
   if (outcome === 'failure') return translate(locale, 'audit.failure');
   return translate(locale, 'audit.denied');
 }
+
+const QUICK_LINKS: Array<{ route: Route; label: TranslationKey; hint: TranslationKey }> = [
+  { route: 'patients', label: 'nav.patients', hint: 'patients.subtitle' },
+  { route: 'appointments', label: 'nav.appointments', hint: 'appointments.subtitle' },
+  { route: 'billing', label: 'nav.billing', hint: 'billing.subtitle' },
+  { route: 'reports', label: 'nav.reports', hint: 'reports.subtitle' },
+];
 
 export function DashboardPage({ locale }: Props) {
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
@@ -93,6 +101,29 @@ export function DashboardPage({ locale }: Props) {
             </article>
           </section>
 
+          {(() => {
+            const links = QUICK_LINKS.filter((link) => canAccessRoute(state.summary.user, link.route));
+            if (links.length === 0) return null;
+            return (
+              <section className="card" aria-labelledby="quick-actions-heading">
+                <div className="card__header">
+                  <h2 id="quick-actions-heading">{translate(locale, 'dashboard.quickActions')}</h2>
+                </div>
+                <div className="quick-links">
+                  {links.map((link) => (
+                    <a key={link.route} className="quick-link" href={`#/${link.route}`}>
+                      <span className="quick-link__title">
+                        {translate(locale, link.label)}
+                        <span aria-hidden="true">→</span>
+                      </span>
+                      <span className="muted">{translate(locale, link.hint)}</span>
+                    </a>
+                  ))}
+                </div>
+              </section>
+            );
+          })()}
+
           <section className="card" aria-labelledby="recent-heading">
             <div className="card__header">
               <h2 id="recent-heading">{translate(locale, 'dashboard.recentActivity')}</h2>
@@ -113,7 +144,7 @@ export function DashboardPage({ locale }: Props) {
                     <div className="activity__body">
                       <strong>{entry.summary}</strong>
                       <span className="muted">
-                        {entry.actorName} ? {entry.action}
+                        {entry.actorName} · {entry.action}
                       </span>
                     </div>
                     <span className="muted mono activity__time">

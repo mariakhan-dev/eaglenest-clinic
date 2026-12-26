@@ -314,7 +314,7 @@ function LicenseCard({ locale }: { locale: Locale }) {
   }
   const tone = status?.state === 'active' || status?.state === 'trial' ? 'notice--success' : status?.state === 'grace' || status?.state === 'expired' ? 'notice--warn' : 'notice--danger';
   const stateLabel = !status
-    ? '—'
+    ? translate(locale, 'common.none')
     : status.state === 'active'
       ? translate(locale, 'license.active')
       : status.state === 'trial'
@@ -351,10 +351,10 @@ function LicenseCard({ locale }: { locale: Locale }) {
         </div>
       )}
       <div className="settings-grid">
-        <div><p className="field-label">{translate(locale,'license.customer')}</p><p className="field-value">{status?.customerName || '—'}</p></div>
-        <div><p className="field-label">{translate(locale,'license.expiresAt')}</p><p className="field-value">{status?.expiresAt ? new Date(status.expiresAt).toLocaleString() : '—'}</p></div>
-        <div className="settings-grid__full"><p className="field-label">{translate(locale,'license.installationId')}</p><p className="field-value mono">{status?.installationId || '—'}</p></div>
-        <div className="settings-grid__full"><p className="field-label">{translate(locale,'license.requestCode')}</p><p className="field-value mono">{status?.requestCode || '—'}</p><p className="field__hint">{translate(locale, 'license.requestHint')}</p></div>
+        <div><p className="field-label">{translate(locale,'license.customer')}</p><p className="field-value">{status?.customerName || translate(locale, 'common.none')}</p></div>
+        <div><p className="field-label">{translate(locale,'license.expiresAt')}</p><p className="field-value">{status?.expiresAt ? new Date(status.expiresAt).toLocaleString() : translate(locale, 'common.none')}</p></div>
+        <div className="settings-grid__full"><p className="field-label">{translate(locale,'license.installationId')}</p><p className="field-value mono">{status?.installationId || translate(locale, 'common.none')}</p></div>
+        <div className="settings-grid__full"><details className="details-block"><summary>{translate(locale,'license.requestCode')}</summary><pre className="code-block mono">{status?.requestCode || translate(locale,'common.none')}</pre><p className="field__hint">{translate(locale, 'license.requestHint')}</p></details></div>
       </div>
       <div className="divider" />
       <FormField label={translate(locale,'license.importLabel')} htmlFor="license-text" hint={translate(locale,'license.importHint')}>
@@ -534,7 +534,7 @@ function UpdatesCard({ locale }: { locale: Locale }) {
       <div className="settings-grid">
         <div>
           <p className="field-label">{translate(locale, 'updates.currentVersion')}</p>
-          <p className="field-value">{status?.currentVersion ?? '—'}</p>
+          <p className="field-value">{status?.currentVersion ?? 'â€”'}</p>
         </div>
         <div>
           <p className="field-label">{translate(locale, 'updates.channel')}</p>
@@ -643,7 +643,7 @@ function UpdatesCard({ locale }: { locale: Locale }) {
                     </span>
                   </td>
                   <td className="mono">
-                    {entry.toVersion ? `${entry.fromVersion} → ${entry.toVersion}` : entry.fromVersion}
+                    {entry.toVersion ? `${entry.fromVersion} â†’ ${entry.toVersion}` : entry.fromVersion}
                   </td>
                   <td style={{ wordBreak: 'break-word' }}>
                     {entry.releaseNotes || entry.errorMessage || translate(locale, 'common.none')}
@@ -688,14 +688,14 @@ function DiagnosticsCard({ locale }: { locale: Locale }) {
       {error && <ErrorNotice error={error} locale={locale} onRetry={() => void load()} />}
       {diag?.restorePending && <div className="notice notice--warn">{translate(locale, 'diagnostics.restorePending')}</div>}
       <div className="settings-grid">
-        <div><p className="field-label">{translate(locale, 'diagnostics.appVersion')}</p><p className="field-value">{health?.appVersion ?? '—'}</p></div>
-        <div><p className="field-label">{translate(locale, 'diagnostics.dbStatus')}</p><p className="field-value">{health ? (health.database.ready ? translate(locale,'diagnostics.ready') : translate(locale,'diagnostics.notReady')) : '—'}</p></div>
-        <div><p className="field-label">{translate(locale, 'diagnostics.schema')}</p><p className="field-value">{health?.database.schema ?? '—'}</p></div>
-        <div><p className="field-label">{translate(locale, 'diagnostics.integrity')}</p><p className="field-value">{health?.database.integrity ?? '—'}</p></div>
-        <div><p className="field-label">{translate(locale, 'diagnostics.journal')}</p><p className="field-value">{health?.database.journalMode ?? '—'}</p></div>
-        <div><p className="field-label">{translate(locale, 'diagnostics.foreignKeys')}</p><p className="field-value">{health ? (health.database.foreignKeys ? 'ON' : 'OFF') : '—'}</p></div>
-        <div className="settings-grid__full"><p className="field-label">{translate(locale, 'diagnostics.dbPath')}</p><p className="field-value mono">{diag?.dbPath || '—'}</p></div>
-        <div className="settings-grid__full"><p className="field-label">{translate(locale, 'diagnostics.logDir')}</p><p className="field-value mono">{diag?.logDir || '—'}</p></div>
+        <div><p className="field-label">{translate(locale, 'diagnostics.appVersion')}</p><p className="field-value">{health?.appVersion ?? translate(locale, 'common.none')}</p></div>
+        <div><p className="field-label">{translate(locale, 'diagnostics.dbStatus')}</p><p className="field-value">{health ? (health.database.ready ? translate(locale,'diagnostics.ready') : translate(locale,'diagnostics.notReady')) : translate(locale, 'common.none')}</p></div>
+        <div><p className="field-label">{translate(locale, 'diagnostics.schema')}</p><p className="field-value">{health?.database.schema ?? translate(locale, 'common.none')}</p></div>
+        <div><p className="field-label">{translate(locale, 'diagnostics.integrity')}</p><p className="field-value">{health?.database.integrity ?? translate(locale, 'common.none')}</p></div>
+        <div><p className="field-label">{translate(locale, 'diagnostics.journal')}</p><p className="field-value">{health?.database.journalMode ?? translate(locale, 'common.none')}</p></div>
+        <div><p className="field-label">{translate(locale, 'diagnostics.foreignKeys')}</p><p className="field-value">{health ? (health.database.foreignKeys ? 'ON' : 'OFF') : translate(locale, 'common.none')}</p></div>
+        <div className="settings-grid__full"><p className="field-label">{translate(locale, 'diagnostics.dbPath')}</p><p className="field-value mono">{diag?.dbPath || translate(locale, 'common.none')}</p></div>
+        <div className="settings-grid__full"><p className="field-label">{translate(locale, 'diagnostics.logDir')}</p><p className="field-value mono">{diag?.logDir || translate(locale, 'common.none')}</p></div>
       </div>
     </article>
   );
@@ -991,7 +991,7 @@ function MedicineCatalogCard({ locale }: { locale: Locale }) {
   async function load(){ setItems(await invokeCommand<MedicineDto[]>('list_medicines', { search: null, includeInactive: true })); }
   useEffect(()=>{ void load().catch(e=>setError(AppCommandError.from(e))); }, []);
   async function save(e: FormEvent){ e.preventDefault(); setBusy(true); setError(null); setNotice(null); try { await invokeCommand('upsert_medicine', { input: form }); setForm(empty); setNotice(translate(locale,'medicines.saved')); await load(); } catch(err){ setError(AppCommandError.from(err)); } finally { setBusy(false); } }
-  return <div className="card"><h2>{translate(locale,'medicines.title')}</h2><p className="muted">{translate(locale,'medicines.subtitle')}</p>
+  return <div className="card"><div className="card__header"><div><h2 className="card__title">{translate(locale,'medicines.title')}</h2><p className="section-note">{translate(locale,'medicines.subtitle')}</p></div><span className="badge">{items.length}</span></div>
     {error && <div className="inline-alert" role="alert"><strong>{error.message}</strong></div>}
     {notice && <p className="success-note" role="status">{notice}</p>}
     <form onSubmit={save}><div className="form-grid">
@@ -1001,10 +1001,11 @@ function MedicineCatalogCard({ locale }: { locale: Locale }) {
       <label className="field"><span className="field__label">{translate(locale,'medicines.form')}</span><input value={form.form} onChange={(e)=>setForm({...form,form:e.target.value})} /></label>
       <label className="field"><span className="field__label">{translate(locale,'medicines.route')}</span><input value={form.route} onChange={(e)=>setForm({...form,route:e.target.value})} /></label>
       <label className="field"><span className="field__label">{translate(locale,'medicines.defaultInstructions')}</span><input value={form.defaultInstructions} onChange={(e)=>setForm({...form,defaultInstructions:e.target.value})} /></label>
-      <label className="field"><span className="field__label">{translate(locale,'medicines.favorite')}</span><input type="checkbox" checked={form.isFavorite} onChange={(e)=>setForm({...form,isFavorite:e.target.checked})} /></label>
-      <label className="field"><span className="field__label">{translate(locale,'medicines.active')}</span><input type="checkbox" checked={form.isActive} onChange={(e)=>setForm({...form,isActive:e.target.checked})} /></label>
-    </div><div className="button-row" style={{marginTop:8}}><button className="button button--primary" type="submit" disabled={busy}>{busy?translate(locale,'common.saving'):translate(locale,'medicines.add')}</button></div></form>
-    <ul className="list" style={{marginTop:12}}>{items.map(m=>(<li key={m.id}><button type="button" className="list__button" onClick={()=>setForm({id:m.id, displayName:m.displayName, genericName:m.genericName, strength:m.strength, form:m.form, route:m.route, defaultInstructions:m.defaultInstructions, isFavorite:m.isFavorite, isActive:m.isActive, notes:m.notes})}><span><strong>{m.displayName}</strong> <span className="muted">{m.strength} {m.form}</span></span><span className={`badge ${m.isActive?'badge--ok':'badge--warn'}`}>{m.isActive ? translate(locale, 'common.activeLabel') : translate(locale, 'common.inactiveLabel')}</span></button></li>))}</ul>
+      <label className="field checkbox-field"><input type="checkbox" checked={form.isFavorite} onChange={(e)=>setForm({...form,isFavorite:e.target.checked})} /><span>{translate(locale,'medicines.favorite')}</span></label>
+      <label className="field checkbox-field"><input type="checkbox" checked={form.isActive} onChange={(e)=>setForm({...form,isActive:e.target.checked})} /><span>{translate(locale,'medicines.active')}</span></label>
+    </div><div className="button-row" style={{marginTop:12}}><button className="button button--primary" type="submit" disabled={busy}>{busy?translate(locale,'common.saving'):(form.id ? translate(locale,'common.save') : translate(locale,'medicines.add'))}</button>{form.id && <button type="button" className="button button--secondary" onClick={()=>setForm(empty)}>{translate(locale,'common.cancel')}</button>}</div></form>
+    <div className="divider" />
+    <ul className="list">{items.length===0 ? <li className="muted">{translate(locale,'common.none')}</li> : items.map(m=>(<li key={m.id}><button type="button" className="list__button" onClick={()=>setForm({id:m.id, displayName:m.displayName, genericName:m.genericName, strength:m.strength, form:m.form, route:m.route, defaultInstructions:m.defaultInstructions, isFavorite:m.isFavorite, isActive:m.isActive, notes:m.notes})}><span><strong>{m.displayName}</strong> <span className="muted">{[m.strength,m.form,m.route].filter(Boolean).join(' • ')}</span>{m.isFavorite ? <span className="badge badge--warn" style={{marginInlineStart:8}}>{translate(locale,'medicines.favorite')}</span> : null}</span><span className={`badge ${m.isActive?'badge--ok':'badge--muted'}`}>{m.isActive ? translate(locale, 'common.activeLabel') : translate(locale, 'common.inactiveLabel')}</span></button></li>))}</ul>
   </div>;
 }
 

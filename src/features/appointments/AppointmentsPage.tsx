@@ -169,7 +169,7 @@ export function AppointmentsPage({ locale }: Props) {
             <span className="field__label">{translate(locale, 'appointments.date')}</span>
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
-          <div className="button-row" aria-label={translate(locale, 'appointments.calendarView')}>
+          <div className="button-row segmented" role="group" aria-label={translate(locale, 'appointments.calendarView')}>
             <button type="button" className={`button button--small ${view === 'day' ? 'button--primary' : 'button--secondary'}`} onClick={() => setView('day')}>{translate(locale, 'appointments.dayView')}</button>
             <button type="button" className={`button button--small ${view === 'week' ? 'button--primary' : 'button--secondary'}`} onClick={() => setView('week')}>{translate(locale, 'appointments.weekView')}</button>
           </div>

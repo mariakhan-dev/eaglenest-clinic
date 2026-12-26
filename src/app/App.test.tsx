@@ -290,6 +290,68 @@ describe('App flows', () => {
     expect(document.documentElement.lang).toBe('ur');
     expect(document.documentElement.lang).toBe('ur');
   });
+
+  it('groups sidebar navigation and can collapse/expand it', async () => {
+    localStorage.clear();
+    mockCommands({
+      session_status: () => ({
+        schemaVersion: 1,
+        authenticated: true,
+        locked: false,
+        user: owner,
+        inactivityMinutes: 15,
+      } satisfies SessionStatus),
+      dashboard_summary: () => summary,
+    });
+
+    render(<App />);
+    await screen.findByText('Clinic overview');
+
+    expect(screen.getByText('Overview')).toBeInTheDocument();
+    expect(screen.getByText('Administration')).toBeInTheDocument();
+
+    const toggle = screen.getByRole('button', { name: 'Collapse sidebar' });
+    fireEvent.click(toggle);
+
+    expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBeInTheDocument();
+    expect(document.querySelector('.app-shell--collapsed')).not.toBeNull();
+    expect(localStorage.getItem('en.sidebarCollapsed')).toBe('1');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Expand sidebar' }));
+    expect(document.querySelector('.app-shell--collapsed')).toBeNull();
+    expect(localStorage.getItem('en.sidebarCollapsed')).toBe('0');
+  });
+
+  it('shows only permitted dashboard quick actions', async () => {
+    localStorage.clear();
+    const receptionist: SessionUser = {
+      ...owner,
+      id: 'user-reception',
+      username: 'front.desk',
+      displayName: 'Front Desk',
+      roleKey: 'receptionist',
+      roleName: 'Receptionist',
+      isOwner: false,
+      permissions: ['dashboard.view', 'patients.view'],
+    };
+
+    mockCommands({
+      session_status: () => ({
+        schemaVersion: 1,
+        authenticated: true,
+        locked: false,
+        user: receptionist,
+        inactivityMinutes: 15,
+      } satisfies SessionStatus),
+      dashboard_summary: () => ({ ...summary, user: receptionist }),
+    });
+
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Quick actions' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Patients/ })).toHaveAttribute('href', '#/patients');
+    expect(screen.queryByRole('link', { name: /Billing/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Reports/ })).not.toBeInTheDocument();
+  });
 });
 
 

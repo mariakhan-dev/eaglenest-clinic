@@ -21,16 +21,12 @@ import { RemindersPage } from '../features/reminders/RemindersPage';
 import { ReportsPage } from '../features/reports/ReportsPage';
 import { UsersPage } from '../features/users/UsersPage';
 import {
-  canViewBilling,
-  canViewExpenses,
-  canViewReminders,
-  hasPermission,
-  PERMISSIONS,
   type SessionResult,
   type SessionStatus,
   type SessionUser,
   type SetupStatus,
 } from '../lib/contracts';
+import { canAccessRoute, ROUTES, type Route } from '../lib/navPermissions';
 import { AppCommandError } from '../lib/errors';
 import { invokeCommand } from '../lib/invoke';
 import { DEFAULT_LOCALE, isRtl, translate, type Locale, type TranslationKey } from '../lib/i18n';
@@ -38,63 +34,87 @@ import { roleLabel } from '../lib/labels';
 
 const LOCALE_STORAGE_KEY = 'eaglenest.locale';
 
-const ROUTES = ['dashboard', 'patients', 'appointments', 'queue', 'followups', 'encounters', 'prescriptions', 'investigations', 'billing', 'expenses', 'reminders', 'reports', 'users', 'audit', 'settings', 'backup', 'help'] as const;
-type Route = (typeof ROUTES)[number];
-
-const ROUTE_PERMISSION: Record<Route, string> = {
-  dashboard: PERMISSIONS.dashboardView,
-  patients: PERMISSIONS.patientsView,
-  appointments: PERMISSIONS.appointmentsManage,
-  queue: PERMISSIONS.queueManage,
-  followups: PERMISSIONS.appointmentsManage,
-  encounters: PERMISSIONS.encountersCreate,
-  prescriptions: PERMISSIONS.prescriptionsCreate,
-  investigations: PERMISSIONS.investigationsManage,
-  billing: PERMISSIONS.billingManage,
-  expenses: PERMISSIONS.expensesManage,
-  reminders: PERMISSIONS.remindersManage,
-  reports: 'reports.view',
-  users: PERMISSIONS.usersManage,
-  audit: PERMISSIONS.auditView,
-  settings: PERMISSIONS.settingsManage,
-  backup: PERMISSIONS.settingsManage,
-  help: PERMISSIONS.dashboardView,
-};
-
-function canAccessRoute(user: SessionUser | null, route: Route): boolean {
-  if (!user) return false;
-  if (route === 'billing') return canViewBilling(user);
-  if (route === 'expenses') return canViewExpenses(user);
-  if (route === 'reminders') return canViewReminders(user);
-  if (route === 'reports') return hasPermission(user, 'reports.view') || hasPermission(user, 'reports.finance');
-  return hasPermission(user, ROUTE_PERMISSION[route]);
-}
-
-
 interface NavItem {
   key: TranslationKey;
   route?: Route;
 }
 
-const NAV_ITEMS: NavItem[] = [
-  { key: 'nav.dashboard', route: 'dashboard' },
-  { key: 'nav.patients', route: 'patients' },
-  { key: 'nav.appointments', route: 'appointments' },
-  { key: 'nav.queue', route: 'queue' },
-  { key: 'nav.followups', route: 'followups' },
-  { key: 'nav.encounters', route: 'encounters' },
-  { key: 'nav.prescriptions', route: 'prescriptions' },
-  { key: 'nav.investigations', route: 'investigations' },
-  { key: 'nav.billing', route: 'billing' },
-  { key: 'nav.expenses', route: 'expenses' },
-  { key: 'nav.reminders', route: 'reminders' },
-  { key: 'nav.reports', route: 'reports' },
-  { key: 'nav.users', route: 'users' },
-  { key: 'nav.audit', route: 'audit' },
-  { key: 'nav.settings', route: 'settings' },
-  { key: 'nav.backup', route: 'backup' },
-  { key: 'nav.help', route: 'help' },
+type NavSection = {
+  key:
+    | 'nav.section.overview'
+    | 'nav.section.clinic'
+    | 'nav.section.clinical'
+    | 'nav.section.billing'
+    | 'nav.section.communication'
+    | 'nav.section.insights'
+    | 'nav.section.admin';
+  items: NavItem[];
+};
+
+const NAV_SECTIONS: NavSection[] = [
+  { key: 'nav.section.overview', items: [{ key: 'nav.dashboard', route: 'dashboard' }] },
+  {
+    key: 'nav.section.clinic',
+    items: [
+      { key: 'nav.patients', route: 'patients' },
+      { key: 'nav.appointments', route: 'appointments' },
+      { key: 'nav.queue', route: 'queue' },
+      { key: 'nav.followups', route: 'followups' },
+    ],
+  },
+  {
+    key: 'nav.section.clinical',
+    items: [
+      { key: 'nav.encounters', route: 'encounters' },
+      { key: 'nav.prescriptions', route: 'prescriptions' },
+      { key: 'nav.investigations', route: 'investigations' },
+    ],
+  },
+  {
+    key: 'nav.section.billing',
+    items: [
+      { key: 'nav.billing', route: 'billing' },
+      { key: 'nav.expenses', route: 'expenses' },
+    ],
+  },
+  { key: 'nav.section.communication', items: [{ key: 'nav.reminders', route: 'reminders' }] },
+  { key: 'nav.section.insights', items: [{ key: 'nav.reports', route: 'reports' }] },
+  {
+    key: 'nav.section.admin',
+    items: [
+      { key: 'nav.users', route: 'users' },
+      { key: 'nav.audit', route: 'audit' },
+      { key: 'nav.settings', route: 'settings' },
+      { key: 'nav.backup', route: 'backup' },
+      { key: 'nav.help', route: 'help' },
+    ],
+  },
 ];
+
+function NavIcon({ route }: { route: Route | undefined }) {
+  const common = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+  const p = (d: string) => <path d={d} />;
+  switch (route) {
+    case 'dashboard': return <svg {...common}>{p('M3 10.5 12 3l9 7.5')}{p('M5 9.5V21h14V9.5')}</svg>;
+    case 'patients': return <svg {...common}>{p('M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2')}<circle cx="9" cy="7" r="4" />{p('M22 21v-2a4 4 0 0 0-3-3.87')}{p('M16 3.13a4 4 0 0 1 0 7.75')}</svg>;
+    case 'appointments': return <svg {...common}><rect x="3" y="4" width="18" height="18" rx="2" />{p('M16 2v4M8 2v4M3 10h18')}</svg>;
+    case 'queue': return <svg {...common}>{p('M8 6h13M8 12h13M8 18h13')}{p('M3 6h.01M3 12h.01M3 18h.01')}</svg>;
+    case 'followups': return <svg {...common}><circle cx="12" cy="12" r="9" />{p('M12 7v5l3 3')}</svg>;
+    case 'encounters': return <svg {...common}>{p('M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z')}{p('M14 2v6h6M16 13H8M16 17H8')}</svg>;
+    case 'prescriptions': return <svg {...common}>{p('M9 3h6l1 2h3v16H5V5h3z')}{p('M9 3v2h6V3M9 14h6M12 11v6')}</svg>;
+    case 'investigations': return <svg {...common}>{p('M9 3H5a2 2 0 0 0-2 2v4h6zM9 15H3v4a2 2 0 0 0 2 2h4zM15 3h4a2 2 0 0 1 2 2v4h-6zM15 15h6v4a2 2 0 0 1-2 2h-4z')}</svg>;
+    case 'billing': return <svg {...common}><rect x="2" y="5" width="20" height="14" rx="2" />{p('M2 10h20')}</svg>;
+    case 'expenses': return <svg {...common}>{p('M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6')}</svg>;
+    case 'reminders': return <svg {...common}>{p('M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z')}</svg>;
+    case 'reports': return <svg {...common}>{p('M3 3v18h18')}{p('M18 9l-5 5-4-4-3 3')}</svg>;
+    case 'users': return <svg {...common}>{p('M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2')}<circle cx="9" cy="7" r="4" />{p('M23 21v-2a4 4 0 0 0-3-3.87')}{p('M16 3.13a4 4 0 0 1 0 7.75')}</svg>;
+    case 'audit': return <svg {...common}>{p('M12 22s8-4 8-10V7l-8-3-8 3v5c0 6 8 10 8 10z')}{p('m9 12 2 2 4-4')}</svg>;
+    case 'settings': return <svg {...common}><circle cx="12" cy="12" r="3" />{p('M19.4 15a1 1 0 0 0 .2 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1 1 0 0 0-1.8.2 1 1 0 0 0-.2.6V21a2 2 0 0 1-4 0v-.1a1 1 0 0 0-1.8-.2 1 1 0 0 0-1.8.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1 1 0 0 0-.2-1.8 1 1 0 0 0-.6-.2H3a2 2 0 0 1 0-4h.1a1 1 0 0 0 .2-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1 1 0 0 0 1.8-.2 1 1 0 0 0 .2-.6V3a2 2 0 0 1 4 0v.1a1 1 0 0 0 1.8.2 1 1 0 0 0 1.8-.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1 1 0 0 0 .2 1.8 1 1 0 0 0 .6.2H21a2 2 0 0 1 0 4h-.1a1 1 0 0 0-.2.6z')}</svg>;
+    case 'backup': return <svg {...common}>{p('M4 7v10c0 2 3.6 3 8 3s8-1 8-3V7')}{p('M4 7c0 2 3.6 3 8 3s8-1 8-3')}{p('M4 7c0-2 3.6-3 8-3s8 1 8 3')}{p('M4 12c0 2 3.6 3 8 3s8-1 8-3')}</svg>;
+    case 'help': return <svg {...common}><circle cx="12" cy="12" r="10" />{p('M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4')}{p('M12 17h.01')}</svg>;
+    default: return <svg {...common}><circle cx="12" cy="12" r="9" /></svg>;
+  }
+}
 
 type Gate =
   | { kind: 'loading' }
@@ -141,6 +161,13 @@ export function App() {
   const [gate, setGate] = useState<Gate>({ kind: 'loading' });
   const [route, setRoute] = useState<Route>(readRoute);
   const [reloadKey, setReloadKey] = useState(0);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try { return localStorage.getItem('en.sidebarCollapsed') === '1'; } catch { return false; }
+  });
+
+  useEffect(() => {
+    try { localStorage.setItem('en.sidebarCollapsed', sidebarCollapsed ? '1' : '0'); } catch {}
+  }, [sidebarCollapsed]);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -325,48 +352,67 @@ export function App() {
       )}
 
       {gate.kind === 'ready' && (
-        <div className="app-shell">
+        <div className={`app-shell ${sidebarCollapsed ? 'app-shell--collapsed' : ''}`}>
           <a className="skip-link" href="#main-content">
             {translate(locale, 'common.skipToContent')}
           </a>
-          <aside className="sidebar">
+          <aside className={`sidebar ${sidebarCollapsed ? 'sidebar--collapsed' : ''}`}>
             <div className="brand">
               <span className="brand__mark" aria-hidden="true">
                 EN
               </span>
-              <div>
+              <div className="brand__text">
                 <p className="brand__name">{translate(locale, 'app.name')}</p>
                 <p className="brand__tagline">{translate(locale, 'app.subtitle')}</p>
               </div>
+              <button
+                type="button"
+                className="sidebar__toggle"
+                aria-label={translate(locale, sidebarCollapsed ? 'nav.expandSidebar' : 'nav.collapseSidebar')}
+                aria-expanded={!sidebarCollapsed}
+                title={translate(locale, sidebarCollapsed ? 'nav.expandSidebar' : 'nav.collapseSidebar')}
+                onClick={() => setSidebarCollapsed((v) => !v)}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  {sidebarCollapsed ? <path d="m9 18 6-6-6-6" /> : <path d="m15 18-6-6 6-6" />}
+                </svg>
+              </button>
             </div>
 
             <nav className="nav" aria-label={translate(locale, 'app.name')}>
-              {NAV_ITEMS.map((item) => {
-                const allowed = item.route !== undefined && canAccessRoute(gate.user, item.route);
-                if (!allowed) {
-                  return (
-                    <span key={item.key} className="nav__item nav__item--planned">
-                      {translate(locale, item.key)}
-                      <span className="nav__soon">{translate(locale, 'nav.noAccess')}</span>
-                    </span>
-                  );
-                }
+              {NAV_SECTIONS.map((section) => (
+                <div className="nav__section" key={section.key}>
+                  <p className="nav__section-label">{translate(locale, section.key)}</p>
+                  {section.items.map((item) => {
+                    const allowed = item.route !== undefined && canAccessRoute(gate.user, item.route);
+                    if (!allowed) {
+                      return (
+                        <span key={item.key} className="nav__item nav__item--planned" aria-disabled="true" title={translate(locale, item.key)}>
+                          <span className="nav__icon"><NavIcon route={item.route} /></span>
+                          <span className="nav__label">{translate(locale, item.key)}</span>
+                          <span className="nav__soon">{translate(locale, 'nav.noAccess')}</span>
+                        </span>
+                      );
+                    }
 
-                const routeKey = item.route as Route;
-                return (
-                  <button
-                    key={item.key}
-                    type="button"
-                    className={`nav__item nav__item--button ${
-                      route === routeKey ? 'nav__item--active' : ''
-                    }`}
-                    aria-current={route === routeKey ? 'page' : undefined}
-                    onClick={() => navigate(routeKey)}
-                  >
-                    {translate(locale, item.key)}
-                  </button>
-                );
-              })}
+                    const routeKey = item.route as Route;
+                    const active = route === routeKey;
+                    return (
+                      <button
+                        key={item.key}
+                        type="button"
+                        className={`nav__item nav__item--button ${active ? 'nav__item--active' : ''}`}
+                        aria-current={active ? 'page' : undefined}
+                        title={translate(locale, item.key)}
+                        onClick={() => navigate(routeKey)}
+                      >
+                        <span className="nav__icon"><NavIcon route={item.route} /></span>
+                        <span className="nav__label">{translate(locale, item.key)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
             </nav>
           </aside>
 
